@@ -1,0 +1,75 @@
+{
+  "id": "cabf-tls-br-ocsp",
+  "revision": "2.3.1",
+  "title": "TLS BR OCSP response requirements",
+  "source": {
+    "document": "CA/B Forum TLS Baseline Requirements",
+    "revision": "2.3.1 (cabforum/servercert@3574ae80)",
+    "section": "4.9.9, 4.9.10, 7.3",
+    "effective": "2026-10-04",
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "OCSP-VALIDITY-INTERVAL",
+      "section": "4.9.10",
+      "severity": "ERROR",
+      "params": {
+        "minSeconds": 28800,
+        "maxSeconds": 864000
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": "PRODUCED_AT",
+      "note": null
+    },
+    {
+      "rule": "OCSP-FRESHNESS",
+      "section": "4.9.9 (no later than four days after thisUpdate)",
+      "severity": "ERROR",
+      "params": {
+        "maxFutureSkewSeconds": 300,
+        "maxAgeSeconds": 345600
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "OCSP-SIGNATURE-ALG-ALLOWED",
+      "section": "7.1.3.2",
+      "severity": "ERROR",
+      "params": {
+        "allowedDerHex": [
+          "300d06092a864886f70d01010b0500",
+          "300d06092a864886f70d01010c0500",
+          "300d06092a864886f70d01010d0500",
+          "300a06082a8648ce3d040302",
+          "300a06082a8648ce3d040303",
+          "300a06082a8648ce3d040304"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "OCSP-SINGLE-RESPONSES",
+      "section": "7.3.2",
+      "severity": "ERROR",
+      "params": {
+        "maxResponses": 1
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

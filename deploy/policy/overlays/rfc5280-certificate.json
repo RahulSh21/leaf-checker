@@ -1,0 +1,167 @@
+{
+  "id": "rfc5280-certificate",
+  "revision": "2008-05",
+  "title": "RFC 5280 certificate profile (all hierarchies)",
+  "source": {
+    "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
+    "revision": "May 2008",
+    "section": "4",
+    "effective": "2008-05-01",
+    "verification": "UNVERIFIED"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "PUBLIC_SMIME",
+    "PUBLIC_CODESIGNING",
+    "CCA_INDIA_PKI",
+    "CCA_INDIA_SSL",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "X509-VERSION-V3",
+      "section": "4.1.2.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-NO-DUPLICATES",
+      "section": "4.2",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-VALUE-DER",
+      "section": "4.1 / X.690",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-CRITICAL-DEFAULT",
+      "section": "X.690 11.5",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-UNKNOWN-CRITICAL",
+      "section": "4.2",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXTENSIONS-NONEMPTY",
+      "section": "4.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-SERIAL-RFC5280",
+      "section": "4.1.2.2",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-VALIDITY-ORDER",
+      "section": "4.1.2.5",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-VALIDITY-ENCODING",
+      "section": "4.1.2.5",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-NO-UNIQUE-IDS",
+      "section": "4.1.2.8",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-SIGALG-MATCH",
+      "section": "4.1.1.2",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-ENCODING",
+      "section": "4.1.2.4",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-AUTHORITY-KEY-ID",
+      "section": "4.2.1.1",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "allowSelfSignedAbsent": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-SAN-PRESENCE",
+      "section": "4.2.1.6",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MAY"
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

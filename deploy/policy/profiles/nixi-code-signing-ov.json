@@ -1,0 +1,94 @@
+{
+  "id": "nixi-code-signing-ov",
+  "revision": "2026.11.0",
+  "family": "code-signing",
+  "title": "NIXI candidate: code signing OV",
+  "artifactTypes": [
+    "CERTIFICATE"
+  ],
+  "phases": [
+    "PRE_SIGN",
+    "POST_SIGN"
+  ],
+  "trustProgram": "PUBLIC_CODESIGNING",
+  "trustHierarchy": "UNKNOWN",
+  "authorizedIssuer": "UNKNOWN",
+  "issuerBundle": null,
+  "issuerResolution": "UNCONFIGURED",
+  "policyOids": [
+    "2.23.140.1.4.1",
+    "NIXI CPS OID: MISSING"
+  ],
+  "policyOidStatus": "PARTIAL",
+  "governingSources": [
+    {
+      "document": "CA/B Forum Code Signing Baseline Requirements",
+      "revision": "3.11.0 (cabforum/code-signing@cbf97739)",
+      "section": "7.1.2.3",
+      "effective": null,
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "Mozilla Root Store Policy",
+      "revision": "3.1 (mozilla/pkipolicy@bb613bb3)",
+      "section": "2-5",
+      "effective": null,
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "RFC 5280",
+      "revision": "May 2008",
+      "section": "4, 5",
+      "effective": "2008-05-01",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "NIXI CA CP/CPS and profile specifications",
+      "revision": "NOT SUPPLIED",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    }
+  ],
+  "authorization": {
+    "status": "EVIDENCE_MISSING",
+    "evidence": [],
+    "missingEvidence": [
+      "Approved NIXI CA CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved NIXI certificate profile specification for this profile (field-by-field)",
+      "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
+      "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
+      "Independent verification report of this profile's rule set against the approved specification",
+      "Root program inclusion for code signing (Microsoft)"
+    ]
+  },
+  "implementation": {
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "notes": "Same rules as synthetic-demo-code-signing",
+    "gaps": [
+      "OV subject table natively"
+    ]
+  },
+  "overlays": [
+    "rfc5280-certificate",
+    "platform-linking-certificate",
+    "cabf-csbr-code-signing"
+  ],
+  "engines": [
+    {
+      "engine": "pkimetal",
+      "profile": "csbr_leaf_codesigning_ov",
+      "precertProfile": null,
+      "requiredLinters": [
+        "zlint",
+        "pkilint",
+        "dwklint",
+        "rocacheck"
+      ]
+    }
+  ],
+  "externalEvidence": [
+    "Subscriber key in hardware (CSBR 6.2.7.4)"
+  ],
+  "engineWaivers": []
+}

@@ -1,0 +1,57 @@
+{
+  "id": "platform-tls-client",
+  "revision": "1.0",
+  "title": "TLS client authentication EKU (no CA/B BR exists for client-only certificates)",
+  "source": {
+    "document": "NIXI PKI Lint platform controls",
+    "revision": "1.0",
+    "section": "docs/ARCHITECTURE.md",
+    "effective": null,
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "PUBLIC_SMIME",
+    "PUBLIC_CODESIGNING",
+    "CCA_INDIA_PKI",
+    "CCA_INDIA_SSL",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "X509-EXT-KEY-USAGE",
+      "section": "RFC 5280 4.2.1.12",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "required": [
+          "1.3.6.1.5.5.7.3.2"
+        ],
+        "permitted": [],
+        "forbidden": [
+          "1.3.6.1.5.5.7.3.1",
+          "2.5.29.37.0"
+        ],
+        "allowOthers": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-BASIC-CONSTRAINTS",
+      "section": null,
+      "severity": "ERROR",
+      "params": {
+        "presence": "MAY",
+        "ca": false,
+        "pathLen": "absent"
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

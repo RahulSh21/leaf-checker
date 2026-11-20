@@ -1,0 +1,103 @@
+{
+  "id": "nixi-tls-server-cca-ssl",
+  "revision": "2026.11.0",
+  "family": "tls-server",
+  "title": "NIXI candidate: TLS server certificate under the CCA/RCAI SSL hierarchy",
+  "artifactTypes": [
+    "CERTIFICATE",
+    "PRECERTIFICATE"
+  ],
+  "phases": [
+    "PRE_SIGN",
+    "POST_SIGN"
+  ],
+  "trustProgram": "CCA_INDIA_SSL",
+  "trustHierarchy": "RCAI SSL Root (per RCAI SSL CPS) > NIXI SSL CA (not evidenced)",
+  "authorizedIssuer": "UNKNOWN",
+  "issuerBundle": null,
+  "issuerResolution": "UNCONFIGURED",
+  "policyOids": [
+    "CCA India PKI SSL policy OID: MISSING"
+  ],
+  "policyOidStatus": "MISSING",
+  "governingSources": [
+    {
+      "document": "CCA Guidelines for issuance of SSL certificates (CCA-SSL)",
+      "revision": "1.4 (Aug 2020) per search snippet",
+      "section": "-",
+      "effective": "2020-08-01",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "RCAI SSL Root CPS",
+      "revision": "4.6 (21 Jan 2026) per search snippet",
+      "section": "-",
+      "effective": "2026-01-21",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "CCA X.509 Certificate Policy for India PKI",
+      "revision": "UNKNOWN (latest copy located: v1.0, Dec 2010, secondary source)",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "RFC 5280",
+      "revision": "May 2008",
+      "section": "4, 5",
+      "effective": "2008-05-01",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "NIXI CA CP/CPS and profile specifications",
+      "revision": "NOT SUPPLIED",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    }
+  ],
+  "authorization": {
+    "status": "EVIDENCE_MISSING",
+    "evidence": [],
+    "missingEvidence": [
+      "Approved NIXI CA CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved NIXI certificate profile specification for this profile (field-by-field)",
+      "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
+      "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
+      "Independent verification report of this profile's rule set against the approved specification",
+      "CCA approval of NIXI SSL CPS (CCA-SSL requires a CCA-approved CPS for SSL issuance)",
+      "CCA certification of the NIXI SSL CA certificate",
+      "Full text of CCA-SSL v1.4 and RCAI SSL CPS v4.6 (unreachable from the build environment)"
+    ]
+  },
+  "implementation": {
+    "status": "PARTIAL",
+    "notes": "Only RFC 5280 + linking rules; CCA-SSL specific rules not encoded because the source text could not be retrieved",
+    "gaps": [
+      "CCA-SSL validity, KU/EKU, subject, policy OID rules",
+      "Applicability of CA/B BR to the CCA SSL hierarchy"
+    ]
+  },
+  "overlays": [
+    "rfc5280-certificate",
+    "platform-linking-certificate"
+  ],
+  "engines": [
+    {
+      "engine": "pkimetal",
+      "profile": "rfc5280_leaf_tlsserver",
+      "precertProfile": null,
+      "requiredLinters": [
+        "zlint",
+        "pkilint",
+        "dwklint",
+        "rocacheck"
+      ]
+    }
+  ],
+  "externalEvidence": [
+    "CCA SSL issuance from a separate offline system (CCA SSL FAQ, unverified)"
+  ],
+  "engineWaivers": []
+}

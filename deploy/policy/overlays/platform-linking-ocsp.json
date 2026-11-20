@@ -1,0 +1,66 @@
+{
+  "id": "platform-linking-ocsp",
+  "revision": "1.0",
+  "title": "OCSP-to-certificate/issuer/responder linking",
+  "source": {
+    "document": "NIXI PKI Lint platform controls",
+    "revision": "1.0",
+    "section": "docs/ARCHITECTURE.md",
+    "effective": null,
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "PUBLIC_SMIME",
+    "PUBLIC_CODESIGNING",
+    "CCA_INDIA_PKI",
+    "CCA_INDIA_SSL",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "LINK-ISSUER-AUTHORIZED",
+      "section": null,
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-OCSP-RESPONDER-AUTHORIZED",
+      "section": "RFC 6960 4.2.2.2 / BR 7.1.2.8",
+      "severity": "ERROR",
+      "params": {
+        "requireNoCheck": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-OCSP-CERTID-MATCH",
+      "section": "RFC 6960 4.1.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-APPROVAL-BINDING",
+      "section": null,
+      "severity": "ERROR",
+      "params": {
+        "required": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

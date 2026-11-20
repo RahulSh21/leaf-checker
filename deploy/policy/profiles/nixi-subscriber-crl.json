@@ -1,0 +1,81 @@
+{
+  "id": "nixi-subscriber-crl",
+  "revision": "2026.11.0",
+  "family": "crl",
+  "title": "NIXI candidate: subscriber CRL (public TLS hierarchy)",
+  "artifactTypes": [
+    "CRL"
+  ],
+  "phases": [
+    "PRE_SIGN",
+    "POST_SIGN"
+  ],
+  "trustProgram": "PUBLIC_WEBPKI",
+  "trustHierarchy": "UNKNOWN",
+  "authorizedIssuer": "UNKNOWN",
+  "issuerBundle": null,
+  "issuerResolution": "UNCONFIGURED",
+  "policyOids": [],
+  "policyOidStatus": "N/A",
+  "governingSources": [
+    {
+      "document": "CA/B Forum TLS Baseline Requirements",
+      "revision": "2.3.1 (cabforum/servercert@3574ae80)",
+      "section": "7.1.2.7",
+      "effective": "2026-10-04",
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "RFC 5280",
+      "revision": "May 2008",
+      "section": "4, 5",
+      "effective": "2008-05-01",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "NIXI CA CP/CPS and profile specifications",
+      "revision": "NOT SUPPLIED",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    }
+  ],
+  "authorization": {
+    "status": "EVIDENCE_MISSING",
+    "evidence": [],
+    "missingEvidence": [
+      "Approved NIXI CA CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved NIXI certificate profile specification for this profile (field-by-field)",
+      "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
+      "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
+      "Independent verification report of this profile's rule set against the approved specification"
+    ]
+  },
+  "implementation": {
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "notes": "Same rules as synthetic-demo-subscriber-crl",
+    "gaps": [
+      "CCA CRL profile and frequency (CCA IOG) not encoded"
+    ]
+  },
+  "overlays": [
+    "rfc5280-crl",
+    "cabf-tls-br-crl-subscriber",
+    "platform-linking-crl"
+  ],
+  "engines": [
+    {
+      "engine": "pkimetal",
+      "profile": "tbr_crl",
+      "precertProfile": null,
+      "requiredLinters": [
+        "zlint",
+        "pkilint"
+      ]
+    }
+  ],
+  "externalEvidence": [
+    "CRL completeness vs CA database"
+  ],
+  "engineWaivers": []
+}

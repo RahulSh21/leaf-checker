@@ -1,0 +1,88 @@
+# NIXI PKI Lint: Java service + self-hosted pkimetal (SYNTHETIC demo configuration).
+#   docker compose -f deploy/docker-compose.yml up -d --wait
+# Production differences: pin PKIMETAL_IMAGE to the upstream GHCR digest, mount a real approval key from a secret
+# store, set NIXI_LINT_ALLOWED_ACTIVATIONS=PRODUCTION, and supply client token hashes from a secret.
+name: nixi-pkilint
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+networks:
+  backend:
+    internal: true        # pkimetal has no route to the internet; lint<->pkimetal only
+  frontend: {}
+
+services:
+  pkimetal:
+    image: ${PKIMETAL_IMAGE:-nixi/pkimetal:v1.54.0-src}
+    build:
+      context: ./pkimetal
+      args:
+        BADKEYS_UPDATE_BL: ${BADKEYS_UPDATE_BL:-1}
+    <<: *hardening
+    tmpfs: [/tmp]
+    environment:
+      PKIMETAL_SERVER_REQUESTTIMEOUT: 12s
+      PKIMETAL_LINTER_BACKENDTIMEOUT: 10s
+      # Network-dependent linters stay disabled (no external resolution from the linting path).
+      PKIMETAL_LINTER_PWNEDKEYS_NUMGOROUTINES: "0"
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 3g }
+    restart: unless-stopped
+
+  lint:
+    image: ${LINT_IMAGE:-nixi/pkilint-service:0.1.0}
+    build:
+      context: ..
+      dockerfile: deploy/service/Dockerfile
+    <<: *hardening
+    tmpfs: [/tmp]
+    depends_on:
+      pkimetal: { condition: service_healthy }
+    environment:
+      NIXI_LINT_SERVICE_ID: nixi-pkilint-demo
+      NIXI_LINT_PKIMETAL_URL: http://pkimetal:8080
+      NIXI_LINT_ENGINE_TIMEOUT: 15s
+      NIXI_LINT_REQUEST_DEADLINE: 20s
+      NIXI_LINT_MAX_CONCURRENT: "16"
+      NIXI_LINT_ALLOWED_ACTIVATIONS: ${NIXI_LINT_ALLOWED_ACTIVATIONS:-PRODUCTION,SYNTHETIC_DEMO}
+      NIXI_LINT_APPROVAL_KEY_FILE: /run/secrets/approval_key
+      NIXI_LINT_AUDIT_FILE: /audit/decisions.jsonl
+      SPRING_APPLICATION_JSON: ${NIXI_LINT_CLIENTS_JSON:?set NIXI_LINT_CLIENTS_JSON (see scripts/smoke-test.sh)}
+    secrets: [approval_key]
+    volumes:
+      - audit:/audit
+    networks: [backend, frontend]
+    ports:
+      - "127.0.0.1:${LINT_PORT:-8443}:8443"
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 1g }
+    restart: unless-stopped
+
+  tools:
+    image: ${LINT_IMAGE:-nixi/pkilint-service:0.1.0}
+    profiles: [tools]
+    entrypoint: ["java", "-jar"]
+    working_dir: /work
+    user: "${TOOLS_UID:-10001}:${TOOLS_GID:-10001}"
+    networks: [frontend]
+    volumes:
+      - ./demo/keys:/keys:ro
+      - ${SMOKE_DIR:-../build/smoke}:/work
+
+secrets:
+  approval_key:
+    file: ${APPROVAL_KEY_FILE:-./demo/keys/approval-ed25519.key.pem}   # SYNTHETIC demo key
+
+volumes:
+  audit: {}

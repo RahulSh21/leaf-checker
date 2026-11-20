@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <!-- Pinned: Spring Boot 4.1.2 (released 2026-10-22, supports Java 25). See docs/PINNED_VERSIONS.md -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.1.2</version>
+    <relativePath/>
+  </parent>
+  <groupId>nixi.pkilint</groupId>
+  <artifactId>nixi-pkilint-parent</artifactId>
+  <version>0.1.0</version>
+  <packaging>pom</packaging>
+  <name>NIXI PKI Lint Platform</name>
+
+  <modules>
+    <module>lint-model</module>
+    <module>lint-testkit</module>
+    <module>lint-rules</module>
+    <module>lint-linking</module>
+    <module>lint-upstream</module>
+    <module>lint-engine</module>
+    <module>lint-service</module>
+    <module>lint-cli</module>
+    <module>reference-ca</module>
+  </modules>
+
+  <properties>
+    <java.version>25</java.version>
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.build.outputTimestamp>2026-11-20T00:00:00Z</project.build.outputTimestamp>
+    <bouncycastle.version>1.86</bouncycastle.version>
+    <picocli.version>4.7.7</picocli.version>
+    <!-- Real-engine integration tests run only when -Dpkimetal.url=... is supplied -->
+    <pkimetal.url></pkimetal.url>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>org.bouncycastle</groupId><artifactId>bcprov-jdk18on</artifactId><version>${bouncycastle.version}</version></dependency>
+      <dependency><groupId>org.bouncycastle</groupId><artifactId>bcpkix-jdk18on</artifactId><version>${bouncycastle.version}</version></dependency>
+      <dependency><groupId>org.bouncycastle</groupId><artifactId>bcutil-jdk18on</artifactId><version>${bouncycastle.version}</version></dependency>
+      <dependency><groupId>info.picocli</groupId><artifactId>picocli</artifactId><version>${picocli.version}</version></dependency>
+      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-model</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-testkit</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-rules</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-linking</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-upstream</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-engine</artifactId><version>${project.version}</version></dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <configuration>
+            <systemPropertyVariables>
+              <pkimetal.url>${pkimetal.url}</pkimetal.url>
+            </systemPropertyVariables>
+            <trimStackTrace>false</trimStackTrace>
+          </configuration>
+          <executions>
+            <execution>
+              <goals><goal>integration-test</goal><goal>verify</goal></goals>
+            </execution>
+          </executions>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <configuration>
+            <systemPropertyVariables>
+              <pkimetal.url>${pkimetal.url}</pkimetal.url>
+            </systemPropertyVariables>
+            <trimStackTrace>false</trimStackTrace>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>enforce</id>
+            <goals><goal>enforce</goal></goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion><version>[25,26)</version></requireJavaVersion>
+                <requireMavenVersion><version>[3.9.11,)</version></requireMavenVersion>
+                <dependencyConvergence/>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

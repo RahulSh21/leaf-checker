@@ -1,0 +1,124 @@
+{
+  "id": "platform-linking-certificate",
+  "revision": "1.0",
+  "title": "Certificate-to-issuer linking against the approved immutable bundle",
+  "source": {
+    "document": "NIXI PKI Lint platform controls",
+    "revision": "1.0",
+    "section": "docs/ARCHITECTURE.md",
+    "effective": null,
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "PUBLIC_SMIME",
+    "PUBLIC_CODESIGNING",
+    "CCA_INDIA_PKI",
+    "CCA_INDIA_SSL",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "LINK-ISSUER-AUTHORIZED",
+      "section": null,
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-ISSUER-NAME-BYTES",
+      "section": "RFC 5280 7.1 / BR 7.1.4.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-AKI-EQUALS-ISSUER-SKI",
+      "section": "RFC 5280 4.2.1.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-SIGNATURE-VALID",
+      "section": "RFC 5280 6.1.3",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-SIGALG-MATCHES-ISSUER-KEY",
+      "section": "BR 7.1.3.2",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-ISSUER-CAN-SIGN",
+      "section": "RFC 5280 4.2.1.9/6.1.4",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-NAME-CONSTRAINTS",
+      "section": "RFC 5280 4.2.1.10",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-PKIX-PATH",
+      "section": "RFC 5280 6.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-VALIDITY-WITHIN-ISSUER",
+      "section": "RFC 5280 6.1.3",
+      "severity": "WARNING",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-APPROVAL-BINDING",
+      "section": null,
+      "severity": "ERROR",
+      "params": {
+        "required": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

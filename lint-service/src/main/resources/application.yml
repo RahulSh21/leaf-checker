@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: nixi-pkilint
+  threads:
+    virtual:
+      enabled: true
+  main:
+    banner-mode: off
+server:
+  port: 8443
+  shutdown: graceful
+  tomcat:
+    max-swallow-size: 1MB
+    threads:
+      max: 64
+    accept-count: 50
+    connection-timeout: 10s
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      roles: ADMIN
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,pkimetal
+logging:
+  level:
+    root: INFO
+    org.springframework.security: WARN
+nixi:
+  lint:
+    service-id: ${NIXI_LINT_SERVICE_ID:nixi-pkilint-local}
+    policy-dir: ${NIXI_LINT_POLICY_DIR:deploy/policy}
+    pkimetal-url: ${NIXI_LINT_PKIMETAL_URL:http://127.0.0.1:8080}
+    pkimetal-connect-timeout: 2s
+    engine-timeout: ${NIXI_LINT_ENGINE_TIMEOUT:15s}
+    request-deadline: ${NIXI_LINT_REQUEST_DEADLINE:20s}
+    max-concurrent: ${NIXI_LINT_MAX_CONCURRENT:16}
+    queue-wait: ${NIXI_LINT_QUEUE_WAIT:2s}
+    max-request-bytes: 262144
+    max-artifact-bytes: 65536
+    max-clock-skew: 5m
+    approval-ttl: 5m
+    post-sign-grace: 10m
+    # Production: PRODUCTION only. The demo compose file adds SYNTHETIC_DEMO.
+    allowed-activations: ${NIXI_LINT_ALLOWED_ACTIVATIONS:PRODUCTION}
+    approval-key-file: ${NIXI_LINT_APPROVAL_KEY_FILE:}
+    allow-ephemeral-approval-key: ${NIXI_LINT_ALLOW_EPHEMERAL_APPROVAL_KEY:false}
+    audit-file: ${NIXI_LINT_AUDIT_FILE:}
+    # Clients: SHA-256 of bearer tokens only. Supply via external config (e.g. SPRING_APPLICATION_JSON); none by default.
+    clients: []

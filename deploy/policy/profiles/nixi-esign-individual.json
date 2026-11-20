@@ -1,0 +1,106 @@
+{
+  "id": "nixi-esign-individual",
+  "revision": "2026.11.0",
+  "family": "esign",
+  "title": "NIXI candidate: eSign signer certificate (online, one-time key)",
+  "artifactTypes": [
+    "CERTIFICATE"
+  ],
+  "phases": [
+    "PRE_SIGN",
+    "POST_SIGN"
+  ],
+  "trustProgram": "CCA_INDIA_PKI",
+  "trustHierarchy": "CCA Root (RCAI) > NIXI CA > NIXI eSign CA (not evidenced)",
+  "authorizedIssuer": "UNKNOWN",
+  "issuerBundle": null,
+  "issuerResolution": "UNCONFIGURED",
+  "policyOids": [
+    "CCA eSign policy OID: MISSING"
+  ],
+  "policyOidStatus": "MISSING",
+  "governingSources": [
+    {
+      "document": "CCA e-authentication guidelines for eSign (CCA-EAUTH)",
+      "revision": "1.7 (27.01.2021) per search snippet",
+      "section": "-",
+      "effective": "2021-01-27",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "CCA X.509 Certificate Policy for India PKI",
+      "revision": "UNKNOWN (latest copy located: v1.0, Dec 2010, secondary source)",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "CCA Interoperability Guidelines for DSC (CCA-IOG)",
+      "revision": "UNKNOWN (search shows v3.x; text unreachable)",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "RFC 5280",
+      "revision": "May 2008",
+      "section": "4, 5",
+      "effective": "2008-05-01",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "NIXI CA CP/CPS and profile specifications",
+      "revision": "NOT SUPPLIED",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    }
+  ],
+  "authorization": {
+    "status": "EVIDENCE_MISSING",
+    "evidence": [],
+    "missingEvidence": [
+      "Approved NIXI CA CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved NIXI certificate profile specification for this profile (field-by-field)",
+      "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
+      "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
+      "Independent verification report of this profile's rule set against the approved specification",
+      "CCA licence for NIXI CA under IT Act s.24 covering this certificate class",
+      "CCA-approved NIXI CPS version",
+      "Evidence NIXI is an empanelled eSign Service Provider (ESP) and its CA is permitted to issue eSign certificates",
+      "Verified eSign certificate profile (validity, KU, subject fields, policy OIDs)"
+    ]
+  },
+  "implementation": {
+    "status": "PARTIAL",
+    "notes": "RFC 5280 + linking + CANDIDATE 30-minute lifetime (unverified snippet)",
+    "gaps": [
+      "CCA IOG profile: KU/EKU, subject DN attributes (incl. India-specific attributes), policy OIDs per assurance class, validity",
+      "Source text unreachable from the build environment (cca.gov.in)",
+      "eSign subject attributes (e.g. pseudonym/eKYC-derived fields) and issuer restrictions"
+    ]
+  },
+  "overlays": [
+    "rfc5280-certificate",
+    "platform-linking-certificate",
+    "cca-esign-candidate-unverified"
+  ],
+  "engines": [
+    {
+      "engine": "pkimetal",
+      "profile": "rfc5280_leaf",
+      "precertProfile": null,
+      "requiredLinters": [
+        "zlint",
+        "pkilint",
+        "dwklint",
+        "rocacheck"
+      ]
+    }
+  ],
+  "externalEvidence": [
+    "Aadhaar/eKYC authentication evidence",
+    "One-time key deletion after signing (HSM evidence)"
+  ],
+  "engineWaivers": []
+}

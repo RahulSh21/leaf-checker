@@ -1,0 +1,46 @@
+{
+  "id": "chrome-ct-policy",
+  "revision": "72e28560",
+  "title": "Chrome CT policy: embedded SCTs and precertificate linkage",
+  "source": {
+    "document": "Chrome Certificate Transparency Policy",
+    "revision": "chromium/ct-policy@72e28560",
+    "section": "Embedded SCTs",
+    "effective": null,
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "CT-EMBEDDED-SCTS",
+      "section": "Embedded SCTs",
+      "severity": "ERROR",
+      "params": {
+        "required": true,
+        "minSctsShortLived": 2,
+        "minSctsLongLived": 3,
+        "shortLivedMaxDays": 180
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": "Log identity/state and SCT signatures require the trusted CT log list: external evidence, not implemented"
+    },
+    {
+      "rule": "LINK-PRECERT-FINAL-MATCH",
+      "section": "RFC 6962 3.1",
+      "severity": "ERROR",
+      "params": {
+        "required": true,
+        "allowPrecertSigningCert": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

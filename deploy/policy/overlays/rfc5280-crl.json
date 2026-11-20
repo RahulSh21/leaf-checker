@@ -1,0 +1,113 @@
+{
+  "id": "rfc5280-crl",
+  "revision": "2008-05",
+  "title": "RFC 5280 CRL profile",
+  "source": {
+    "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
+    "revision": "May 2008",
+    "section": "5",
+    "effective": "2008-05-01",
+    "verification": "UNVERIFIED"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "PUBLIC_SMIME",
+    "PUBLIC_CODESIGNING",
+    "CCA_INDIA_PKI",
+    "CCA_INDIA_SSL",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "CRL-VERSION-V2",
+      "section": "5.1.2.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-SIGALG-MATCH",
+      "section": "5.1.1.2",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-TIME-ENCODING",
+      "section": "5.1.2.4-5.1.2.6",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-AUTHORITY-KEY-ID",
+      "section": "5.2.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-NUMBER",
+      "section": "5.2.3",
+      "severity": "ERROR",
+      "params": {
+        "requirePrevious": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-ENTRY-UNIQUE-SERIAL",
+      "section": "5.1.2.6",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-ENTRY-REVOCATION-DATE",
+      "section": "5.1.2.4, 5.1.2.6",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-EXTENSIONS",
+      "section": "5.2",
+      "severity": "ERROR",
+      "params": {
+        "allowed": [
+          "2.5.29.35",
+          "2.5.29.20",
+          "2.5.29.28",
+          "2.5.29.27",
+          "2.5.29.46",
+          "2.5.29.18"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

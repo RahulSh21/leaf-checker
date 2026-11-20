@@ -1,0 +1,10 @@
+bad-wildcard OK
+ca-true-leaf OK
+cn-not-in-san OK
+email-eku OK
+ku-certsign OK
+no-san OK
+private-ip OK
+rsa1024 OK
+valid-90d OK
+validity-400d OK

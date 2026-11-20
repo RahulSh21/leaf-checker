@@ -1,0 +1,120 @@
+{
+  "id": "cabf-tls-br-crl-subscriber",
+  "revision": "2.3.1",
+  "title": "TLS BR CRL profile for CRLs covering subscriber certificates",
+  "source": {
+    "document": "CA/B Forum TLS Baseline Requirements",
+    "revision": "2.3.1 (cabforum/servercert@3574ae80)",
+    "section": "4.9.7, 7.2",
+    "effective": "2026-10-04",
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "CRL-NEXTUPDATE-INTERVAL",
+      "section": "7.2 (nextUpdate at most 10 days)",
+      "severity": "ERROR",
+      "params": {
+        "maxIntervalSeconds": 864000
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-FRESHNESS",
+      "section": "4.9.7 (update at least every 7 days)",
+      "severity": "ERROR",
+      "params": {
+        "maxFutureSkewSeconds": 300,
+        "maxAgeSeconds": 604800
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-SIGNATURE-ALG-ALLOWED",
+      "section": "7.1.3.2",
+      "severity": "ERROR",
+      "params": {
+        "allowedDerHex": [
+          "300d06092a864886f70d01010b0500",
+          "300d06092a864886f70d01010c0500",
+          "300d06092a864886f70d01010d0500",
+          "300a06082a8648ce3d040302",
+          "300a06082a8648ce3d040303",
+          "300a06082a8648ce3d040304"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-EXTENSIONS",
+      "section": "7.2.2",
+      "severity": "ERROR",
+      "params": {
+        "allowed": [
+          "2.5.29.35",
+          "2.5.29.20",
+          "2.5.29.28"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-ENTRY-REASON",
+      "section": "7.2.2 CRLReasons",
+      "severity": "ERROR",
+      "params": {
+        "allowedReasons": [
+          "1",
+          "3",
+          "4",
+          "5",
+          "9"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-SCOPE-IDP",
+      "section": "7.2, 7.2.2.1",
+      "severity": "ERROR",
+      "params": {
+        "scope": "FULL"
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-NUMBER",
+      "section": "7.2.2 (strictly increasing)",
+      "severity": "ERROR",
+      "params": {
+        "requirePrevious": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

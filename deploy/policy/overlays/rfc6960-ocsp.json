@@ -1,0 +1,44 @@
+{
+  "id": "rfc6960-ocsp",
+  "revision": "2013-06",
+  "title": "RFC 6960 basic OCSP response",
+  "source": {
+    "document": "RFC 6960",
+    "revision": "June 2013",
+    "section": null,
+    "effective": null,
+    "verification": "UNVERIFIED"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "PUBLIC_SMIME",
+    "PUBLIC_CODESIGNING",
+    "CCA_INDIA_PKI",
+    "CCA_INDIA_SSL",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "OCSP-RESPONSE-STATUS",
+      "section": "4.2.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "OCSP-SINGLE-RESPONSES",
+      "section": "4.2.1",
+      "severity": "ERROR",
+      "params": {
+        "maxResponses": 1
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

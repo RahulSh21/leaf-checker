@@ -1,0 +1,52 @@
+{
+  "id": "platform-linking-self-signed",
+  "revision": "1.0",
+  "title": "Self-signed root checks",
+  "source": {
+    "document": "NIXI PKI Lint platform controls",
+    "revision": "1.0",
+    "section": "docs/ARCHITECTURE.md",
+    "effective": null,
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "PUBLIC_SMIME",
+    "PUBLIC_CODESIGNING",
+    "CCA_INDIA_PKI",
+    "CCA_INDIA_SSL",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "LINK-ISSUER-AUTHORIZED",
+      "section": null,
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-SIGNATURE-VALID",
+      "section": "RFC 5280 6.1",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "LINK-SIGALG-MATCHES-ISSUER-KEY",
+      "section": "BR 7.1.3.2",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

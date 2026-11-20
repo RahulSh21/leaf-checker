@@ -1,0 +1,59 @@
+{
+  "id": "cabf-tls-br-dv",
+  "revision": "2.3.1",
+  "title": "TLS BR Domain Validated subject and policy",
+  "source": {
+    "document": "CA/B Forum TLS Baseline Requirements",
+    "revision": "2.3.1 (cabforum/servercert@3574ae80)",
+    "section": "7.1.2.7.2",
+    "effective": "2026-10-04",
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "X509-CERTIFICATE-POLICIES",
+      "section": "7.1.2.7.2, 7.1.6.1",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "requiredOneOf": [
+          "2.23.140.1.2.1"
+        ],
+        "forbidAnyPolicy": true,
+        "allowedOther": [
+          "*"
+        ],
+        "allowedQualifiers": [
+          "1.3.6.1.5.5.7.2.1"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-ATTRIBUTES",
+      "section": "7.1.2.7.2 (DV subject table)",
+      "severity": "ERROR",
+      "params": {
+        "allowed": [
+          "2.5.4.6",
+          "2.5.4.3"
+        ],
+        "atMostOnce": [
+          "2.5.4.6",
+          "2.5.4.3"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

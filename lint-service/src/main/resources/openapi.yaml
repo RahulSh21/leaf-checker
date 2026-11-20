@@ -1,0 +1,166 @@
+openapi: 3.1.0
+info:
+  title: NIXI PKI Lint API
+  version: 0.1.0
+  description: |
+    Pre-sign and post-sign linting of certificates, precertificates, CRLs and OCSP responses.
+    Decisions: FAIL = confirmed blocking violation; INDETERMINATE = no known violation but a required check did not
+    complete; PASS = every required check for the phase completed and passed. Signing/release MUST be held unless
+    `signingPermitted` is true and a valid approval token is presented to the CA at signing time.
+    HTTP 200 is returned for every completed evaluation, including FAIL for malformed artifacts. 4xx = invalid request.
+servers:
+  - url: http://localhost:8443
+security:
+  - bearer: []
+paths:
+  /v1/lint:
+    post:
+      operationId: lint
+      summary: Evaluate one artifact against one profile revision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LintRequest' }
+            examples:
+              preSignPrecert:
+                value:
+                  artifact: { type: PRECERTIFICATE, form: TBS, encoding: BASE64_DER, data: "MIIB..." }
+                  phase: PRE_SIGN
+                  profileId: synthetic-demo-tls-server-dv
+                  signerCertSha256: "<hex sha256 of the issuing CA certificate>"
+                  requestApproval: true
+      responses:
+        '200': { description: Decision, content: { application/json: { schema: { $ref: '#/components/schemas/LintDecision' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /v1/profiles:
+    get:
+      operationId: listProfiles
+      summary: Profile inventory with authorization, implementation and activation status
+      responses:
+        '200': { description: Profiles, content: { application/json: { schema: { type: object } } } }
+  /v1/profiles/{id}:
+    get:
+      operationId: getProfile
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: Profile, content: { application/json: { schema: { type: object } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+  /v1/rules:
+    get:
+      operationId: listRules
+      summary: Rule catalog with sources, effective dates, phases, required context, tests and profile bindings
+      responses:
+        '200': { description: Rules, content: { application/json: { schema: { type: object } } } }
+  /v1/approval-keys:
+    get:
+      operationId: approvalKeys
+      security: []
+      summary: Public keys that verify approval tokens (Ed25519)
+      responses:
+        '200': { description: Keys, content: { application/json: { schema: { type: object } } } }
+  /v1/admin/policy/reload:
+    post:
+      operationId: reloadPolicy
+      summary: Validate and atomically activate the policy directory (ADMIN). On failure the previous snapshot stays active.
+      responses:
+        '200': { description: Reloaded }
+        '422': { description: Rejected; previous policy still active }
+  /v1/openapi.yaml:
+    get:
+      security: []
+      responses: { '200': { description: This document } }
+  /actuator/health/liveness:
+    get: { security: [], responses: { '200': { description: Live } } }
+  /actuator/health/readiness:
+    get: { security: [], responses: { '200': { description: Ready (policy loaded, pkimetal verified) }, '503': { description: Not ready } } }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, description: "Per-client token; the server stores only its SHA-256. Roles: LINT, APPROVE, REPLAY, ADMIN." }
+  responses:
+    Problem:
+      description: Request problem
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [status, code, message]
+            properties: { status: { type: integer }, code: { type: string }, message: { type: string } }
+  schemas:
+    ArtifactBytes:
+      type: object
+      required: [encoding, data]
+      additionalProperties: false
+      properties:
+        encoding: { type: string, enum: [BASE64_DER, PEM] }
+        data: { type: string, description: Base64 of DER, or one PEM block. The exact submitted bytes are hashed and preserved. }
+    Artifact:
+      allOf:
+        - $ref: '#/components/schemas/ArtifactBytes'
+        - type: object
+          required: [type, form]
+          properties:
+            type: { type: string, enum: [CERTIFICATE, PRECERTIFICATE, CRL, OCSP_RESPONSE] }
+            form: { type: string, enum: [TBS, SIGNED], description: "TBS = TBSCertificate / TBSCertList / ResponseData; SIGNED = full structure" }
+    LintRequest:
+      type: object
+      additionalProperties: false
+      required: [artifact, phase, profileId]
+      properties:
+        artifact: { $ref: '#/components/schemas/Artifact' }
+        phase: { type: string, enum: [PRE_SIGN, POST_SIGN], description: "PRE_SIGN requires form TBS; POST_SIGN requires form SIGNED" }
+        profileId: { type: string }
+        profileRevision: { type: string, description: If set, must equal the active revision (409 otherwise) }
+        signerCertSha256: { type: string, pattern: '^[0-9a-fA-F]{64}$', description: Intended signing CA certificate (disambiguates rollover) }
+        context:
+          type: object
+          additionalProperties: false
+          properties:
+            precertificate: { $ref: '#/components/schemas/ArtifactBytes' }
+            targetCertificate: { $ref: '#/components/schemas/ArtifactBytes' }
+            previousCrlNumber: { type: string, pattern: '^[0-9]+$' }
+            approvalToken: { type: string, description: Pre-sign approval, required for POST_SIGN binding checks }
+        evaluationTime: { type: string, format: date-time, description: "Workflow time; accepted within max skew of the server clock, else requires REPLAY role (never yields approvals)" }
+        requestApproval: { type: boolean, default: false }
+    Finding:
+      type: object
+      properties:
+        ruleId: { type: string }
+        engine: { type: string, description: "native or pkimetal/<linter>" }
+        engineVersion: { type: [string, 'null'] }
+        engineFindingId: { type: [string, 'null'], description: Original upstream finding code, unchanged }
+        severity: { type: string, enum: [FATAL, ERROR, WARNING, NOTICE, INFO] }
+        blocking: { type: boolean }
+        message: { type: string }
+        field: { type: [string, 'null'] }
+    LintDecision:
+      type: object
+      required: [decisionId, verdict, signingPermitted, holdReasons, profile, policy, time, artifact, checks, findings, engines, indeterminateReasons]
+      properties:
+        decisionId: { type: string, format: uuid }
+        verdict: { type: string, enum: [PASS, FAIL, INDETERMINATE] }
+        signingPermitted: { type: boolean }
+        holdReasons: { type: array, items: { type: string } }
+        profile: { type: object, properties: { id: {type: string}, revision: {type: string}, activation: {type: string}, authorizationStatus: {type: string}, implementationStatus: {type: string} } }
+        policy: { type: object, properties: { version: {type: string}, sha256: {type: string} } }
+        time: { type: object, properties: { resolvedTime: {type: string}, source: {type: string, enum: [TRUSTED_CLOCK, WORKFLOW_ASSERTED, REPLAY]}, serverTime: {type: string} } }
+        artifact: { type: object, properties: { type: {type: string}, form: {type: string}, phase: {type: string}, sha256: {type: [string, 'null']}, tbsSha256: {type: [string, 'null']}, originalSha256: {type: string}, derLength: {type: integer} } }
+        signer: { type: [object, 'null'] }
+        checks: { type: array, items: { type: object } }
+        findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+        engines: { type: array, items: { type: object } }
+        indeterminateReasons: { type: array, items: { type: string } }
+        approval:
+          type: [object, 'null']
+          properties:
+            token: { type: string, description: "base64url(canonical JSON claims) '.' base64url(Ed25519 signature)" }
+            keyId: { type: string }
+            expiresAt: { type: string, format: date-time }
+        elapsedMillis: { type: integer }

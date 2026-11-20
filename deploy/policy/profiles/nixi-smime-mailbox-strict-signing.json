@@ -76,12 +76,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "sbr_leaf_smime_mv_strict",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "dwklint",
         "rocacheck"
       ]

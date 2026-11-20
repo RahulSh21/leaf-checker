@@ -9,8 +9,8 @@
     <version>4.1.2</version>
     <relativePath/>
   </parent>
-  <groupId>nixi.pkilint</groupId>
-  <artifactId>nixi-pkilint-parent</artifactId>
+  <groupId>nixi.leafchecker</groupId>
+  <artifactId>leaf-checker-parent</artifactId>
   <version>0.1.0</version>
   <packaging>pom</packaging>
   <name>NIXI PKI Lint Platform</name>
@@ -34,8 +34,8 @@
     <project.build.outputTimestamp>2026-11-20T00:00:00Z</project.build.outputTimestamp>
     <bouncycastle.version>1.86</bouncycastle.version>
     <picocli.version>4.7.7</picocli.version>
-    <!-- Real-engine integration tests run only when -Dpkimetal.url=... is supplied -->
-    <pkimetal.url></pkimetal.url>
+    <!-- Real-engine integration tests run only when -Dengine.url=... is supplied -->
+    <engine.url></engine.url>
   </properties>
 
   <dependencyManagement>
@@ -44,12 +44,12 @@
       <dependency><groupId>org.bouncycastle</groupId><artifactId>bcpkix-jdk18on</artifactId><version>${bouncycastle.version}</version></dependency>
       <dependency><groupId>org.bouncycastle</groupId><artifactId>bcutil-jdk18on</artifactId><version>${bouncycastle.version}</version></dependency>
       <dependency><groupId>info.picocli</groupId><artifactId>picocli</artifactId><version>${picocli.version}</version></dependency>
-      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-model</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-testkit</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-rules</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-linking</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-upstream</artifactId><version>${project.version}</version></dependency>
-      <dependency><groupId>nixi.pkilint</groupId><artifactId>lint-engine</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-model</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-testkit</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-rules</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-linking</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-upstream</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-engine</artifactId><version>${project.version}</version></dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -61,7 +61,7 @@
           <artifactId>maven-failsafe-plugin</artifactId>
           <configuration>
             <systemPropertyVariables>
-              <pkimetal.url>${pkimetal.url}</pkimetal.url>
+              <engine.url>${engine.url}</engine.url>
             </systemPropertyVariables>
             <trimStackTrace>false</trimStackTrace>
           </configuration>
@@ -76,7 +76,7 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>
             <systemPropertyVariables>
-              <pkimetal.url>${pkimetal.url}</pkimetal.url>
+              <engine.url>${engine.url}</engine.url>
             </systemPropertyVariables>
             <trimStackTrace>false</trimStackTrace>
           </configuration>

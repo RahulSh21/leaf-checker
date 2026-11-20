@@ -35,7 +35,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "RFC 5280 rules + clientAuth EKU + pkimetal rfc5280_leaf_tlsclient",
+    "notes": "RFC 5280 rules + clientAuth EKU + external-engine rfc5280_leaf_tlsclient",
     "gaps": []
   },
   "overlays": [
@@ -45,12 +45,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "rfc5280_leaf_tlsclient",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "dwklint",
         "rocacheck"
       ]

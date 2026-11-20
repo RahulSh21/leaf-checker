@@ -149,7 +149,7 @@ Source: Chrome Certificate Transparency Policy chromium/ct-policy@72e28560 §Emb
 
 ## Overlay `platform-linking-certificate` — Certificate-to-issuer linking against the approved immutable bundle
 
-Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
+Source: Leaf Checker platform controls 1.0 §docs/SOFTWARE_DOCUMENTATION.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
 
 | Section | Requirement | Rule ID | Severity | Effective (basis) | Parameters | Tests |
 |---|---|---|---|---|---|---|
@@ -166,7 +166,7 @@ Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEX
 
 ## Overlay `platform-linking-crl` — CRL-to-authorized-signer linking
 
-Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
+Source: Leaf Checker platform controls 1.0 §docs/SOFTWARE_DOCUMENTATION.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
 
 | Section | Requirement | Rule ID | Severity | Effective (basis) | Parameters | Tests |
 |---|---|---|---|---|---|---|
@@ -181,7 +181,7 @@ Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEX
 
 ## Overlay `platform-linking-ocsp` — OCSP-to-certificate/issuer/responder linking
 
-Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
+Source: Leaf Checker platform controls 1.0 §docs/SOFTWARE_DOCUMENTATION.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
 
 | Section | Requirement | Rule ID | Severity | Effective (basis) | Parameters | Tests |
 |---|---|---|---|---|---|---|
@@ -192,7 +192,7 @@ Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEX
 
 ## Overlay `platform-linking-self-signed` — Self-signed root checks
 
-Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
+Source: Leaf Checker platform controls 1.0 §docs/SOFTWARE_DOCUMENTATION.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
 
 | Section | Requirement | Rule ID | Severity | Effective (basis) | Parameters | Tests |
 |---|---|---|---|---|---|---|
@@ -202,7 +202,7 @@ Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEX
 
 ## Overlay `platform-tls-client` — TLS client authentication EKU (no CA/B BR exists for client-only certificates)
 
-Source: NIXI PKI Lint platform controls 1.0 §docs/ARCHITECTURE.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
+Source: Leaf Checker platform controls 1.0 §docs/SOFTWARE_DOCUMENTATION.md [VERIFIED_TEXT]. Applies to trust programs: PUBLIC_WEBPKI, PUBLIC_SMIME, PUBLIC_CODESIGNING, CCA_INDIA_PKI, CCA_INDIA_SSL, SYNTHETIC_DEMO.
 
 | Section | Requirement | Rule ID | Severity | Effective (basis) | Parameters | Tests |
 |---|---|---|---|---|---|---|
@@ -297,8 +297,8 @@ Source: RFC 6960 June 2013 [UNVERIFIED]. Applies to trust programs: PUBLIC_WEBPK
 | `CT-EMBEDDED-SCTS` | Final certificate embeds a well-formed SCT list with enough SCTs | CERTIFICATE | PRE_SIGN, POST_SIGN | — | RFC 6962 June 2013 §3.1, 3.3 [UNVERIFIED]; Chrome Certificate Transparency Policy chromium/ct-policy@72e28560 §Embedded SCTs [VERIFIED_TEXT]; CA/B Forum TLS Baseline Requirements 2.3.1 (cabforum/servercert@3574ae80) §7.1.2.11.3 [VERIFIED_TEXT] |
 | `CT-PRECERT-POISON` | Precertificate poison is critical with an ASN.1 NULL value | PRECERTIFICATE | PRE_SIGN, POST_SIGN | — | RFC 6962 June 2013 §3.1, 3.3 [UNVERIFIED] |
 | `LINK-AKI-EQUALS-ISSUER-SKI` | authorityKeyIdentifier equals the issuing CA subjectKeyIdentifier | CRL, PRECERTIFICATE, CERTIFICATE | PRE_SIGN, POST_SIGN | ISSUER | CA/B Forum TLS Baseline Requirements 2.3.1 (cabforum/servercert@3574ae80) §7.1.2.11.1 [VERIFIED_TEXT]; RFC 5280 May 2008 (+ RFC 6818, RFC 8398, RFC 8399, RFC 9549, RFC 9598 where cited) §4.2.1.1, 5.2.1 (eff. 2008-05-01) [UNVERIFIED] |
-| `LINK-APPROVAL-BINDING` | Signed artifact is exactly what the pre-sign approval authorised | CERTIFICATE, PRECERTIFICATE, OCSP_RESPONSE, CRL | POST_SIGN | ISSUER | NIXI PKI Lint platform control 1.0 §docs/ARCHITECTURE.md#approvals [VERIFIED_TEXT] |
-| `LINK-ISSUER-AUTHORIZED` | Signer is an authorised CA in the approved immutable issuer bundle | CERTIFICATE, PRECERTIFICATE, OCSP_RESPONSE, CRL | PRE_SIGN, POST_SIGN | ISSUER_RESOLUTION | CA/B Forum TLS Baseline Requirements 2.3.1 (cabforum/servercert@3574ae80) §7.1.2.7 (issuer) [VERIFIED_TEXT]; RFC 5280 May 2008 (+ RFC 6818, RFC 8398, RFC 8399, RFC 9549, RFC 9598 where cited) §6.1 (eff. 2008-05-01) [UNVERIFIED]; NIXI PKI Lint platform control 1.0 §docs/ARCHITECTURE.md#approvals [VERIFIED_TEXT] |
+| `LINK-APPROVAL-BINDING` | Signed artifact is exactly what the pre-sign approval authorised | PRECERTIFICATE, OCSP_RESPONSE, CRL, CERTIFICATE | POST_SIGN | ISSUER | Leaf Checker platform control 1.0 §docs/SOFTWARE_DOCUMENTATION.md#approvals [VERIFIED_TEXT] |
+| `LINK-ISSUER-AUTHORIZED` | Signer is an authorised CA in the approved immutable issuer bundle | PRECERTIFICATE, OCSP_RESPONSE, CRL, CERTIFICATE | PRE_SIGN, POST_SIGN | ISSUER_RESOLUTION | CA/B Forum TLS Baseline Requirements 2.3.1 (cabforum/servercert@3574ae80) §7.1.2.7 (issuer) [VERIFIED_TEXT]; RFC 5280 May 2008 (+ RFC 6818, RFC 8398, RFC 8399, RFC 9549, RFC 9598 where cited) §6.1 (eff. 2008-05-01) [UNVERIFIED]; Leaf Checker platform control 1.0 §docs/SOFTWARE_DOCUMENTATION.md#approvals [VERIFIED_TEXT] |
 | `LINK-ISSUER-CAN-SIGN` | Issuer is a CA permitted to sign this artifact (BC, KU, pathLen, EKU chaining) | CRL, PRECERTIFICATE, CERTIFICATE | PRE_SIGN, POST_SIGN | ISSUER | RFC 5280 May 2008 (+ RFC 6818, RFC 8398, RFC 8399, RFC 9549, RFC 9598 where cited) §4.2.1.3, 4.2.1.9, 6.1.4 (eff. 2008-05-01) [UNVERIFIED]; CA/B Forum TLS Baseline Requirements 2.3.1 (cabforum/servercert@3574ae80) §7.1.2.10.6, 7.1.2.10.7 [VERIFIED_TEXT] |
 | `LINK-ISSUER-NAME-BYTES` | issuer is byte-for-byte identical to the issuing CA subject | CRL, PRECERTIFICATE, CERTIFICATE | PRE_SIGN, POST_SIGN | ISSUER | CA/B Forum TLS Baseline Requirements 2.3.1 (cabforum/servercert@3574ae80) §7.1.2.7, 7.2, 7.1.4.1 [VERIFIED_TEXT]; RFC 5280 May 2008 (+ RFC 6818, RFC 8398, RFC 8399, RFC 9549, RFC 9598 where cited) §4.1.2.4, 7.1 (eff. 2008-05-01) [UNVERIFIED] |
 | `LINK-NAME-CONSTRAINTS` | Subject and SAN names satisfy name constraints of every CA on the path | CERTIFICATE, PRECERTIFICATE | PRE_SIGN, POST_SIGN | ISSUER | RFC 5280 May 2008 (+ RFC 6818, RFC 8398, RFC 8399, RFC 9549, RFC 9598 where cited) §4.2.1.10, 6.1.3(b)(c) (eff. 2008-05-01) [UNVERIFIED] |

@@ -3,9 +3,9 @@
   "revision": "1.0",
   "title": "Certificate-to-issuer linking against the approved immutable bundle",
   "source": {
-    "document": "NIXI PKI Lint platform controls",
+    "document": "Leaf Checker platform controls",
     "revision": "1.0",
-    "section": "docs/ARCHITECTURE.md",
+    "section": "docs/SOFTWARE_DOCUMENTATION.md",
     "effective": null,
     "verification": "VERIFIED_TEXT"
   },

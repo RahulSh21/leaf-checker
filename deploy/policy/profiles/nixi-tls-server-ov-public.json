@@ -87,12 +87,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "tbr_leaf_tlsserver_ov",
       "precertProfile": "tbr_leaf_tlsserver_ov_precertificate",
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "certlint",
         "x509lint",
         "ctlint",

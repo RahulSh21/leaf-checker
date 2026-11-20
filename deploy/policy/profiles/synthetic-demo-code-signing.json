@@ -44,7 +44,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "Native CSBR rules + pkimetal csbr_leaf_codesigning_ov",
+    "notes": "Native CSBR rules + external-engine csbr_leaf_codesigning_ov",
     "gaps": [
       "OV subject attribute table not encoded natively (engines only)"
     ]
@@ -56,12 +56,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "csbr_leaf_codesigning_ov",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "dwklint",
         "rocacheck"
       ]

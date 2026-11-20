@@ -42,7 +42,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "BR 7.1.2.8 rules + pkimetal tbr_leaf_ocspsigning",
+    "notes": "BR 7.1.2.8 rules + external-engine tbr_leaf_ocspsigning",
     "gaps": []
   },
   "overlays": [
@@ -52,12 +52,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "tbr_leaf_ocspsigning",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "certlint",
         "x509lint",
         "dwklint",
@@ -70,21 +70,21 @@
   ],
   "engineWaivers": [
     {
-      "engine": "pkimetal/x509lint",
+      "engine": "external-engine/x509lint",
       "findingId": "no authorityInformationAccess extension",
       "justification": "BR 2.3.1 7.1.2.8.3: AIA is NOT RECOMMENDED for OCSP responder certificates; x509lint applies generic leaf checks",
       "approvedBy": "PKI policy authority (placeholder - requires NIXI sign-off)",
       "expires": "2027-05-20T00:00:00Z"
     },
     {
-      "engine": "pkimetal/x509lint",
+      "engine": "external-engine/x509lint",
       "findingId": "No policy extension",
       "justification": "BR 2.3.1 7.1.2.8.8: certificatePolicies SHOULD NOT be present in OCSP responder certificates",
       "approvedBy": "PKI policy authority (placeholder - requires NIXI sign-off)",
       "expires": "2027-05-20T00:00:00Z"
     },
     {
-      "engine": "pkimetal/x509lint",
+      "engine": "external-engine/x509lint",
       "findingId": "No CRL or OCSP over HTTP",
       "justification": "BR 2.3.1 7.1.2.8.2: cRLDistributionPoints MUST NOT and AIA NOT RECOMMENDED for OCSP responder certificates (id-pkix-ocsp-nocheck present)",
       "approvedBy": "PKI policy authority (placeholder - requires NIXI sign-off)",

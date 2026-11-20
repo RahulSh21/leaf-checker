@@ -42,7 +42,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "RFC 5280 + BR 7.2 CA CRL rules + pkimetal tbr_arl",
+    "notes": "RFC 5280 + BR 7.2 CA CRL rules + external-engine tbr_arl",
     "gaps": []
   },
   "overlays": [
@@ -52,12 +52,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "tbr_arl",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint"
+        "linter-a",
+        "linter-b"
       ]
     }
   ],

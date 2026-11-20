@@ -1,0 +1,33 @@
+Leaf Checker
+============
+
+Leaf Checker's own source code is in this repository. At deployment time it talks over HTTP to a separately built
+external lint engine container (deploy/lint-engine). That container is built from, and redistributes, the following
+open-source projects. Their licences apply to the container image, and redistributing the image requires keeping
+their notices. Leaf Checker uses neutral identifiers in its code, configuration and reports; the table maps them to
+the upstream projects for attribution and audit.
+
+| Leaf Checker identifier | Upstream project | Licence |
+|---|---|---|
+| external-engine (lint engine) | pkimetal, https://github.com/pkimetal/pkimetal (v1.54.0) | GPL-3.0 |
+| linter-a | ZLint, https://github.com/zmap/zlint | Apache-2.0 |
+| linter-b | pkilint, https://github.com/digicert/pkilint | MIT |
+| certlint | certlint, https://github.com/certlint/certlint | Apache-2.0 |
+| x509lint | x509lint, https://github.com/kroeckx/x509lint | MIT-style (per source file headers) |
+| ctlint | ctlint, https://github.com/crtsh/ctlint | GPL-3.0 |
+| dwklint | dwklint, https://github.com/CVE-2008-0166/dwklint | GPL-3.0 |
+| rocacheck | rocacheck, https://github.com/titanous/rocacheck | MIT |
+| badkeys | badkeys, https://github.com/badkeys/badkeys | MIT |
+| ftfy | python-ftfy, https://github.com/rspeer/python-ftfy | Apache-2.0 |
+| paranoid | paranoid_crypto, https://github.com/google/paranoid_crypto | Apache-2.0 |
+
+Licences were read from each upstream repository's licence file (or source headers) on 2026-11-20; check the upstream
+repositories for the authoritative terms before redistributing images.
+
+Upstream names also appear, where they cannot be avoided, in:
+  - deploy/lint-engine/ (source URL, Go module paths, the engine's own configuration variables);
+  - lint-upstream/src/main/java/nixi/leafchecker/upstream/EngineProtocol.java (wire names required by the protocol);
+  - lint-upstream/src/test/resources/engine-recordings/ (raw responses recorded from the engine).
+
+Java dependencies (Spring Boot, Bouncy Castle, picocli, Jackson, JUnit, AssertJ) are fetched by Maven under their own
+licences.

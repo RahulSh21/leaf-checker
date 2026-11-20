@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# One-command local smoke test: builds and starts the REAL services (Java lint service + self-hosted pkimetal) with
+# One-command local smoke test: builds and starts the REAL services (Java lint service + self-hosted external lint engine) with
 # Docker Compose, then demonstrates PASS, FAIL and INDETERMINATE through the public API, the CLI exit codes, the
-# reference CA flow, a pkimetal outage, and policy reload. Writes build/smoke/smoke-report.json.
+# reference CA flow, a lint-engine outage, and policy reload. Writes build/smoke/smoke-report.json.
 #
 #   scripts/smoke-test.sh            # build images if needed, run, leave services up
 #   KEEP_UP=0 scripts/smoke-test.sh  # tear down afterwards
@@ -48,10 +48,10 @@ PY
        --data-binary @"$SMOKE_DIR/req.json" "$URL/v1/lint"
 }
 
-echo "== building and starting services (pkimetal + lint)"
+echo "== building and starting services (lint-engine + lint)"
 if [ "${SKIP_BUILD:-0}" != "1" ]; then "${COMPOSE[@]}" build ${BUILD_ARGS:-}; fi
-"${COMPOSE[@]}" up -d --wait --wait-timeout 300 pkimetal lint
-check "readiness (policy loaded, pkimetal verified)" UP "$(curl -s "$URL/actuator/health/readiness" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')"
+"${COMPOSE[@]}" up -d --wait --wait-timeout 300 lint-engine lint
+check "readiness (policy loaded, lint engine verified)" UP "$(curl -s "$URL/actuator/health/readiness" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')"
 check "unauthenticated request rejected" 401 "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/v1/lint")"
 
 echo "== generating SYNTHETIC fixtures"
@@ -62,7 +62,7 @@ code=$(lint pass.json PRECERTIFICATE TBS PRE_SIGN synthetic-demo-tls-server-dv "
 check "PASS: valid precertificate TBS (HTTP)" 200 "$code"
 check "PASS: verdict" PASS "$(field "$SMOKE_DIR/pass.json" verdict)"
 check "PASS: signing permitted with approval" true "$(field "$SMOKE_DIR/pass.json" signingPermitted)"
-check "PASS: pkimetal completed all required linters" true "$(python3 -c "import json; print(str(all(e['completed'] for e in json.load(open('$SMOKE_DIR/pass.json'))['engines'])).lower())")"
+check "PASS: lint engine completed all required linters" true "$(python3 -c "import json; print(str(all(e['completed'] for e in json.load(open('$SMOKE_DIR/pass.json'))['engines'])).lower())")"
 lint fail.json PRECERTIFICATE TBS PRE_SIGN synthetic-demo-tls-server-dv "$SMOKE_DIR/tls-precert-400-days.tbs.der" >/dev/null
 check "FAIL: 400-day precertificate" FAIL "$(field "$SMOKE_DIR/fail.json" verdict)"
 check "FAIL: no approval issued" null "$(field "$SMOKE_DIR/fail.json" approval)"
@@ -81,11 +81,11 @@ check "PASS: same CRL with previous CRL number" PASS "$(field "$SMOKE_DIR/crlpas
 
 echo "== CLI (remote mode) exit codes"
 set +e
-"${COMPOSE[@]}" run --rm -T tools /app/tools/pkilint-cli.jar lint --server http://lint:8443 --token-file /work/ca.token --in /work/tls-precert-valid.tbs.der \
+"${COMPOSE[@]}" run --rm -T tools /app/tools/leaf-checker-cli.jar lint --server http://lint:8443 --token-file /work/ca.token --in /work/tls-precert-valid.tbs.der \
   --type PRECERTIFICATE --phase PRE_SIGN --profile synthetic-demo-tls-server-dv > "$SMOKE_DIR/cli-pass.json"; rc_pass=$?
-"${COMPOSE[@]}" run --rm -T tools /app/tools/pkilint-cli.jar lint --server http://lint:8443 --token-file /work/ca.token --in /work/tls-precert-400-days.tbs.der \
+"${COMPOSE[@]}" run --rm -T tools /app/tools/leaf-checker-cli.jar lint --server http://lint:8443 --token-file /work/ca.token --in /work/tls-precert-400-days.tbs.der \
   --type PRECERTIFICATE --phase PRE_SIGN --profile synthetic-demo-tls-server-dv > "$SMOKE_DIR/cli-fail.json"; rc_fail=$?
-"${COMPOSE[@]}" run --rm -T tools /app/tools/pkilint-cli.jar lint --server http://lint:8443 --token-file /work/ca.token --in /work/subscriber-crl.tbs.der \
+"${COMPOSE[@]}" run --rm -T tools /app/tools/leaf-checker-cli.jar lint --server http://lint:8443 --token-file /work/ca.token --in /work/subscriber-crl.tbs.der \
   --type CRL --phase PRE_SIGN --profile synthetic-demo-subscriber-crl > "$SMOKE_DIR/cli-indet.json"; rc_ind=$?
 set -e
 check "CLI exit code PASS" 0 "$rc_pass"; check "CLI exit code FAIL" 10 "$rc_fail"; check "CLI exit code INDETERMINATE" 11 "$rc_ind"
@@ -98,17 +98,17 @@ set -e
 sed 's/^/    /' "$SMOKE_DIR/reference-ca.log" | grep -v "Picked up" || true
 check "reference CA flow all steps as expected" 0 "$rc_ca"
 
-echo "== worker outage: stop pkimetal"
-"${COMPOSE[@]}" stop pkimetal >/dev/null
+echo "== worker outage: stop lint-engine"
+"${COMPOSE[@]}" stop lint-engine >/dev/null
 lint outage.json PRECERTIFICATE TBS PRE_SIGN synthetic-demo-tls-server-dv "$SMOKE_DIR/tls-precert-valid.tbs.der" >/dev/null
-check "INDETERMINATE: valid TBS while pkimetal is down" INDETERMINATE "$(field "$SMOKE_DIR/outage.json" verdict)"
+check "INDETERMINATE: valid TBS while the lint engine is down" INDETERMINATE "$(field "$SMOKE_DIR/outage.json" verdict)"
 check "outage: no approval issued" null "$(field "$SMOKE_DIR/outage.json" approval)"
 sleep 6 # readiness caches the engine verification for 5 s
 check "outage: readiness reports DOWN" 503 "$(curl -s -o /dev/null -w '%{http_code}' "$URL/actuator/health/readiness")"
-"${COMPOSE[@]}" start pkimetal >/dev/null
-"${COMPOSE[@]}" up -d --wait --wait-timeout 300 pkimetal >/dev/null
+"${COMPOSE[@]}" start lint-engine >/dev/null
+"${COMPOSE[@]}" up -d --wait --wait-timeout 300 lint-engine >/dev/null
 lint recovered.json PRECERTIFICATE TBS PRE_SIGN synthetic-demo-tls-server-dv "$SMOKE_DIR/tls-precert-valid.tbs.der" >/dev/null
-check "PASS again after pkimetal recovers" PASS "$(field "$SMOKE_DIR/recovered.json" verdict)"
+check "PASS again after the lint engine recovers" PASS "$(field "$SMOKE_DIR/recovered.json" verdict)"
 
 echo "== policy reload (ADMIN)"
 check "policy reload" RELOADED "$(curl -s -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "$URL/v1/admin/policy/reload" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')"

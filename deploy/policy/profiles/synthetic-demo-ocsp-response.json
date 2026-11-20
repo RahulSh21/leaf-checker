@@ -42,7 +42,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "RFC 6960 + BR 4.9.10 rules + responder/CertID linking + pkimetal tbr_ocspresponse",
+    "notes": "RFC 6960 + BR 4.9.10 rules + responder/CertID linking + external-engine tbr_ocspresponse",
     "gaps": []
   },
   "overlays": [
@@ -52,12 +52,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "tbr_ocspresponse",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint"
+        "linter-a",
+        "linter-b"
       ]
     }
   ],

@@ -1,6 +1,5 @@
-# syntax=docker/dockerfile:1.7
 # NIXI PKI Lint service image. Build context: repository root.
-#   docker build -f deploy/service/Dockerfile -t nixi/pkilint-service:0.1.0 .
+#   docker build -f deploy/service/Dockerfile -t leaf-checker/service:0.1.0 .
 ARG JDK_IMAGE=eclipse-temurin:25-jdk-noble@sha256:3c35c595580ae3342eb34e5832e8e516ded8e767efa4a5fe61b8644d44847b8e
 ARG JRE_IMAGE=eclipse-temurin:25-jre-noble@sha256:23481dc33a759b79d62814ceb1ec27a0d1a84da9d7aab0609577427176fbb1b7
 
@@ -20,7 +19,7 @@ COPY lint-service lint-service
 COPY lint-cli lint-cli
 COPY reference-ca reference-ca
 # Optional extra CA bundle (PEM, one or more certificates) for a TLS-intercepting build proxy (build stage only; never copied to the runtime image).
-RUN --mount=type=secret,id=build_ca,required=false --mount=type=cache,id=nixi-pkilint-m2,target=/root/.m2 \
+RUN --mount=type=secret,id=build_ca,required=false --mount=type=cache,id=leaf-checker-m2,target=/root/.m2 \
     set -e; JOPTS=""; \
     if [ -s /run/secrets/build_ca ]; then \
       mkdir -p /tmp/ca && csplit -s -z -f /tmp/ca/c- /run/secrets/build_ca '/-----BEGIN CERTIFICATE-----/' '{*}' && \
@@ -28,16 +27,16 @@ RUN --mount=type=secret,id=build_ca,required=false --mount=type=cache,id=nixi-pk
     if [ -n "$HTTPS_PROXY" ]; then h=${HTTPS_PROXY#*://}; h=${h%/}; JOPTS="-Dhttps.proxyHost=${h%:*} -Dhttps.proxyPort=${h##*:}"; fi; \
     export JAVA_TOOL_OPTIONS="$JOPTS" MAVEN_OPTS="$JOPTS"; \
     ./mvnw -B -q -ntp -DskipTests -pl lint-service,lint-cli,reference-ca -am package; \
-    cp lint-service/target/nixi-pkilint-service.jar /src/app.jar && \
-    cp lint-cli/target/lint-cli-0.1.0-all.jar /src/pkilint-cli.jar && cp reference-ca/target/reference-ca-0.1.0-all.jar /src/reference-ca.jar
+    cp lint-service/target/leaf-checker-service.jar /src/app.jar && \
+    cp lint-cli/target/lint-cli-0.1.0-all.jar /src/leaf-checker-cli.jar && cp reference-ca/target/reference-ca-0.1.0-all.jar /src/reference-ca.jar
 
 FROM ${JRE_IMAGE}
-RUN groupadd --system --gid 10001 pkilint && useradd --system --uid 10001 --gid pkilint --home /app pkilint && \
+RUN groupadd --system --gid 10001 linter-b && useradd --system --uid 10001 --gid linter-b --home /app linter-b && \
     mkdir -p /audit && chown 10001:10001 /audit && chmod 0750 /audit
 WORKDIR /app
 COPY --from=build /src/app.jar /app/app.jar
 # CLI and reference CA (used by the 'tools' compose service and the smoke test; not started by default)
-COPY --from=build /src/pkilint-cli.jar /src/reference-ca.jar /app/tools/
+COPY --from=build /src/leaf-checker-cli.jar /src/reference-ca.jar /app/tools/
 COPY deploy/policy /app/policy
 ENV NIXI_LINT_POLICY_DIR=/app/policy \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/urandom"

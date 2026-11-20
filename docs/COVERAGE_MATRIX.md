@@ -1,37 +1,37 @@
 # Profile coverage matrix
 
-Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abeaa0e6a6fae6e019b6eb537e7d92c77f`) by `scripts/gen-matrices.py`. Authorization status and implementation status are independent; activation is PRODUCTION only when the issuer is AUTHORIZED for the exact profile **and** implementation is VERIFIED. No NIXI profile meets that today.
+Generated from policy `2026.11.20-1` (sha256 `30b287daea985c74855ec28c4ba321d59bc6ea7ccc64047049efdc955630853a`) by `scripts/gen-matrices.py`. Authorization status and implementation status are independent; activation is PRODUCTION only when the issuer is AUTHORIZED for the exact profile **and** implementation is VERIFIED. No NIXI profile meets that today.
 
 ## Summary
 
 | Profile | Family | Trust program | Types / phases | Authorization | Implementation | Activation | Native bindings | Required engines |
 |---|---|---|---|---|---|---|---|---|
-| `nixi-code-signing-ov`@2026.11.0 | code-signing | PUBLIC_CODESIGNING | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 31 | pkimetal:csbr_leaf_codesigning_ov [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-dsc-document-signer`@2026.11.0 | dsc | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | pkimetal:rfc5280_leaf_documentsigning [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-dsc-individual-encryption`@2026.11.0 | dsc | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | pkimetal:rfc5280_leaf [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-dsc-individual-signing`@2026.11.0 | dsc | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | pkimetal:rfc5280_leaf [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-dsc-organisational-person-signing`@2026.11.0 | dsc | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | pkimetal:rfc5280_leaf [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-esign-individual`@2026.11.0 | esign | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 25 | pkimetal:rfc5280_leaf [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-issuing-ca`@2026.11.0 | ca | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 28 | pkimetal:rfc5280_subordinate [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-ocsp-responder`@2026.11.0 | ocsp-responder | PUBLIC_WEBPKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 33 | pkimetal:tbr_leaf_ocspsigning [certlint, dwklint, pkilint, rocacheck, x509lint, zlint] |
-| `nixi-ocsp-response`@2026.11.0 | ocsp | PUBLIC_WEBPKI | OCSP_RESPONSE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 10 | pkimetal:tbr_ocspresponse [pkilint, zlint] |
-| `nixi-smime-mailbox-strict-signing`@2026.11.0 | smime | PUBLIC_SMIME | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 36 | pkimetal:sbr_leaf_smime_mv_strict [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-subscriber-crl`@2026.11.0 | crl | PUBLIC_WEBPKI | CRL / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 23 | pkimetal:tbr_crl [pkilint, zlint] |
-| `nixi-tls-server-cca-ssl`@2026.11.0 | tls-server | CCA_INDIA_SSL | CERTIFICATE, PRECERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | pkimetal:rfc5280_leaf_tlsserver [dwklint, pkilint, rocacheck, zlint] |
-| `nixi-tls-server-dv-public`@2026.11.0 | tls-server | PUBLIC_WEBPKI | CERTIFICATE, PRECERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 53 | pkimetal:tbr_leaf_tlsserver_dv/tbr_leaf_tlsserver_dv_precertificate [certlint, ctlint, dwklint, pkilint, rocacheck, x509lint, zlint] |
-| `nixi-tls-server-ov-public`@2026.11.0 | tls-server | PUBLIC_WEBPKI | CERTIFICATE, PRECERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 51 | pkimetal:tbr_leaf_tlsserver_ov/tbr_leaf_tlsserver_ov_precertificate [certlint, ctlint, dwklint, pkilint, rocacheck, x509lint, zlint] |
-| `nixi-tsa`@2026.11.0 | timestamping | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 26 | pkimetal:csbr_leaf_timestamping [dwklint, pkilint, rocacheck, zlint] |
-| `synthetic-demo-ca-crl`@2026.11.0 | crl | SYNTHETIC_DEMO | CRL / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 22 | pkimetal:tbr_arl [pkilint, zlint] |
-| `synthetic-demo-code-signing`@2026.11.0 | code-signing | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 31 | pkimetal:csbr_leaf_codesigning_ov [dwklint, pkilint, rocacheck, zlint] |
-| `synthetic-demo-ocsp-responder-cert`@2026.11.0 | ocsp-responder | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 33 | pkimetal:tbr_leaf_ocspsigning [certlint, dwklint, pkilint, rocacheck, x509lint, zlint] |
-| `synthetic-demo-ocsp-response`@2026.11.0 | ocsp | SYNTHETIC_DEMO | OCSP_RESPONSE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 10 | pkimetal:tbr_ocspresponse [pkilint, zlint] |
-| `synthetic-demo-root-ca`@2026.11.0 | ca | SYNTHETIC_DEMO | CERTIFICATE / POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 21 | pkimetal:rfc5280_root [dwklint, pkilint, rocacheck, zlint] |
-| `synthetic-demo-smime-mailbox-strict-signing`@2026.11.0 | smime | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 36 | pkimetal:sbr_leaf_smime_mv_strict [dwklint, pkilint, rocacheck, zlint] |
-| `synthetic-demo-subordinate-ca`@2026.11.0 | ca | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 28 | pkimetal:rfc5280_subordinate [dwklint, pkilint, rocacheck, zlint] |
-| `synthetic-demo-subscriber-crl`@2026.11.0 | crl | SYNTHETIC_DEMO | CRL / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 23 | pkimetal:tbr_crl [pkilint, zlint] |
-| `synthetic-demo-tls-client`@2026.11.0 | tls-client | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 26 | pkimetal:rfc5280_leaf_tlsclient [dwklint, pkilint, rocacheck, zlint] |
-| `synthetic-demo-tls-server-dv`@2026.11.0 | tls-server | SYNTHETIC_DEMO | CERTIFICATE, PRECERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 53 | pkimetal:tbr_leaf_tlsserver_dv/tbr_leaf_tlsserver_dv_precertificate [certlint, ctlint, dwklint, pkilint, rocacheck, x509lint, zlint] |
-| `synthetic-demo-tsa`@2026.11.0 | timestamping | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 26 | pkimetal:csbr_leaf_timestamping [dwklint, pkilint, rocacheck, zlint] |
+| `nixi-code-signing-ov`@2026.11.0 | code-signing | PUBLIC_CODESIGNING | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 31 | external-engine:csbr_leaf_codesigning_ov [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-dsc-document-signer`@2026.11.0 | dsc | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | external-engine:rfc5280_leaf_documentsigning [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-dsc-individual-encryption`@2026.11.0 | dsc | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | external-engine:rfc5280_leaf [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-dsc-individual-signing`@2026.11.0 | dsc | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | external-engine:rfc5280_leaf [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-dsc-organisational-person-signing`@2026.11.0 | dsc | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | external-engine:rfc5280_leaf [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-esign-individual`@2026.11.0 | esign | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 25 | external-engine:rfc5280_leaf [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-issuing-ca`@2026.11.0 | ca | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 28 | external-engine:rfc5280_subordinate [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-ocsp-responder`@2026.11.0 | ocsp-responder | PUBLIC_WEBPKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 33 | external-engine:tbr_leaf_ocspsigning [certlint, dwklint, linter-a, linter-b, rocacheck, x509lint] |
+| `nixi-ocsp-response`@2026.11.0 | ocsp | PUBLIC_WEBPKI | OCSP_RESPONSE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 10 | external-engine:tbr_ocspresponse [linter-a, linter-b] |
+| `nixi-smime-mailbox-strict-signing`@2026.11.0 | smime | PUBLIC_SMIME | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 36 | external-engine:sbr_leaf_smime_mv_strict [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-subscriber-crl`@2026.11.0 | crl | PUBLIC_WEBPKI | CRL / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 23 | external-engine:tbr_crl [linter-a, linter-b] |
+| `nixi-tls-server-cca-ssl`@2026.11.0 | tls-server | CCA_INDIA_SSL | CERTIFICATE, PRECERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 24 | external-engine:rfc5280_leaf_tlsserver [dwklint, linter-a, linter-b, rocacheck] |
+| `nixi-tls-server-dv-public`@2026.11.0 | tls-server | PUBLIC_WEBPKI | CERTIFICATE, PRECERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | IMPLEMENTED_UNVERIFIED | **UNAVAILABLE** | 53 | external-engine:tbr_leaf_tlsserver_dv/tbr_leaf_tlsserver_dv_precertificate [certlint, ctlint, dwklint, linter-a, linter-b, rocacheck, x509lint] |
+| `nixi-tls-server-ov-public`@2026.11.0 | tls-server | PUBLIC_WEBPKI | CERTIFICATE, PRECERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 51 | external-engine:tbr_leaf_tlsserver_ov/tbr_leaf_tlsserver_ov_precertificate [certlint, ctlint, dwklint, linter-a, linter-b, rocacheck, x509lint] |
+| `nixi-tsa`@2026.11.0 | timestamping | CCA_INDIA_PKI | CERTIFICATE / PRE_SIGN, POST_SIGN | EVIDENCE_MISSING | PARTIAL | **UNAVAILABLE** | 26 | external-engine:csbr_leaf_timestamping [dwklint, linter-a, linter-b, rocacheck] |
+| `synthetic-demo-ca-crl`@2026.11.0 | crl | SYNTHETIC_DEMO | CRL / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 22 | external-engine:tbr_arl [linter-a, linter-b] |
+| `synthetic-demo-code-signing`@2026.11.0 | code-signing | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 31 | external-engine:csbr_leaf_codesigning_ov [dwklint, linter-a, linter-b, rocacheck] |
+| `synthetic-demo-ocsp-responder-cert`@2026.11.0 | ocsp-responder | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 33 | external-engine:tbr_leaf_ocspsigning [certlint, dwklint, linter-a, linter-b, rocacheck, x509lint] |
+| `synthetic-demo-ocsp-response`@2026.11.0 | ocsp | SYNTHETIC_DEMO | OCSP_RESPONSE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 10 | external-engine:tbr_ocspresponse [linter-a, linter-b] |
+| `synthetic-demo-root-ca`@2026.11.0 | ca | SYNTHETIC_DEMO | CERTIFICATE / POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 21 | external-engine:rfc5280_root [dwklint, linter-a, linter-b, rocacheck] |
+| `synthetic-demo-smime-mailbox-strict-signing`@2026.11.0 | smime | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 36 | external-engine:sbr_leaf_smime_mv_strict [dwklint, linter-a, linter-b, rocacheck] |
+| `synthetic-demo-subordinate-ca`@2026.11.0 | ca | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 28 | external-engine:rfc5280_subordinate [dwklint, linter-a, linter-b, rocacheck] |
+| `synthetic-demo-subscriber-crl`@2026.11.0 | crl | SYNTHETIC_DEMO | CRL / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 23 | external-engine:tbr_crl [linter-a, linter-b] |
+| `synthetic-demo-tls-client`@2026.11.0 | tls-client | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 26 | external-engine:rfc5280_leaf_tlsclient [dwklint, linter-a, linter-b, rocacheck] |
+| `synthetic-demo-tls-server-dv`@2026.11.0 | tls-server | SYNTHETIC_DEMO | CERTIFICATE, PRECERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 53 | external-engine:tbr_leaf_tlsserver_dv/tbr_leaf_tlsserver_dv_precertificate [certlint, ctlint, dwklint, linter-a, linter-b, rocacheck, x509lint] |
+| `synthetic-demo-tsa`@2026.11.0 | timestamping | SYNTHETIC_DEMO | CERTIFICATE / PRE_SIGN, POST_SIGN | SYNTHETIC_DEMO_ONLY | IMPLEMENTED_UNVERIFIED | **SYNTHETIC_DEMO** | 26 | external-engine:csbr_leaf_timestamping [dwklint, linter-a, linter-b, rocacheck] |
 
 ## Per-profile detail
 
@@ -422,7 +422,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - RFC 5280 May 2008 §4, 5 (eff. 2008-05-01) [UNVERIFIED]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 5280 + BR 7.2 CA CRL rules + pkimetal tbr_arl
+- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 5280 + BR 7.2 CA CRL rules + external-engine tbr_arl
 - Obligations requiring evidence outside the linter: Completeness of revoked CA entries
 
 ### `synthetic-demo-code-signing` — SYNTHETIC demo: code signing (OV)
@@ -437,7 +437,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - RFC 5280 May 2008 §4, 5 (eff. 2008-05-01) [UNVERIFIED]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — Native CSBR rules + pkimetal csbr_leaf_codesigning_ov
+- Implementation: **IMPLEMENTED_UNVERIFIED** — Native CSBR rules + external-engine csbr_leaf_codesigning_ov
   - gap: OV subject attribute table not encoded natively (engines only)
 - Obligations requiring evidence outside the linter: Organization identity validation (CSBR 3.2.2); Subscriber key protection in HSM/hardware (CSBR 6.2.7.4)
 
@@ -453,7 +453,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - RFC 6960 June 2013 §4.2 [UNVERIFIED]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — BR 7.1.2.8 rules + pkimetal tbr_leaf_ocspsigning
+- Implementation: **IMPLEMENTED_UNVERIFIED** — BR 7.1.2.8 rules + external-engine tbr_leaf_ocspsigning
 - Obligations requiring evidence outside the linter: Responder key protection
 
 ### `synthetic-demo-ocsp-response` — SYNTHETIC demo: OCSP response for subscriber certificates
@@ -468,7 +468,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - CA/B Forum TLS Baseline Requirements 2.3.1 (cabforum/servercert@3574ae80) §7.1.2.7 (eff. 2026-10-04) [VERIFIED_TEXT]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 6960 + BR 4.9.10 rules + responder/CertID linking + pkimetal tbr_ocspresponse
+- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 6960 + BR 4.9.10 rules + responder/CertID linking + external-engine tbr_ocspresponse
 - Obligations requiring evidence outside the linter: Status correctness vs CA database; unassigned serial handling (BR 4.9.10)
 
 ### `synthetic-demo-root-ca` — SYNTHETIC demo: self-signed root CA certificate (post-sign only)
@@ -497,7 +497,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - RFC 5280 May 2008 §4, 5 (eff. 2008-05-01) [UNVERIFIED]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — Native SBR strict rules + pkimetal sbr_leaf_smime_mv_strict
+- Implementation: **IMPLEMENTED_UNVERIFIED** — Native SBR strict rules + external-engine sbr_leaf_smime_mv_strict
   - gap: Other S/MIME validation types and generations are not implemented
 - Obligations requiring evidence outside the linter: Mailbox control validation (SBR 3.2.2); CAA for email (SBR 3.2.2.3)
 
@@ -513,7 +513,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - CA/B Forum TLS Baseline Requirements 2.3.1 (cabforum/servercert@3574ae80) §7.1.2.7 (eff. 2026-10-04) [VERIFIED_TEXT]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 5280 CA rules + pkimetal rfc5280_subordinate
+- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 5280 CA rules + external-engine rfc5280_subordinate
   - gap: BR 7.1.2.x subordinate profiles (TLS/S-MIME specific) not encoded natively
 - Obligations requiring evidence outside the linter: Key ceremony evidence; Cross-certificate disclosure (CCADB)
 
@@ -529,7 +529,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - RFC 5280 May 2008 §4, 5 (eff. 2008-05-01) [UNVERIFIED]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 5280 + BR 7.2 CRL rules + pkimetal tbr_crl
+- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 5280 + BR 7.2 CRL rules + external-engine tbr_crl
 - Obligations requiring evidence outside the linter: Completeness of revoked entries vs CA database; Publication within 24h of revocation
 
 ### `synthetic-demo-tls-client` — SYNTHETIC demo: TLS client authentication certificate
@@ -543,7 +543,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - RFC 5280 May 2008 §4, 5 (eff. 2008-05-01) [UNVERIFIED]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 5280 rules + clientAuth EKU + pkimetal rfc5280_leaf_tlsclient
+- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 5280 rules + clientAuth EKU + external-engine rfc5280_leaf_tlsclient
 - Obligations requiring evidence outside the linter: Subscriber identity validation per applicable CPS
 
 ### `synthetic-demo-tls-server-dv` — SYNTHETIC demo: publicly-trusted-style TLS server DV certificate / precertificate
@@ -559,7 +559,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - RFC 5280 May 2008 §4, 5 (eff. 2008-05-01) [UNVERIFIED]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — Native BR/RFC rules + pkimetal tbr_leaf_tlsserver_dv; CT log verification not implemented
+- Implementation: **IMPLEMENTED_UNVERIFIED** — Native BR/RFC rules + external-engine tbr_leaf_tlsserver_dv; CT log verification not implemented
 - Obligations requiring evidence outside the linter: Domain/IP control validation per BR 3.2.2.4/3.2.2.5 and CAA checking (BR 3.2.2.8); CSPRNG serial generation (BR 7.1.2.7); CT log submission and SCT verification against the trusted log list; Key compromise / weak-key blocklists beyond engines (BR 6.1.1.3); Audits (WebTrust/ETSI), CCADB disclosure, root program inclusion
 
 ### `synthetic-demo-tsa` — SYNTHETIC demo: time-stamping authority certificate
@@ -575,7 +575,7 @@ Generated from policy `2026.11.20-1` (sha256 `13d51c411a3c9fc91edc824bc4de03abea
   - RFC 5280 May 2008 §4, 5 (eff. 2008-05-01) [UNVERIFIED]
 - Authorization: **SYNTHETIC_DEMO_ONLY**
   - evidence: Synthetic hierarchy generated by DemoPkiGenerator; not a real CA
-- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 3161 EKU rule + pkimetal csbr_leaf_timestamping
+- Implementation: **IMPLEMENTED_UNVERIFIED** — RFC 3161 EKU rule + external-engine csbr_leaf_timestamping
   - gap: CSBR TSA validity and key-size rules not encoded natively
 - Obligations requiring evidence outside the linter: TSA clock accuracy and audit (CSBR 6.8)
 

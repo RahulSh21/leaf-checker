@@ -1,4 +1,4 @@
-# CI: build + unit/fixture tests, real-engine integration (pkimetal built from the pinned tag), container images,
+# CI: build + unit/fixture tests, real-engine integration (lint engine built from the pinned tag), container images,
 # and the end-to-end smoke test through the public API. Actions are pinned by commit SHA.
 name: ci
 on:
@@ -40,16 +40,16 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Build pkimetal v1.54.0 from pinned source
-        run: docker build -t nixi/pkimetal:v1.54.0-src deploy/pkimetal
+      - name: Build the lint engine (upstream v1.54.0) from pinned source
+        run: docker build -t leaf-checker/lint-engine:1.54.0 deploy/lint-engine
       - name: Real-engine integration tests
         run: |
-          docker run -d --name pkimetal -p 127.0.0.1:18080:8080 -p 127.0.0.1:18081:8081 nixi/pkimetal:v1.54.0-src
+          docker run -d --name lint-engine -p 127.0.0.1:18080:8080 -p 127.0.0.1:18081:8081 leaf-checker/lint-engine:1.54.0
           for i in $(seq 1 60); do curl -fsS http://127.0.0.1:18081/readyz && break; sleep 2; done
-          ./mvnw -B -ntp verify -Dpkimetal.url=http://127.0.0.1:18080
-          docker rm -f pkimetal
+          ./mvnw -B -ntp verify -Dengine.url=http://127.0.0.1:18080
+          docker rm -f lint-engine
       - name: Build lint service image
-        run: docker build -f deploy/service/Dockerfile -t nixi/pkilint-service:0.1.0 .
+        run: docker build -f deploy/service/Dockerfile -t leaf-checker/service:0.1.0 .
       - name: End-to-end smoke test (real services, public API)
         run: SKIP_BUILD=1 KEEP_UP=0 scripts/smoke-test.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

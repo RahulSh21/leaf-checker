@@ -1,4 +1,4 @@
-# pkilint CLI
+# leaf-checker CLI
 
 `java -jar lint-cli/target/lint-cli-0.1.0-all.jar <command>`. JSON goes to stdout, diagnostics to stderr.
 
@@ -32,7 +32,7 @@ java -jar lint-cli-0.1.0-all.jar lint --server … --in crl.tbs.der --type CRL -
 
 ```bash
 # Local in-process engine (no approvals usable by a CA); catalog views
-java -jar lint-cli-0.1.0-all.jar lint --local --policy deploy/policy --pkimetal http://127.0.0.1:8080 --allow-synthetic …
+java -jar lint-cli-0.1.0-all.jar lint --local --policy deploy/policy --engine http://127.0.0.1:8080 --allow-synthetic …
 ```
 
 ```bash
@@ -49,7 +49,7 @@ java -jar lint-cli-0.1.0-all.jar verify-approval --approval-file approval.token 
   --tbs precert.tbs.der --type PRECERTIFICATE --signer-sha256 <hex> --profile synthetic-demo-tls-server-dv
 ```
 
-## Recorded run (2026-11-20, against the compose stack with real pkimetal)
+## Recorded run (2026-11-20, against the compose stack with real lint engine)
 
 ```
 tls-precert-valid      PASS          signingPermitted=true  blocking=0 indeterminate=0   exit 0
@@ -60,8 +60,8 @@ subscriber-crl (no previous CRL number) INDETERMINATE signingPermitted=false    
 
 The blocking findings for the 400-day case keep the original engine IDs and versions:
 `certlint v1.8.6 "BR certificates must be 200 days in validity or less"`,
-`pkilint v0.13.3 cabf.serverauth.certificate_validity_period_exceeds_200_days`,
-`zlint v3.7.3 e_server_cert_valid_time_longer_than_200_days` and `e_tls_server_cert_valid_time_longer_than_398_days`,
+`linter-b v0.13.3 cabf.serverauth.certificate_validity_period_exceeds_200_days`,
+`linter-a v3.7.3 e_server_cert_valid_time_longer_than_200_days` and `e_tls_server_cert_valid_time_longer_than_398_days`,
 plus the native `VALIDITY-MAX`.
 
 Synthetic fixtures for these examples come from

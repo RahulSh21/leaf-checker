@@ -93,12 +93,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "rfc5280_subordinate",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "dwklint",
         "rocacheck"
       ]

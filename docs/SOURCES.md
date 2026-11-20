@@ -16,7 +16,7 @@ profile depending on it is activated.
 | RFC 6960 | June 2013 | 4.1.1, 4.2 | – | blocked | Unverified |
 | RFC 6962 | June 2013 | 3.1, 3.3 | – | blocked | Unverified |
 | RFC 3161 | August 2001 | 2.3 | – | blocked | Unverified |
-| pkimetal | v1.54.0, commit `d3a1b8a8` | request/post.go, linter/linter.go (completion semantics) | – | github.com | Source read |
+| External lint engine (upstream, see NOTICE) | v1.54.0, commit `d3a1b8a8` | request/post.go, linter/linter.go (completion semantics) | – | github.com | Source read |
 | CCA X.509 Certificate Policy for India PKI | latest located: v1.0 (Dec 2010), secondary copy | – | – | cca.gov.in **unreachable** (DNS blocked) | Unverified; no rules encoded |
 | CCA Interoperability Guidelines (CCA-IOG) | search shows 3.x | – | – | unreachable | Unverified; no rules encoded |
 | CCA Guidelines for issuance of SSL certificates (CCA-SSL) | 1.4, Aug 2020 (snippet) | – | 2020-08 | unreachable | Unverified; no rules encoded |
@@ -34,6 +34,6 @@ profile depending on it is activated.
 - No NIXI or Bharat Trust document was available. Public search found a NIXI SSL CA tender (2023) and an ISO
   certificate listing "NIXI CA / Bharat Trust" services (DSC, eSign, TLS/SSL, code signing, time stamping). Neither
   is evidence of licensing, CPS approval or root-program inclusion.
-- The badkeys blocklist (update.badkeys.info) was blocked during the pkimetal build. badkeys runs without its
+- The badkeys blocklist (update.badkeys.info) was blocked during the lint engine build. badkeys runs without its
   blocklist and is not in any required-linter set. Production builds must use `BADKEYS_UPDATE_BL=1`, or the upstream
   image.

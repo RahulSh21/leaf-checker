@@ -1,8 +1,8 @@
-# NIXI PKI Lint: Java service + self-hosted pkimetal (SYNTHETIC demo configuration).
+# Leaf Checker: Java lint service + self-hosted external lint engine (SYNTHETIC demo configuration).
 #   docker compose -f deploy/docker-compose.yml up -d --wait
-# Production differences: pin PKIMETAL_IMAGE to the upstream GHCR digest, mount a real approval key from a secret
+# Production differences: pin LINT_ENGINE_IMAGE to the upstream image digest (see NOTICE), mount a real approval key from a secret
 # store, set NIXI_LINT_ALLOWED_ACTIVATIONS=PRODUCTION, and supply client token hashes from a secret.
-name: nixi-pkilint
+name: leaf-checker
 
 x-hardening: &hardening
   read_only: true
@@ -11,23 +11,23 @@ x-hardening: &hardening
 
 networks:
   backend:
-    internal: true        # pkimetal has no route to the internet; lint<->pkimetal only
+    internal: true        # the lint engine has no route to the internet; lint <-> lint-engine only
   frontend: {}
 
 services:
-  pkimetal:
-    image: ${PKIMETAL_IMAGE:-nixi/pkimetal:v1.54.0-src}
+  lint-engine:
+    image: ${LINT_ENGINE_IMAGE:-leaf-checker/lint-engine:1.54.0}
     build:
-      context: ./pkimetal
+      context: ./lint-engine
       args:
         BADKEYS_UPDATE_BL: ${BADKEYS_UPDATE_BL:-1}
     <<: *hardening
     tmpfs: [/tmp]
     environment:
-      PKIMETAL_SERVER_REQUESTTIMEOUT: 12s
-      PKIMETAL_LINTER_BACKENDTIMEOUT: 10s
+      LINT_ENGINE_SERVER_REQUESTTIMEOUT: 12s
+      LINT_ENGINE_LINTER_BACKENDTIMEOUT: 10s
       # Network-dependent linters stay disabled (no external resolution from the linting path).
-      PKIMETAL_LINTER_PWNEDKEYS_NUMGOROUTINES: "0"
+      LINT_ENGINE_LINTER_PWNEDKEYS_NUMGOROUTINES: "0"
     networks: [backend]
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/readyz"]
@@ -40,17 +40,17 @@ services:
     restart: unless-stopped
 
   lint:
-    image: ${LINT_IMAGE:-nixi/pkilint-service:0.1.0}
+    image: ${LINT_IMAGE:-leaf-checker/service:0.1.0}
     build:
       context: ..
       dockerfile: deploy/service/Dockerfile
     <<: *hardening
     tmpfs: [/tmp]
     depends_on:
-      pkimetal: { condition: service_healthy }
+      lint-engine: { condition: service_healthy }
     environment:
-      NIXI_LINT_SERVICE_ID: nixi-pkilint-demo
-      NIXI_LINT_PKIMETAL_URL: http://pkimetal:8080
+      NIXI_LINT_SERVICE_ID: leaf-checker-demo
+      NIXI_LINT_ENGINE_URL: http://lint-engine:8080
       NIXI_LINT_ENGINE_TIMEOUT: 15s
       NIXI_LINT_REQUEST_DEADLINE: 20s
       NIXI_LINT_MAX_CONCURRENT: "16"
@@ -70,7 +70,7 @@ services:
     restart: unless-stopped
 
   tools:
-    image: ${LINT_IMAGE:-nixi/pkilint-service:0.1.0}
+    image: ${LINT_IMAGE:-leaf-checker/service:0.1.0}
     profiles: [tools]
     entrypoint: ["java", "-jar"]
     working_dir: /work

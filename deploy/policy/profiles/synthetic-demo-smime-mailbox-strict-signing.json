@@ -44,7 +44,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "Native SBR strict rules + pkimetal sbr_leaf_smime_mv_strict",
+    "notes": "Native SBR strict rules + external-engine sbr_leaf_smime_mv_strict",
     "gaps": [
       "Other S/MIME validation types and generations are not implemented"
     ]
@@ -56,12 +56,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "sbr_leaf_smime_mv_strict",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "dwklint",
         "rocacheck"
       ]

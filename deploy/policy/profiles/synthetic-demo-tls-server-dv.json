@@ -52,7 +52,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "Native BR/RFC rules + pkimetal tbr_leaf_tlsserver_dv; CT log verification not implemented",
+    "notes": "Native BR/RFC rules + external-engine tbr_leaf_tlsserver_dv; CT log verification not implemented",
     "gaps": []
   },
   "overlays": [
@@ -64,12 +64,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "tbr_leaf_tlsserver_dv",
       "precertProfile": "tbr_leaf_tlsserver_dv_precertificate",
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "certlint",
         "x509lint",
         "ctlint",

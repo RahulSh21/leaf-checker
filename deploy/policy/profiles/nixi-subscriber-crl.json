@@ -65,12 +65,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "tbr_crl",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint"
+        "linter-a",
+        "linter-b"
       ]
     }
   ],

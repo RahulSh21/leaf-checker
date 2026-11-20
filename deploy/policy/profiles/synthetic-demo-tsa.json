@@ -49,7 +49,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "RFC 3161 EKU rule + pkimetal csbr_leaf_timestamping",
+    "notes": "RFC 3161 EKU rule + external-engine csbr_leaf_timestamping",
     "gaps": [
       "CSBR TSA validity and key-size rules not encoded natively"
     ]
@@ -61,12 +61,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "csbr_leaf_timestamping",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "dwklint",
         "rocacheck"
       ]

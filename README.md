@@ -11,8 +11,8 @@ Leaf Checker checks certificates, precertificates, CRLs and OCSP responses **bef
 - **INDETERMINATE**: no violation is known, but a required check could not complete (engine down, missing context,
   ambiguous issuer). Signing is held.
 
-It combines Java-native rules with a pinned, self-hosted [pkimetal](https://github.com/pkimetal/pkimetal) v1.54.0,
-which runs zlint, pkilint, certlint, x509lint, ctlint, dwklint and rocacheck. The native rules cover RFC 5280,
+It combines Java-native rules with a pinned, self-hosted external lint engine that runs several open-source linters
+(credited in [NOTICE](NOTICE)). The native rules cover RFC 5280,
 CA/B Forum TLS, S/MIME and Code Signing BRs, and CT. They also link each artifact to its issuer through an approved,
 immutable issuer bundle.
 
@@ -27,12 +27,12 @@ The service is a Spring Boot REST API with a CLI. A reference CA integration ver
 
 | Requirement | Version | Used for |
 |---|---|---|
-| Docker + Docker Compose v2 | Docker 24+ | running pkimetal and the service (required) |
+| Docker + Docker Compose v2 | Docker 24+ | running the lint engine and the service (required) |
 | JDK | **Java 25** | building and running from source (Maven comes with `./mvnw`) |
 | `curl`, `python3`, `openssl`, `sha256sum` | any recent | the smoke test script |
-| Internet access during the first build | – | Maven Central, Go/PyPI/RubyGems (pkimetal build), Docker Hub |
+| Internet access during the first build | – | Maven Central, Go/PyPI/RubyGems (lint engine build), Docker Hub |
 
-At least 4 GB RAM and 2 CPUs are recommended; pkimetal runs several linters.
+At least 4 GB RAM and 2 CPUs are recommended; the lint engine runs several linters.
 
 ## How to run
 
@@ -50,12 +50,12 @@ cd leaf-checker
 scripts/smoke-test.sh
 ```
 
-This builds both images and starts pkimetal and the lint service. It then demonstrates PASS, FAIL and INDETERMINATE
-through the API and runs the reference-CA issuance flow. It also simulates a pkimetal outage. The results are in
+This builds both images and starts the lint engine and the lint service. It then demonstrates PASS, FAIL and INDETERMINATE
+through the API and runs the reference-CA issuance flow. It also simulates a lint-engine outage. The results are in
 `build/smoke/smoke-report.json`. The services keep running on `http://127.0.0.1:8443`; to tear them down afterwards,
 run `KEEP_UP=0 scripts/smoke-test.sh`.
 
-The first run takes a while because pkimetal is built from source.
+The first run takes a while because the lint engine is built from source.
 
 ### 2. Build and test from source
 
@@ -63,18 +63,18 @@ The first run takes a while because pkimetal is built from source.
 ./mvnw verify
 ```
 
-To also run the real-engine tests, start pkimetal first:
+To also run the real-engine tests, start the lint engine first:
 
 ```bash
-docker build -t nixi/pkimetal:v1.54.0-src deploy/pkimetal
+docker build -t leaf-checker/lint-engine:1.54.0 deploy/lint-engine
 ```
 
 ```bash
-docker run -d --name pkimetal -p 127.0.0.1:18080:8080 -p 127.0.0.1:18081:8081 nixi/pkimetal:v1.54.0-src
+docker run -d --name lint-engine -p 127.0.0.1:18080:8080 -p 127.0.0.1:18081:8081 leaf-checker/lint-engine:1.54.0
 ```
 
 ```bash
-./mvnw verify -Dpkimetal.url=http://127.0.0.1:18080
+./mvnw verify -Dengine.url=http://127.0.0.1:18080
 ```
 
 ### 3. Run the service with Docker Compose
@@ -120,7 +120,7 @@ Or call the API directly: `POST /v1/lint` (see `lint-service/src/main/resources/
 
 - Set `NIXI_LINT_ALLOWED_ACTIVATIONS=PRODUCTION`.
 - Mount a real Ed25519 approval key (`NIXI_LINT_APPROVAL_KEY_FILE`).
-- Pin `PKIMETAL_IMAGE` to the upstream digest.
+- Pin `LINT_ENGINE_IMAGE` to the upstream digest.
 - Never use the synthetic keys in `deploy/demo/keys`.
 
 See [docs/RUNBOOK.md](docs/RUNBOOK.md).
@@ -129,8 +129,15 @@ See [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 | Path | Contents |
 |---|---|
-| `lint-model`, `lint-rules`, `lint-linking`, `lint-upstream`, `lint-engine` | parsing, rules, issuer linking, pkimetal adapter, decision engine |
+| `lint-model`, `lint-rules`, `lint-linking`, `lint-upstream`, `lint-engine` | parsing, rules, issuer linking, lint engine adapter, decision engine |
 | `lint-service`, `lint-cli`, `reference-ca` | REST API, CLI, reference CA integration |
 | `lint-testkit`, `fixtures/independent` | synthetic PKI builders, OpenSSL-generated oracle fixtures |
 | `deploy/` | Dockerfiles, Compose file, policy (profiles, overlays, issuer bundle), synthetic demo keys |
-| `docs/` | architecture, coverage and requirement matrices, sources, pinned versions, CLI, runbook, verification report |
+| `docs/` | software documentation, coverage and requirement matrices, sources, pinned versions, CLI, runbook, verification report |
+| `NOTICE` | third-party components used by the lint engine image, with their licences |
+
+## Documentation
+
+Start with **[docs/SOFTWARE_DOCUMENTATION.md](docs/SOFTWARE_DOCUMENTATION.md)**: concepts, architecture diagrams,
+request lifecycle, decision and policy models, rules, issuer linking, approvals, API/CLI/configuration reference,
+security, observability, testing and how to extend the system.

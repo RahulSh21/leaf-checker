@@ -1,6 +1,6 @@
 spring:
   application:
-    name: nixi-pkilint
+    name: leaf-checker
   threads:
     virtual:
       enabled: true
@@ -31,17 +31,17 @@ management:
         enabled: true
       group:
         readiness:
-          include: readinessState,pkimetal
+          include: readinessState,lintEngine
 logging:
   level:
     root: INFO
     org.springframework.security: WARN
 nixi:
   lint:
-    service-id: ${NIXI_LINT_SERVICE_ID:nixi-pkilint-local}
+    service-id: ${NIXI_LINT_SERVICE_ID:leaf-checker-local}
     policy-dir: ${NIXI_LINT_POLICY_DIR:deploy/policy}
-    pkimetal-url: ${NIXI_LINT_PKIMETAL_URL:http://127.0.0.1:8080}
-    pkimetal-connect-timeout: 2s
+    engine-url: ${NIXI_LINT_ENGINE_URL:http://127.0.0.1:8080}
+    engine-connect-timeout: 2s
     engine-timeout: ${NIXI_LINT_ENGINE_TIMEOUT:15s}
     request-deadline: ${NIXI_LINT_REQUEST_DEADLINE:20s}
     max-concurrent: ${NIXI_LINT_MAX_CONCURRENT:16}

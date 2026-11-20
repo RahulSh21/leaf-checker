@@ -42,7 +42,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "RFC 5280 CA rules + pkimetal rfc5280_subordinate",
+    "notes": "RFC 5280 CA rules + external-engine rfc5280_subordinate",
     "gaps": [
       "BR 7.1.2.x subordinate profiles (TLS/S-MIME specific) not encoded natively"
     ]
@@ -54,12 +54,12 @@
   ],
   "engines": [
     {
-      "engine": "pkimetal",
+      "engine": "external-engine",
       "profile": "rfc5280_subordinate",
       "precertProfile": null,
       "requiredLinters": [
-        "zlint",
-        "pkilint",
+        "linter-a",
+        "linter-b",
         "dwklint",
         "rocacheck"
       ]

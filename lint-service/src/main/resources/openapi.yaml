@@ -80,7 +80,7 @@ paths:
   /actuator/health/liveness:
     get: { security: [], responses: { '200': { description: Live } } }
   /actuator/health/readiness:
-    get: { security: [], responses: { '200': { description: Ready (policy loaded, pkimetal verified) }, '503': { description: Not ready } } }
+    get: { security: [], responses: { '200': { description: Ready (policy loaded, lint engine verified) }, '503': { description: Not ready } } }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, description: "Per-client token; the server stores only its SHA-256. Roles: LINT, APPROVE, REPLAY, ADMIN." }
@@ -133,7 +133,7 @@ components:
       type: object
       properties:
         ruleId: { type: string }
-        engine: { type: string, description: "native or pkimetal/<linter>" }
+        engine: { type: string, description: "native or external-engine/<linter>" }
         engineVersion: { type: [string, 'null'] }
         engineFindingId: { type: [string, 'null'], description: Original upstream finding code, unchanged }
         severity: { type: string, enum: [FATAL, ERROR, WARNING, NOTICE, INFO] }

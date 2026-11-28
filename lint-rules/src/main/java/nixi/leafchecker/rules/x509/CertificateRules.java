@@ -78,7 +78,7 @@ public final class CertificateRules {
                 EXT_FORBIDDEN, SERIAL_RFC5280, SERIAL_ENTROPY, VALIDITY_ORDER, VALIDITY_ENCODING, VALIDITY_MAX,
                 NOTBEFORE_SKEW, UNIQUE_IDS, SIG_ALG_MATCH, SIG_ALG_ALLOWED, SPKI_ALLOWED, KU, EKU, BASIC_CONSTRAINTS,
                 SKI, AKI, SAN_PRESENCE, SAN_TLS, SUBJECT_CN_IN_SAN, SUBJECT_ATTRIBUTES, SUBJECT_ENCODING, POLICIES,
-                AIA, CDP, NAME_CONSTRAINTS, CT_POISON, CT_SCT_LIST, SMIME_MAILBOX, EXT_EMPTY_SEQUENCE);
+                AIA, CDP, NAME_CONSTRAINTS, CT_POISON, CT_SCT_LIST, SMIME_MAILBOX, SMIME_KEY_USAGE, EXT_EMPTY_SEQUENCE, PROFILE_RETIRED);
     }
 
     // ------------------------------------------------------------------ structure & encoding
@@ -173,6 +173,11 @@ public final class CertificateRules {
             .tests(T + "emptyExtensions").check(ctx -> ctx.cert().extensionsFieldPresent() && ctx.cert().extensions().isEmpty()
                     ? RuleResult.fail("extensions field present but empty (Extensions ::= SEQUENCE SIZE (1..MAX))") : RuleResult.pass());
 
+    /** Binding is effective-dated by the overlay; when active, any artifact of the profile fails. params: reason. */
+    public static final Rule PROFILE_RETIRED = rule("POLICY-PROFILE-RETIRED", "The certificate profile is no longer permitted by the governing source")
+            .sources(br("7.1.2.4"))
+            .tests(T + "profileRetired").check(ctx -> RuleResult.fail(ctx.params().getString("reason", "this certificate profile MUST NOT be used")));
+
     // ------------------------------------------------------------------ serial & validity
 
     public static final Rule SERIAL_RFC5280 = rule("X509-SERIAL-RFC5280", "Serial number is positive and at most 20 octets")
@@ -237,13 +242,22 @@ public final class CertificateRules {
         return Duration.between(c.notBefore().instant(), c.notAfter().instant()).plusSeconds(1);
     }
 
-    /** params: maxDays or maxSeconds. A day is 86,400 seconds; any excess counts as another day (BR 6.3.2). */
+    /**
+     * params: maxDays, maxSeconds or maxMonths (calendar months, UTC; e.g. CSBR 6.3.2 "135 months"). A day is 86,400
+     * seconds; any excess counts as another day (BR 6.3.2).
+     */
     public static final Rule VALIDITY_MAX = rule("VALIDITY-MAX", "Validity period does not exceed the profile maximum in effect")
             .sources(br("6.3.2"))
             .basis(EffectiveDateBasis.NOT_BEFORE)
             .tests(T + "validityMaximum", T + "validityMaximumEffectiveDateBoundary").check(ctx -> {
                 long seconds = validityPeriod(ctx.cert()).getSeconds();
                 RuleParams p = ctx.params();
+                if (p.has("maxMonths")) {
+                    Instant limit = ctx.cert().notBefore().instant().atZone(java.time.ZoneOffset.UTC).plusMonths(p.getLong("maxMonths")).toInstant();
+                    return ctx.cert().notAfter().instant().isAfter(limit)
+                            ? RuleResult.fail("notAfter " + ctx.cert().notAfter().instant() + " exceeds notBefore + " + p.getLong("maxMonths") + " months (" + limit + ")")
+                            : RuleResult.pass();
+                }
                 long max = p.has("maxSeconds") ? p.getLong("maxSeconds") : p.getLong("maxDays") * 86_400L;
                 if (seconds > max) {
                     return RuleResult.fail("validity period is " + seconds + " s (" + ((seconds + 86_399) / 86_400) + " days counting partial days); maximum is "
@@ -544,7 +558,7 @@ public final class CertificateRules {
                 return RuleResult.of(v);
             });
 
-    /** params: allowWildcard (bool), allowIp (bool). TLS server identities only. */
+    /** params: allowWildcard (bool), wildcardOnionOnly (bool: EVG 7.1.2.1), allowIp (bool). TLS server identities only. */
     public static final Rule SAN_TLS = rule("TLS-SAN-IDENTITIES", "SAN contains only valid public dNSName/iPAddress identities")
             .sources(br("7.1.2.7.12, 3.2.2.6 (wildcard), 7.1.4.2"), rfc5280("4.2.1.6 (+RFC 8399/9549 IDN)"))
             .scope("tls-server")
@@ -564,7 +578,11 @@ public final class CertificateRules {
                             if (!seen.add("dns:" + d.toLowerCase(Locale.ROOT))) {
                                 v.add("duplicate dNSName " + d);
                             }
-                            v.addAll(NameChecks.dnsNameProblems(d, ctx.params().getBool("allowWildcard", true)));
+                            boolean onionOnly = ctx.params().getBool("wildcardOnionOnly", false);
+                            if (onionOnly && d.startsWith("*.") && !d.toLowerCase(Locale.ROOT).endsWith(".onion")) {
+                                v.add("wildcard dNSName " + d + " is not permitted (only for Onion Domain Names)");
+                            }
+                            v.addAll(NameChecks.dnsNameProblems(d, ctx.params().getBool("allowWildcard", true) || onionOnly));
                         }
                         case GeneralName.iPAddress -> {
                             identities++;
@@ -755,7 +773,10 @@ public final class CertificateRules {
                 return RuleResult.of(v);
             });
 
-    /** params: presence (MUST|SHOULD|MAY|MUST_NOT), requireOcsp (bool), requireCaIssuers (bool), httpOnly (bool). */
+    /**
+     * params: presence (MUST|SHOULD|MAY|MUST_NOT), requireOcsp (bool), requireCaIssuers (bool), httpOnly (bool),
+     * uriPolicy (ALL_HTTP default | ONE_HTTP: at least one http:// URI per access method, others allowed — SBR Legacy).
+     */
     public static final Rule AIA = rule("X509-AIA", "authorityInformationAccess uses only permitted methods and HTTP URIs")
             .sources(rfc5280("4.2.2.1"), br("7.1.2.7.7, 7.1.2.10.3"))
             .tests(T + "authorityInformationAccess").check(ctx -> {
@@ -774,6 +795,8 @@ public final class CertificateRules {
                     v.add("authorityInformationAccess MUST NOT be critical");
                 }
                 AccessDescription[] ads = CertUtil.aia(ctx.cert()).orElseThrow().getAccessDescriptions();
+                boolean oneHttp = p.getString("uriPolicy", "ALL_HTTP").equals("ONE_HTTP");
+                Map<String, Boolean> httpSeen = new HashMap<>();
                 boolean ocsp = false;
                 boolean ca = false;
                 Set<String> seen = new HashSet<>();
@@ -795,9 +818,17 @@ public final class CertificateRules {
                     if (!seen.add(m + " " + uri)) {
                         v.add("duplicate accessLocation " + uri);
                     }
-                    if (p.getBool("httpOnly", true) && !uri.startsWith("http://")) {
+                    httpSeen.merge(m, uri.startsWith("http://"), Boolean::logicalOr);
+                    if (!oneHttp && p.getBool("httpOnly", true) && !uri.startsWith("http://")) {
                         v.add("accessLocation " + uri + " must be an http:// URL");
                     }
+                }
+                if (oneHttp) {
+                    httpSeen.forEach((m, any) -> {
+                        if (!any) {
+                            v.add("accessMethod " + m + " has no http:// accessLocation");
+                        }
+                    });
                 }
                 if (p.getBool("requireOcsp", false) && !ocsp) {
                     v.add("id-ad-ocsp accessMethod is required");
@@ -810,7 +841,7 @@ public final class CertificateRules {
 
     /**
      * params: presence (MUST|MAY|MUST_NOT|BR_SUBSCRIBER). BR_SUBSCRIBER = MUST unless the certificate has an OCSP AIA
-     * pointer or is short-lived (shortLivedMaxSeconds).
+     * pointer or is short-lived (shortLivedMaxSeconds). uriPolicy: ALL_HTTP (default) | ONE_HTTP (SBR Legacy).
      */
     public static final Rule CDP = rule("X509-CRL-DISTRIBUTION-POINTS", "cRLDistributionPoints presence and form")
             .sources(rfc5280("4.2.1.13"), br("7.1.2.11.2"))
@@ -838,6 +869,8 @@ public final class CertificateRules {
                 if (cdp.getDistributionPoints().length == 0) {
                     v.add("cRLDistributionPoints has no DistributionPoint");
                 }
+                boolean oneHttpCdp = p.getString("uriPolicy", "ALL_HTTP").equals("ONE_HTTP");
+                boolean anyHttp = false;
                 for (DistributionPoint dp : cdp.getDistributionPoints()) {
                     if (dp.getReasons() != null || dp.getCRLIssuer() != null) {
                         v.add("DistributionPoint reasons/cRLIssuer MUST NOT be present");
@@ -848,11 +881,16 @@ public final class CertificateRules {
                         continue;
                     }
                     for (GeneralName gn : GeneralNames.getInstance(n.getName()).getNames()) {
-                        if (gn.getTagNo() != GeneralName.uniformResourceIdentifier
-                                || !ASN1IA5String.getInstance(gn.getName()).getString().startsWith("http://")) {
+                        boolean http = gn.getTagNo() == GeneralName.uniformResourceIdentifier
+                                && ASN1IA5String.getInstance(gn.getName()).getString().startsWith("http://");
+                        anyHttp |= http;
+                        if (!http && !oneHttpCdp) {
                             v.add("DistributionPoint fullName entries must be http:// URIs");
                         }
                     }
+                }
+                if (oneHttpCdp && !anyHttp) {
+                    v.add("cRLDistributionPoints contains no http:// URI");
                 }
                 return RuleResult.of(v);
             });
@@ -974,7 +1012,69 @@ public final class CertificateRules {
 
     // ------------------------------------------------------------------ S/MIME
 
-    /** params: requireMailbox (bool). rfc822Name must be ASCII; SmtpUTF8Mailbox (RFC 9598) for non-ASCII local parts. */
+    /**
+     * SBR 7.1.2.3(e). params: generation (STRICT|MULTIPURPOSE|LEGACY), usage (ANY|SIGNING|KEY_MANAGEMENT|DUAL).
+     * keyUsage SHALL be present; the set bits must match a signing-only, key-management-only or dual-use pattern.
+     */
+    public static final Rule SMIME_KEY_USAGE = rule("SMIME-KEY-USAGE", "S/MIME keyUsage matches a signing, key-management or dual-use pattern for the generation")
+            .sources(SourceRef.verified(SourceRef.SBR, SourceRef.SBR_REV, "7.1.2.3(e)", null)).scope("smime")
+            .tests(T + "smimeKeyUsage").check(ctx -> {
+                Optional<List<String>> ku = CertUtil.keyUsage(ctx.cert());
+                if (ku.isEmpty()) {
+                    return RuleResult.fail("keyUsage SHALL be present");
+                }
+                Set<String> set = new HashSet<>(ku.get());
+                String gen = ctx.params().getString("generation", "STRICT");
+                String usage = ctx.params().getString("usage", "ANY");
+                String alg = CertUtil.keyAlgorithm(ctx.cert());
+                List<String> matched = new ArrayList<>();
+                if (matches(set, Set.of("digitalSignature"), Set.of("nonRepudiation"))) {
+                    matched.add("SIGNING");
+                }
+                if (alg.equals("RSA")) {
+                    Set<String> kmOpt = gen.equals("STRICT") ? Set.of() : Set.of("dataEncipherment");
+                    Set<String> dualOpt = gen.equals("STRICT") ? Set.of("nonRepudiation") : Set.of("nonRepudiation", "dataEncipherment");
+                    if (matches(set, Set.of("keyEncipherment"), kmOpt)) {
+                        matched.add("KEY_MANAGEMENT");
+                    }
+                    if (matches(set, Set.of("digitalSignature", "keyEncipherment"), dualOpt)) {
+                        matched.add("DUAL");
+                    }
+                } else if (alg.equals("EC")) {
+                    boolean eoDo = set.contains("encipherOnly") && set.contains("decipherOnly");
+                    if (!eoDo && matches(set, Set.of("keyAgreement"), Set.of("encipherOnly", "decipherOnly"))) {
+                        matched.add("KEY_MANAGEMENT");
+                    }
+                    if (!eoDo && matches(set, Set.of("digitalSignature", "keyAgreement"), Set.of("nonRepudiation", "encipherOnly", "decipherOnly"))) {
+                        matched.add("DUAL");
+                    }
+                }
+                if (matched.isEmpty()) {
+                    return RuleResult.fail("keyUsage " + ku.get() + " matches no permitted " + gen + " pattern for " + alg + " keys");
+                }
+                if (!usage.equals("ANY") && !matched.contains(usage)) {
+                    return RuleResult.fail("keyUsage " + ku.get() + " is " + matched + " but this profile requires " + usage);
+                }
+                return RuleResult.pass();
+            });
+
+    static boolean matches(Set<String> set, Set<String> required, Set<String> optional) {
+        if (!set.containsAll(required)) {
+            return false;
+        }
+        for (String s : set) {
+            if (!required.contains(s) && !optional.contains(s)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * params: requireMailbox (bool), allowOtherNameTypes (bool: Legacy/Multipurpose may carry other otherName types).
+     * rfc822Name must be ASCII; SmtpUTF8Mailbox (RFC 9598) for non-ASCII local parts. Only rfc822Name, otherName and
+     * directoryName GeneralNames are permitted (SBR 7.1.4.2.1).
+     */
     public static final Rule SMIME_MAILBOX = rule("SMIME-MAILBOX-IDENTITIES", "S/MIME mailbox identities are well-formed (incl. internationalised addresses)")
             .sources(SourceRef.verified(SourceRef.SBR, SourceRef.SBR_REV, "7.1.2.3(h), 7.1.4.2.1", null),
                     new SourceRef("RFC 9598", "May 2024", "3", null, SourceRef.Verification.UNVERIFIED), rfc5280("4.2.1.6"))
@@ -997,7 +1097,11 @@ public final class CertificateRules {
                             } else {
                                 v.addAll(NameChecks.smtpUtf8MailboxProblems(u.getString()));
                             }
+                        } else if (!ctx.params().getBool("allowOtherNameTypes", false)) {
+                            v.add("otherName of type " + CertUtil.oid(on.getObjectAt(0)) + " is not permitted in this generation");
                         }
+                    } else if (gn.getTagNo() != GeneralName.directoryName) {
+                        v.add("GeneralName type [" + gn.getTagNo() + "] is not permitted in an S/MIME subjectAltName");
                     }
                 }
                 if (ctx.params().getBool("requireMailbox", true) && mailboxes == 0) {

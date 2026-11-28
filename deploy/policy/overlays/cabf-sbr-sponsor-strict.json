@@ -1,0 +1,106 @@
+{
+  "id": "cabf-sbr-sponsor-strict",
+  "revision": "1.0.17",
+  "title": "S/MIME BR Sponsor-validated Strict",
+  "source": {
+    "document": "CA/B Forum S/MIME Baseline Requirements",
+    "revision": "1.0.17 (cabforum/smime@86ed93ea)",
+    "section": "7.1.4.2, 7.1.6.1",
+    "effective": "2026-11-20",
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_SMIME",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "X509-CERTIFICATE-POLICIES",
+      "section": "7.1.6.1",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "requiredOneOf": [
+          "2.23.140.1.5.3.3"
+        ],
+        "forbidAnyPolicy": true,
+        "allowedOther": [
+          "*"
+        ],
+        "allowedQualifiers": [
+          "1.3.6.1.5.5.7.2.1",
+          "1.3.6.1.5.5.7.2.2"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-PROFILE",
+      "section": "7.1.4.2.5",
+      "severity": "ERROR",
+      "params": {
+        "required": [
+          "2.5.4.10",
+          "2.5.4.97"
+        ],
+        "forbidden": [
+          "2.5.4.9",
+          "2.5.4.17"
+        ],
+        "atMostOnce": [
+          "2.5.4.3",
+          "2.5.4.10",
+          "2.5.4.6",
+          "2.5.4.65"
+        ],
+        "allowOnly": [
+          "2.5.4.3",
+          "2.5.4.10",
+          "2.5.4.11",
+          "2.5.4.97",
+          "2.5.4.42",
+          "2.5.4.4",
+          "2.5.4.65",
+          "2.5.4.5",
+          "1.2.840.113549.1.9.1",
+          "2.5.4.12",
+          "2.5.4.7",
+          "2.5.4.8",
+          "2.5.4.6"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SMIME-SUBJECT-CONSISTENCY",
+      "section": "7.1.4.2.1, 7.1.4.2.2",
+      "severity": "ERROR",
+      "params": {
+        "type": "SPONSOR",
+        "requireNameOrPseudonym": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-ORGANIZATION-IDENTIFIER",
+      "section": "7.1.4.2.2(d)",
+      "severity": "ERROR",
+      "params": {
+        "allowNoReference": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

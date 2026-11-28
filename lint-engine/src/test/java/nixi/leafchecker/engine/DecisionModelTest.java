@@ -205,7 +205,7 @@ class DecisionModelTest {
 
     @Test
     void nixiCandidateProfilesAreUnavailable() {
-        LintDecision d = engine.evaluate(preSign("nixi-tls-server-dv-public", ArtifactType.PRECERTIFICATE, precertTbs()), CA);
+        LintDecision d = engine.evaluate(preSign("nixi-tls-server-dv", ArtifactType.PRECERTIFICATE, precertTbs()), CA);
         assertThat(d.profile().activation()).isEqualTo("UNAVAILABLE");
         assertThat(d.verdict()).isEqualTo(Verdict.INDETERMINATE); // issuer authorization evidence missing
         assertThat(d.signingPermitted()).isFalse();

@@ -59,6 +59,16 @@ public final class TbsCertBuilder {
     public TbsCertBuilder validity(Instant nb, Instant na) { this.notBefore = nb; this.notAfter = na; return this; }
     public TbsCertBuilder publicKey(PublicKey k) { this.spki = SubjectPublicKeyInfo.getInstance(k.getEncoded()); return this; }
     public TbsCertBuilder ext(String oid, boolean critical, byte[] value) { exts.add(new Ext(oid, critical, value)); return this; }
+    /** Replaces an extension in place (keeping its position), or appends it when absent. */
+    public TbsCertBuilder replaceExt(String oid, boolean critical, byte[] value) {
+        for (int i = 0; i < exts.size(); i++) {
+            if (exts.get(i).oid().equals(oid)) {
+                exts.set(i, new Ext(oid, critical, value));
+                return this;
+            }
+        }
+        return ext(oid, critical, value);
+    }
     public TbsCertBuilder removeExt(String oid) { exts.removeIf(e -> e.oid().equals(oid)); return this; }
     public List<Ext> exts() { return List.copyOf(exts); }
     public X500Name subject() { return subject; }

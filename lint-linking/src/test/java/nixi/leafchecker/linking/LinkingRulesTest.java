@@ -422,4 +422,93 @@ class LinkingRulesTest {
     static List<IssuerContext> unused() {
         return new ArrayList<>();
     }
+
+    static IssuerContext ictx(byte[] der, List<ParsedCertificate> pscs) throws Exception {
+        return new IssuerContext(Parse.cert(der, Form.SIGNED), DemoFixtures.x509(der), Hashes.sha256Hex(der), "t", Set.of(PROFILE),
+                List.of(DemoFixtures.x509(der)), List.of(), List.of(), pscs);
+    }
+
+    static RuleStatus withIssuer(nixi.leafchecker.rules.Rule r, ParsedArtifact a, Phase phase, IssuerContext ic, Map<ContextKey, Object> extra, Object... params) {
+        Map<ContextKey, Object> c = new EnumMap<>(ContextKey.class);
+        c.put(ContextKey.ISSUER, ic);
+        c.putAll(extra);
+        Map<String, Object> p = new java.util.HashMap<>();
+        for (int i = 0; i < params.length; i += 2) {
+            p.put((String) params[i], params[i + 1]);
+        }
+        return r.evaluate(new RuleContext(a, phase, NOW, new RuleParams(p), PROFILE, c)).status();
+    }
+
+    @Test
+    void rsaPssSignature() throws Exception {
+        IssuerContext ic = ictx(pki.rsaIssuingCert, List.of());
+        for (int bits : new int[]{256, 384, 512}) {
+            TbsCertBuilder b = leaf(pki.rsaIssuing, NOW).issuer(SyntheticPki.RSA_ISSUING).signatureAlgorithm(Keys.pss(bits));
+            byte[] tbs = b.buildTbs();
+            byte[] der = TbsCertBuilder.assemble(tbs, Keys.pss(bits), Keys.signPss(pki.rsaIssuing.getPrivate(), bits, tbs));
+            ParsedCertificate c = Parse.cert(der, Form.SIGNED);
+            assertThat(withIssuer(SIGNATURE, c, Phase.POST_SIGN, ic, Map.of())).as("PSS SHA-" + bits).isEqualTo(RuleStatus.PASS);
+            assertThat(withIssuer(SIGALG_KEY, c, Phase.POST_SIGN, ic, Map.of())).isEqualTo(RuleStatus.PASS);
+            // also accepted by the JDK as a real X.509 certificate signed with PSS
+            DemoFixtures.x509(der).verify(DemoFixtures.x509(pki.rsaIssuingCert).getPublicKey());
+        }
+        // signed with SHA-256 parameters but declaring SHA-384 parameters: does not verify
+        TbsCertBuilder b = leaf(pki.rsaIssuing, NOW).issuer(SyntheticPki.RSA_ISSUING).signatureAlgorithm(Keys.pss(384));
+        byte[] tbs = b.buildTbs();
+        ParsedCertificate wrong = Parse.cert(TbsCertBuilder.assemble(tbs, Keys.pss(384), Keys.signPss(pki.rsaIssuing.getPrivate(), 256, tbs)), Form.SIGNED);
+        assertThat(withIssuer(SIGNATURE, wrong, Phase.POST_SIGN, ic, Map.of())).isEqualTo(RuleStatus.FAIL);
+        // PSS from an EC issuer is inconsistent
+        ParsedCertificate ecPss = Parse.tbs(leaf(pki.g2, NOW).signatureAlgorithm(Keys.pss(256)).buildTbs());
+        assertThat(withIssuer(SIGALG_KEY, ecPss, Phase.PRE_SIGN, ictx(pki.g2Cert, List.of()), Map.of())).isEqualTo(RuleStatus.FAIL);
+    }
+
+    static TbsCertBuilder pscPrecert() {
+        return leaf(pki.g1, Instant.parse("2026-03-01T10:00:00Z")).issuer(SyntheticPki.PSC)
+                .removeExt(Exts.AKI).ext(Exts.AKI, false, Exts.aki(Exts.keyId(pki.psc.getPublic()))).ext(Exts.POISON, true, Exts.poison());
+    }
+
+    /** Final certificate for a PSC-issued precertificate: issuer name and AKI replaced by the final issuer (RFC 6962 3.1). */
+    static TbsCertBuilder pscFinal(TbsCertBuilder pre) {
+        return DemoFixtures.finalFromPrecert(pre, 2).issuer(SyntheticPki.ISSUING)
+                .removeExt(Exts.AKI).ext(Exts.AKI, false, Exts.aki(Exts.keyId(pki.g1.getPublic())));
+    }
+
+    @Test
+    void precertSigningCertificate() throws Exception {
+        ParsedCertificate psc = Parse.cert(pki.pscCert, Form.SIGNED);
+        IssuerContext g1 = ictx(pki.g1Cert, List.of(psc));
+        TbsCertBuilder pre = pscPrecert();
+        ParsedCertificate preSigned = Parse.cert(pre.sign(pki.psc.getPrivate()), Form.SIGNED);
+        // AKI is re-added last in both, so extension order is identical after rewriting
+        ParsedCertificate fin = Parse.tbs(pscFinal(pre).buildTbs());
+        Map<ContextKey, Object> e = Map.of(ContextKey.PRECERTIFICATE, preSigned);
+        assertThat(withIssuer(PRECERT_MATCH, fin, Phase.PRE_SIGN, g1, e, "required", true, "allowPrecertSigningCert", true)).isEqualTo(RuleStatus.PASS);
+        // not allowed by the profile
+        assertThat(withIssuer(PRECERT_MATCH, fin, Phase.PRE_SIGN, g1, e, "required", true)).isEqualTo(RuleStatus.FAIL);
+        // PSC not approved for this issuer
+        assertThat(withIssuer(PRECERT_MATCH, fin, Phase.PRE_SIGN, ictx(pki.g1Cert, List.of()), e, "required", true, "allowPrecertSigningCert", true)).isEqualTo(RuleStatus.FAIL);
+        // precert AKI does not identify the PSC
+        TbsCertBuilder badAki = pscPrecert().removeExt(Exts.AKI).ext(Exts.AKI, false, Exts.aki(Exts.keyId(pki.g1.getPublic())));
+        Map<ContextKey, Object> e2 = Map.of(ContextKey.PRECERTIFICATE, Parse.cert(badAki.sign(pki.psc.getPrivate()), Form.SIGNED));
+        assertThat(withIssuer(PRECERT_MATCH, Parse.tbs(pscFinal(badAki).buildTbs()), Phase.PRE_SIGN, g1, e2, "required", true, "allowPrecertSigningCert", true)).isEqualTo(RuleStatus.FAIL);
+        // content change between precert and final
+        TbsCertBuilder changed = pscFinal(pre);
+        changed.removeExt(Exts.SAN).ext(Exts.SAN, false, Exts.sanDns("evil.synthetic-demo-nixi.in"));
+        assertThat(withIssuer(PRECERT_MATCH, Parse.tbs(changed.buildTbs()), Phase.PRE_SIGN, g1, e, "required", true, "allowPrecertSigningCert", true)).isEqualTo(RuleStatus.FAIL);
+        // no issuer context
+        Map<ContextKey, Object> noIssuer = new EnumMap<>(ContextKey.class);
+        noIssuer.put(ContextKey.PRECERTIFICATE, preSigned);
+        assertThat(PRECERT_MATCH.evaluate(new RuleContext(fin, Phase.PRE_SIGN, NOW, new RuleParams(Map.of("required", true, "allowPrecertSigningCert", true)), PROFILE, noIssuer)).status())
+                .isEqualTo(RuleStatus.INDETERMINATE);
+    }
+
+    @Test
+    void pscOnlySignsPrecerts() throws Exception {
+        IssuerContext psc = new IssuerContext(Parse.cert(pki.pscCert, Form.SIGNED), DemoFixtures.x509(pki.pscCert), Hashes.sha256Hex(pki.pscCert), "t", Set.of(PROFILE),
+                List.of(DemoFixtures.x509(pki.pscCert), DemoFixtures.x509(pki.g1Cert)), List.of(), List.of(), List.of());
+        ParsedCertificate pre = Parse.tbs(pscPrecert().buildTbs());
+        assertThat(withIssuer(ISSUER_CAPABLE, pre, Phase.PRE_SIGN, psc, Map.of())).isEqualTo(RuleStatus.PASS);
+        ParsedCertificate notPre = Parse.tbs(pscPrecert().removeExt(Exts.POISON).buildTbs());
+        assertThat(withIssuer(ISSUER_CAPABLE, notPre, Phase.PRE_SIGN, psc, Map.of())).isEqualTo(RuleStatus.FAIL);
+    }
 }

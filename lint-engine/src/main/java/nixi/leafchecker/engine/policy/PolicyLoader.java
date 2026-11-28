@@ -92,7 +92,14 @@ public final class PolicyLoader {
             StringBuilder all = new StringBuilder();
             fileHashes.forEach((k, v) -> all.append(k).append('\0').append(v).append('\n'));
             String sha = Hashes.sha256Hex(all.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return new PolicySnapshot(version, sha, clock.instant(), profiles, overlays, bundles, rules);
+            nixi.leafchecker.rules.CtLogList ct = null;
+            if (manifest.has("ctLogList") && !manifest.get("ctLogList").isNull()) {
+                ct = CtLogListLoader.load(dir, manifest.get("ctLogList").asString(), fileHashes);
+            }
+            StringBuilder all2 = new StringBuilder();
+            fileHashes.forEach((k, v) -> all2.append(k).append('\0').append(v).append('\n'));
+            sha = Hashes.sha256Hex(all2.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return new PolicySnapshot(version, sha, clock.instant(), profiles, overlays, bundles, rules, ct);
         } catch (IOException | RuntimeException e) {
             throw new PolicyException("cannot load policy from " + dir + ": " + e.getMessage(), e);
         }

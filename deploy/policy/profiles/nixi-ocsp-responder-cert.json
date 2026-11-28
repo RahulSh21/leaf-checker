@@ -1,0 +1,109 @@
+{
+  "id": "nixi-ocsp-responder-cert",
+  "revision": "2026.11.1",
+  "family": "ocsp-responder",
+  "title": "NIXI candidate: Delegated OCSP responder certificate",
+  "artifactTypes": [
+    "CERTIFICATE"
+  ],
+  "phases": [
+    "PRE_SIGN",
+    "POST_SIGN"
+  ],
+  "trustProgram": "PUBLIC_WEBPKI",
+  "trustHierarchy": "UNKNOWN: NIXI / Bharat Trust hierarchy (not evidenced)",
+  "authorizedIssuer": "UNKNOWN",
+  "issuerBundle": null,
+  "issuerResolution": "UNCONFIGURED",
+  "policyOids": [],
+  "policyOidStatus": "N/A",
+  "governingSources": [
+    {
+      "document": "CA/B Forum TLS Baseline Requirements",
+      "revision": "2.3.1 (cabforum/servercert@3574ae80)",
+      "section": "7.1.2.8",
+      "effective": "2026-10-04",
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "RFC 6960",
+      "revision": "June 2013",
+      "section": "4.2",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "NIXI CA CP/CPS and profile specifications",
+      "revision": "NOT SUPPLIED",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    }
+  ],
+  "authorization": {
+    "status": "EVIDENCE_MISSING",
+    "evidence": [],
+    "missingEvidence": [
+      "Approved CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved certificate profile specification for this profile (field-by-field)",
+      "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
+      "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
+      "Independent verification report of this profile's rule set against the approved specification",
+      "Evidence of root program inclusion for this trust purpose (Mozilla, Chrome, Apple, Microsoft)",
+      "Current WebTrust/ETSI audit reports"
+    ]
+  },
+  "implementation": {
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "notes": "Same rules as synthetic-demo-ocsp-responder-cert",
+    "gaps": [
+      "Not verified against an approved NIXI profile specification"
+    ]
+  },
+  "overlays": [
+    "rfc5280-certificate",
+    "platform-linking-certificate",
+    "cabf-tls-br-ocsp-responder"
+  ],
+  "engines": [
+    {
+      "engine": "external-engine",
+      "profile": "tbr_leaf_ocspsigning",
+      "precertProfile": null,
+      "requiredLinters": [
+        "linter-a",
+        "linter-b",
+        "certlint",
+        "x509lint",
+        "dwklint",
+        "rocacheck"
+      ]
+    }
+  ],
+  "externalEvidence": [
+    "Responder key protection"
+  ],
+  "engineWaivers": [
+    {
+      "engine": "external-engine/x509lint",
+      "findingId": "no authorityInformationAccess extension",
+      "justification": "BR 2.3.1 7.1.2.8.3: AIA is NOT RECOMMENDED for OCSP responder certificates; the linter applies generic leaf checks",
+      "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)",
+      "expires": "2027-05-20T00:00:00Z"
+    },
+    {
+      "engine": "external-engine/x509lint",
+      "findingId": "No policy extension",
+      "justification": "BR 2.3.1 7.1.2.8.8: certificatePolicies SHOULD NOT be present in OCSP responder certificates",
+      "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)",
+      "expires": "2027-05-20T00:00:00Z"
+    },
+    {
+      "engine": "external-engine/x509lint",
+      "findingId": "No CRL or OCSP over HTTP",
+      "justification": "BR 2.3.1 7.1.2.8.2: cRLDistributionPoints MUST NOT and AIA NOT RECOMMENDED for OCSP responder certificates",
+      "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)",
+      "expires": "2027-05-20T00:00:00Z"
+    }
+  ]
+}

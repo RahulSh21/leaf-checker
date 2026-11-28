@@ -64,6 +64,34 @@ public final class Keys {
         };
     }
 
+    /** RSASSA-PSS AlgorithmIdentifier exactly as BR 7.1.3.2.1 encodes it (hash = MGF1 hash, salt = hash length, trailer 1). */
+    public static AlgorithmIdentifier pss(int hashBits) {
+        org.bouncycastle.asn1.ASN1ObjectIdentifier h = switch (hashBits) {
+            case 384 -> org.bouncycastle.asn1.nist.NISTObjectIdentifiers.id_sha384;
+            case 512 -> org.bouncycastle.asn1.nist.NISTObjectIdentifiers.id_sha512;
+            default -> org.bouncycastle.asn1.nist.NISTObjectIdentifiers.id_sha256;
+        };
+        AlgorithmIdentifier hashAlg = new AlgorithmIdentifier(h, DERNull.INSTANCE);
+        AlgorithmIdentifier mgf = new AlgorithmIdentifier(PKCSObjectIdentifiers.id_mgf1, hashAlg);
+        return new AlgorithmIdentifier(PKCSObjectIdentifiers.id_RSASSA_PSS,
+                new org.bouncycastle.asn1.pkcs.RSASSAPSSparams(hashAlg, mgf, new org.bouncycastle.asn1.ASN1Integer(hashBits / 8),
+                        org.bouncycastle.asn1.pkcs.RSASSAPSSparams.DEFAULT_TRAILER_FIELD));
+    }
+
+    /** Signs with RSASSA-PSS using the given hash size (SYNTHETIC fixtures). */
+    public static byte[] signPss(PrivateKey key, int hashBits, byte[] data) {
+        try {
+            Signature s = Signature.getInstance("RSASSA-PSS");
+            String hash = "SHA-" + hashBits;
+            s.setParameter(new java.security.spec.PSSParameterSpec(hash, "MGF1", new java.security.spec.MGF1ParameterSpec(hash), hashBits / 8, 1));
+            s.initSign(key);
+            s.update(data);
+            return s.sign();
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     public static byte[] sign(PrivateKey key, byte[] data) {
         try {
             String alg = !key.getAlgorithm().equals("EC") ? "SHA256withRSA"

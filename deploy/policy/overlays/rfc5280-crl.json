@@ -5,7 +5,7 @@
   "source": {
     "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
     "revision": "May 2008",
-    "section": "5",
+    "section": "4, 5",
     "effective": "2008-05-01",
     "verification": "UNVERIFIED"
   },
@@ -13,7 +13,6 @@
     "PUBLIC_WEBPKI",
     "PUBLIC_SMIME",
     "PUBLIC_CODESIGNING",
-    "CCA_INDIA_PKI",
     "CCA_INDIA_SSL",
     "SYNTHETIC_DEMO"
   ],

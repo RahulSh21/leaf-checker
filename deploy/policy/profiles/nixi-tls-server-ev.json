@@ -1,0 +1,115 @@
+{
+  "id": "nixi-tls-server-ev",
+  "revision": "2026.11.1",
+  "family": "tls-server",
+  "title": "NIXI candidate: TLS server EV certificate / precertificate",
+  "artifactTypes": [
+    "CERTIFICATE",
+    "PRECERTIFICATE"
+  ],
+  "phases": [
+    "PRE_SIGN",
+    "POST_SIGN"
+  ],
+  "trustProgram": "PUBLIC_WEBPKI",
+  "trustHierarchy": "UNKNOWN: NIXI / Bharat Trust hierarchy (not evidenced)",
+  "authorizedIssuer": "UNKNOWN",
+  "issuerBundle": null,
+  "issuerResolution": "UNCONFIGURED",
+  "policyOids": [
+    "2.23.140.1.1",
+    "NIXI CPS OID: MISSING"
+  ],
+  "policyOidStatus": "PARTIAL (CA/B OID verified; NIXI OID missing)",
+  "governingSources": [
+    {
+      "document": "CA/B Forum TLS Baseline Requirements",
+      "revision": "2.3.1 (cabforum/servercert@3574ae80)",
+      "section": "7.1.2.7.5",
+      "effective": "2026-10-04",
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "CA/B Forum EV Guidelines",
+      "revision": "2.0.4 (cabforum/servercert@3574ae80)",
+      "section": "7.1",
+      "effective": null,
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "Chrome Certificate Transparency Policy",
+      "revision": "chromium/ct-policy@72e28560",
+      "section": "Embedded SCTs",
+      "effective": null,
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
+      "revision": "May 2008",
+      "section": "4, 5",
+      "effective": "2008-05-01",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "NIXI CA CP/CPS and profile specifications",
+      "revision": "NOT SUPPLIED",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    }
+  ],
+  "authorization": {
+    "status": "EVIDENCE_MISSING",
+    "evidence": [],
+    "missingEvidence": [
+      "Approved CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved certificate profile specification for this profile (field-by-field)",
+      "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
+      "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
+      "Independent verification report of this profile's rule set against the approved specification",
+      "Evidence of root program inclusion for this trust purpose (Mozilla, Chrome, Apple, Microsoft)",
+      "Current WebTrust/ETSI audit reports"
+    ]
+  },
+  "implementation": {
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "notes": "Same rules as synthetic-demo-tls-server-ev",
+    "gaps": [
+      "Onion Domain Name validation (EVG Appendix B) is external evidence",
+      "Not verified against an approved NIXI profile specification"
+    ]
+  },
+  "overlays": [
+    "rfc5280-certificate",
+    "platform-linking-certificate",
+    "cabf-tls-br-subscriber",
+    "cabf-evg-subscriber",
+    "chrome-ct-policy"
+  ],
+  "engines": [
+    {
+      "engine": "external-engine",
+      "profile": "tevg_leaf_tlsserver_ev",
+      "precertProfile": "tevg_leaf_tlsserver_ev_precertificate",
+      "requiredLinters": [
+        "linter-a",
+        "linter-b",
+        "certlint",
+        "x509lint",
+        "ctlint",
+        "dwklint",
+        "rocacheck"
+      ]
+    }
+  ],
+  "externalEvidence": [
+    "Domain/IP control validation per BR 3.2.2.4/3.2.2.5 and CAA checking (BR 3.2.2.8)",
+    "CSPRNG serial generation (BR 7.1.2.7)",
+    "CT log submission; currency of the pinned CT log list",
+    "Key compromise / weak-key blocklists beyond engines (BR 6.1.1.3)",
+    "Audits (WebTrust/ETSI), CCADB disclosure, root program inclusion",
+    "EV verification of legal existence, identity, operational existence, signer authority (EVG 3.2)",
+    "Disclosure of Registration/Incorporating Agencies (EVG 3.2.2.1.3)"
+  ],
+  "engineWaivers": []
+}

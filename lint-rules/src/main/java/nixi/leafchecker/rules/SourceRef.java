@@ -23,7 +23,7 @@ public record SourceRef(String document, String revision, String section, String
     public static final String BR = "CA/B Forum TLS Baseline Requirements";
     public static final String BR_REV = "2.3.1 (cabforum/servercert@3574ae80)";
     public static final String SBR = "CA/B Forum S/MIME Baseline Requirements";
-    public static final String SBR_REV = "1.0.16 (cabforum/smime@466cb409)";
+    public static final String SBR_REV = "1.0.17 (cabforum/smime@86ed93ea)";
     public static final String CSBR = "CA/B Forum Code Signing Baseline Requirements";
     public static final String CSBR_REV = "3.11.0 (cabforum/code-signing@cbf97739)";
     public static final String CHROME_CT = "Chrome Certificate Transparency Policy";

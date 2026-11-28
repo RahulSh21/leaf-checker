@@ -142,8 +142,10 @@ public final class IssuerResolver {
         List<X509Certificate> path = buildPath(bundle, primary.x509(), time);
         List<byte[]> responders = bundle.entries().stream().filter(e -> e.role() == IssuerBundle.Role.OCSP_RESPONDER)
                 .filter(e -> Arrays.equals(e.parsed().issuerDer(), primary.parsed().subjectDer())).map(e -> e.parsed().der()).toList();
+        List<nixi.leafchecker.model.ParsedCertificate> pscs = bundle.entries().stream().filter(e -> e.role() == IssuerBundle.Role.PRECERT_SIGNING)
+                .filter(e -> Arrays.equals(e.parsed().issuerDer(), primary.parsed().subjectDer())).map(IssuerBundle.Entry::parsed).toList();
         IssuerContext ctx = new IssuerContext(primary.parsed(), primary.x509(), primary.sha256(), bundle.ref(),
-                Set.copyOf(primary.authorizedProfiles()), path, cross, responders);
+                Set.copyOf(primary.authorizedProfiles()), path, cross, responders, pscs);
         return new IssuerResolution(IssuerResolution.Status.RESOLVED, ctx, "resolved " + primary.name() + " via " + matchedOn
                 + (cross.isEmpty() ? "" : " (" + cross.size() + " cross-certificate(s) share the key)"));
     }

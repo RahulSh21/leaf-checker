@@ -13,7 +13,8 @@ import java.util.Set;
  * pinned by SHA-256 in the manifest, so the digest identifies the exact bundle content.
  */
 public record IssuerBundle(String id, String version, String digest, boolean synthetic, List<Entry> entries) {
-    public enum Role { ROOT, INTERMEDIATE, CROSS, OCSP_RESPONDER }
+    /** PRECERT_SIGNING: Precertificate Signing CA (RFC 6962 3.1, BR 7.1.2.4); may only sign precertificates. */
+    public enum Role { ROOT, INTERMEDIATE, CROSS, OCSP_RESPONDER, PRECERT_SIGNING }
 
     /**
      * @param issuanceNotBefore start of the window in which this CA may sign for its authorised profiles (rollover)

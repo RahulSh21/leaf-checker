@@ -36,6 +36,14 @@ public final class DemoFixtures {
     public final byte[] rootCert;
     public final PrivateKey responderKey;
     public final byte[] responderCert;
+    public final PrivateKey rsaKey;
+    public final PublicKey rsaPub;
+    public final byte[] rsaCert;
+    public final PrivateKey pscKey;
+    public final PublicKey pscPub;
+    public final byte[] pscCert;
+    /** SYNTHETIC CT logs pinned in deploy/policy/ct/synthetic-log-list.json: A1 (usable, operator A), B1 (qualified, operator B), A2 (retired). */
+    public final SyntheticCtLog ctA1, ctB1, ctA2;
 
     public DemoFixtures(Path keysDir) {
         try {
@@ -49,9 +57,39 @@ public final class DemoFixtures {
             rootCert = Files.readAllBytes(keysDir.resolve("root-r1.cert.der"));
             responderKey = readKey(keysDir.resolve("ocsp-responder.key.pem"));
             responderCert = Files.readAllBytes(keysDir.resolve("ocsp-responder.cert.der"));
+            rsaKey = readKey(keysDir.resolve("rsa-issuing.key.pem"));
+            rsaCert = Files.readAllBytes(keysDir.resolve("rsa-issuing.cert.der"));
+            rsaPub = x509(rsaCert).getPublicKey();
+            pscKey = readKey(keysDir.resolve("precert-signing-ca.key.pem"));
+            pscCert = Files.readAllBytes(keysDir.resolve("precert-signing-ca.cert.der"));
+            pscPub = x509(pscCert).getPublicKey();
+            String logList = Files.readString(keysDir.getParent().getParent().resolve("policy/ct/synthetic-log-list.json"));
+            ctA1 = log(logList, "NIXI-SYNTHETIC CT Log A1", "SYNTHETIC CT Operator A", keysDir.resolve("nixi-synthetic-ct-log-a1.key.pem"));
+            ctB1 = log(logList, "NIXI-SYNTHETIC CT Log B1", "SYNTHETIC CT Operator B", keysDir.resolve("nixi-synthetic-ct-log-b1.key.pem"));
+            ctA2 = log(logList, "NIXI-SYNTHETIC CT Log A2 (retired)", "SYNTHETIC CT Operator A", keysDir.resolve("nixi-synthetic-ct-log-a2-retired.key.pem"));
         } catch (Exception e) {
             throw new IllegalStateException("cannot load demo keys from " + keysDir, e);
         }
+    }
+
+    static SyntheticCtLog log(String logList, String description, String operator, Path keyFile) throws Exception {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"description\": \"" + java.util.regex.Pattern.quote(description)
+                + "\", \"log_id\": \"[^\"]+\", \"key\": \"([^\"]+)\"").matcher(logList);
+        if (!m.find()) {
+            throw new IllegalStateException("log " + description + " not in the synthetic log list");
+        }
+        PublicKey pub = KeyFactory.getInstance("EC").generatePublic(new java.security.spec.X509EncodedKeySpec(Base64.getDecoder().decode(m.group(1))));
+        return new SyntheticCtLog(description, operator, pub, readKey(keyFile));
+    }
+
+    /**
+     * Final certificate TBS for {@code precert}: poison removed and real SCTs from the pinned synthetic logs A1 and B1
+     * (plus A2 when {@code logs} = 3), signed over the final TBS and the issuer key per RFC 6962 3.2.
+     */
+    public TbsCertBuilder finalWithRealScts(TbsCertBuilder precert, PublicKey issuerKey, int logs) {
+        long ts = Instant.now().minusSeconds(5).toEpochMilli();
+        SyntheticCtLog[] l = logs >= 3 ? new SyntheticCtLog[]{ctA1, ctB1, ctA2} : logs == 1 ? new SyntheticCtLog[]{ctA1} : new SyntheticCtLog[]{ctA1, ctB1};
+        return SyntheticCtLog.finalWithScts(precert, issuerKey.getEncoded(), ts, l);
     }
 
     /** Finds deploy/demo/keys by walking up from the working directory. */

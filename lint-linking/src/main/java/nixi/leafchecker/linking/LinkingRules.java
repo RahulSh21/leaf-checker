@@ -66,8 +66,10 @@ public final class LinkingRules {
     private LinkingRules() {}
 
     public static List<Rule> all() {
-        return List.of(ISSUER_RESOLVED, ISSUER_NAME, AKI_MATCH, SIGNATURE, SIGALG_KEY, ISSUER_CAPABLE, NAME_CONSTRAINTS, PATH,
-                VALIDITY_NESTING, PRECERT_MATCH, APPROVAL_BINDING, OCSP_RESPONDER, OCSP_CERTID);
+        List<Rule> l = new ArrayList<>(List.of(ISSUER_RESOLVED, ISSUER_NAME, AKI_MATCH, SIGNATURE, SIGALG_KEY, ISSUER_CAPABLE, NAME_CONSTRAINTS, PATH,
+                VALIDITY_NESTING, PRECERT_MATCH, APPROVAL_BINDING, OCSP_RESPONDER, OCSP_CERTID));
+        l.addAll(CtRules.all());
+        return List.copyOf(l);
     }
 
     private static final java.util.EnumSet<ArtifactType> CERT_CRL = java.util.EnumSet.of(ArtifactType.CERTIFICATE, ArtifactType.PRECERTIFICATE, ArtifactType.CRL);
@@ -128,7 +130,7 @@ public final class LinkingRules {
     public static final Rule SIGNATURE = rule("LINK-SIGNATURE-VALID", "Signature verifies under the issuing CA public key")
             .types(ArtifactType.CERTIFICATE, ArtifactType.PRECERTIFICATE, ArtifactType.CRL).phases(Phase.POST_SIGN).requires(ContextKey.ISSUER)
             .sources(rfc5280("4.1.1.3, 5.1.1.3, 6.1.3"))
-            .tests(T + "signatureVerifies", T + "signatureWrongKey").check(ctx -> {
+            .tests(T + "signatureVerifies", T + "signatureWrongKey", T + "rsaPssSignature").check(ctx -> {
                 PublicKey key = issuer(ctx).x509().getPublicKey();
                 AlgorithmIdentifier alg;
                 byte[] sig;
@@ -159,7 +161,7 @@ public final class LinkingRules {
     public static final Rule ISSUER_CAPABLE = rule("LINK-ISSUER-CAN-SIGN", "Issuer is a CA permitted to sign this artifact (BC, KU, pathLen, EKU chaining)")
             .types(ArtifactType.CERTIFICATE, ArtifactType.PRECERTIFICATE, ArtifactType.CRL).requires(ContextKey.ISSUER)
             .sources(rfc5280("4.2.1.3, 4.2.1.9, 6.1.4"), br("7.1.2.10.6, 7.1.2.10.7"))
-            .tests(T + "issuerNotCa", T + "ekuChaining").check(ctx -> {
+            .tests(T + "issuerNotCa", T + "ekuChaining", T + "pscOnlySignsPrecerts").check(ctx -> {
                 ParsedCertificate ca = issuer(ctx).certificate();
                 List<String> v = new ArrayList<>();
                 Optional<BasicConstraints> bc = CertUtil.basicConstraints(ca);
@@ -168,6 +170,10 @@ public final class LinkingRules {
                 }
                 List<String> ku = CertUtil.keyUsage(ca).orElse(List.of());
                 String needed = ctx.artifact() instanceof ParsedCrl ? "cRLSign" : "keyCertSign";
+                boolean psc = CertUtil.eku(ca).orElse(List.of()).contains(IssuerContext.PRECERT_SIGNING_EKU);
+                if (psc && ctx.artifact().type() != ArtifactType.PRECERTIFICATE) {
+                    v.add("issuer is a Precertificate Signing CA and may only sign precertificates (RFC 6962 3.1)");
+                }
                 if (!ku.contains(needed)) {
                     v.add("issuer keyUsage lacks " + needed);
                 }
@@ -178,6 +184,15 @@ public final class LinkingRules {
                         v.add("issuer pathLenConstraint 0 forbids issuing a CA certificate");
                     }
                     Optional<List<String>> caEku = CertUtil.eku(ca);
+                    if (psc && issuer(ctx).pathToAnchor().size() > 1) {
+                        // EKU chaining is evaluated against the CA that issued the Precertificate Signing CA (RFC 6962 3.1).
+                        try {
+                            List<String> up = issuer(ctx).pathToAnchor().get(1).getExtendedKeyUsage();
+                            caEku = Optional.ofNullable(up);
+                        } catch (java.security.cert.CertificateParsingException e) {
+                            caEku = Optional.empty();
+                        }
+                    }
                     Optional<List<String>> leafEku = CertUtil.eku(leaf);
                     if (caEku.isPresent() && !caEku.get().contains(CertUtil.ANY_EKU) && leafEku.isPresent()) {
                         for (String k : leafEku.get()) {
@@ -300,7 +315,7 @@ public final class LinkingRules {
     /** params: required (bool), allowPrecertSigningCert (bool). Compares under RFC 6962 3.1. */
     public static final Rule PRECERT_MATCH = rule("LINK-PRECERT-FINAL-MATCH", "Final certificate TBS equals the precertificate TBS minus poison plus SCT list")
             .types(ArtifactType.CERTIFICATE).optionally(ContextKey.PRECERTIFICATE).sources(RFC6962, br("7.1.2.9"))
-            .tests(T + "precertMatches", T + "precertMismatch", T + "precertMissingIndeterminate").check(ctx -> {
+            .tests(T + "precertMatches", T + "precertMismatch", T + "precertMissingIndeterminate", T + "precertSigningCertificate").check(ctx -> {
                 Optional<ParsedCertificate> pre = ctx.precertificate();
                 if (pre.isEmpty()) {
                     return ctx.params().getBool("required", false)
@@ -313,12 +328,31 @@ public final class LinkingRules {
                 if (!p.isPrecertificate()) {
                     v.add("supplied precertificate lacks the CT poison extension");
                 }
+                byte[] preTbs = p.tbsDer();
                 if (!Arrays.equals(p.issuerDer(), f.issuerDer())) {
-                    v.add(ctx.params().getBool("allowPrecertSigningCert", false)
-                            ? "precertificate issued by a Precertificate Signing Certificate: comparison of issuer/AKI not supported by this release"
-                            : "precertificate issuer differs from final certificate issuer");
+                    if (!ctx.params().getBool("allowPrecertSigningCert", false)) {
+                        v.add("precertificate issuer differs from final certificate issuer (Precertificate Signing CAs not permitted by this profile)");
+                    } else if (ctx.issuer().isEmpty()) {
+                        return RuleResult.indeterminate("precertificate from a Precertificate Signing CA: issuer context required");
+                    } else {
+                        Optional<ParsedCertificate> psc = ctx.issuer().get().precertSigners().stream()
+                                .filter(x -> Arrays.equals(x.subjectDer(), p.issuerDer())).findFirst();
+                        if (psc.isEmpty()) {
+                            v.add("precertificate issuer is not an approved Precertificate Signing CA of the final certificate's issuer");
+                        } else {
+                            if (!Arrays.equals(psc.get().issuerDer(), f.issuerDer())) {
+                                v.add("Precertificate Signing CA is not issued by the final certificate's issuer");
+                            }
+                            byte[] pAki = CertUtil.aki(p).map(AuthorityKeyIdentifier::getKeyIdentifier).orElse(null);
+                            if (pAki == null || !Arrays.equals(pAki, CertUtil.ski(psc.get()).orElse(new byte[0]))) {
+                                v.add("precertificate authorityKeyIdentifier does not identify the Precertificate Signing CA");
+                            }
+                            byte[] finalAki = f.extension(CertUtil.AKI).map(nixi.leafchecker.model.RawExtension::value).orElse(null);
+                            preTbs = TbsCompare.withIssuerAndAki(preTbs, f.issuerDer(), finalAki);
+                        }
+                    }
                 }
-                byte[] a = TbsCompare.withoutExtensions(p.tbsDer(), Set.of(ParsedCertificate.OID_CT_POISON));
+                byte[] a = TbsCompare.withoutExtensions(preTbs, Set.of(ParsedCertificate.OID_CT_POISON));
                 byte[] b = TbsCompare.withoutExtensions(f.tbsDer(), Set.of(ParsedCertificate.OID_CT_SCT_LIST));
                 if (!Arrays.equals(a, b)) {
                     v.add("final TBSCertificate (without SCT list) differs from precertificate TBSCertificate (without poison)");

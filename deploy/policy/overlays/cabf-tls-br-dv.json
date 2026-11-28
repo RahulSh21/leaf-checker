@@ -37,11 +37,24 @@
       "note": null
     },
     {
-      "rule": "SUBJECT-ATTRIBUTES",
+      "rule": "TLS-SAN-IDENTITIES",
+      "section": "7.1.2.7.12, 3.2.2.6",
+      "severity": "ERROR",
+      "params": {
+        "allowWildcard": true,
+        "allowIp": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-PROFILE",
       "section": "7.1.2.7.2 (DV subject table)",
       "severity": "ERROR",
       "params": {
-        "allowed": [
+        "allowOnly": [
           "2.5.4.6",
           "2.5.4.3"
         ],

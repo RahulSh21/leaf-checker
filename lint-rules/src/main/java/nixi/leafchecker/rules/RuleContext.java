@@ -68,6 +68,10 @@ public final class RuleContext {
         return Optional.ofNullable((Map<String, Object>) context.get(ContextKey.APPROVAL));
     }
 
+    public Optional<CtLogList> ctLogList() {
+        return Optional.ofNullable((CtLogList) context.get(ContextKey.CT_LOG_LIST));
+    }
+
     public ParsedCertificate cert() {
         return (ParsedCertificate) artifact;
     }

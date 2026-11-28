@@ -1,0 +1,138 @@
+{
+  "id": "cabf-evg-subscriber",
+  "revision": "2.0.4",
+  "title": "EV Guidelines subscriber (TLS) certificate",
+  "source": {
+    "document": "CA/B Forum EV Guidelines",
+    "revision": "2.0.4 (cabforum/servercert@3574ae80)",
+    "section": "7.1",
+    "effective": null,
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "X509-CERTIFICATE-POLICIES",
+      "section": "BR 7.1.2.7.5 / EVG 7.1.6.1",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "requiredOneOf": [
+          "2.23.140.1.1"
+        ],
+        "forbidAnyPolicy": true,
+        "allowedOther": [
+          "*"
+        ],
+        "allowedQualifiers": [
+          "1.3.6.1.5.5.7.2.1"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "TLS-SAN-IDENTITIES",
+      "section": "EVG 7.1.2.1 (no wildcards except Onion; no IP addresses)",
+      "severity": "ERROR",
+      "params": {
+        "allowWildcard": false,
+        "wildcardOnionOnly": true,
+        "allowIp": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-PROFILE",
+      "section": "EVG 7.1.4.2",
+      "severity": "ERROR",
+      "params": {
+        "required": [
+          "2.5.4.10",
+          "2.5.4.15",
+          "1.3.6.1.4.1.311.60.2.1.3",
+          "2.5.4.5",
+          "2.5.4.6"
+        ],
+        "requireOneOf": [
+          "2.5.4.8|2.5.4.7"
+        ],
+        "forbidden": [
+          "2.5.4.11"
+        ],
+        "allowOnly": [
+          "2.5.4.6",
+          "2.5.4.8",
+          "2.5.4.7",
+          "2.5.4.17",
+          "2.5.4.9",
+          "2.5.4.10",
+          "2.5.4.3",
+          "2.5.4.15",
+          "1.3.6.1.4.1.311.60.2.1.1",
+          "1.3.6.1.4.1.311.60.2.1.2",
+          "1.3.6.1.4.1.311.60.2.1.3",
+          "2.5.4.5",
+          "2.5.4.97"
+        ],
+        "atMostOnce": [
+          "2.5.4.10",
+          "2.5.4.15",
+          "1.3.6.1.4.1.311.60.2.1.3",
+          "1.3.6.1.4.1.311.60.2.1.2",
+          "1.3.6.1.4.1.311.60.2.1.1",
+          "2.5.4.5",
+          "2.5.4.6",
+          "2.5.4.3"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "EV-BUSINESS-CATEGORY",
+      "section": "EVG 7.1.4.2.3, 7.1.4.2.4",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-ORGANIZATION-IDENTIFIER",
+      "section": "EVG 7.1.2.2, 7.1.4.2.8",
+      "severity": "ERROR",
+      "params": {
+        "requireCabfExtension": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-CRL-DISTRIBUTION-POINTS",
+      "section": "EVG 7.1.4.3(3)",
+      "severity": "ERROR",
+      "params": {
+        "presence": "BR_SUBSCRIBER",
+        "shortLivedMaxSeconds": 0
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

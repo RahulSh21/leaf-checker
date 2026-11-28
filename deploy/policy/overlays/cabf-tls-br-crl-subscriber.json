@@ -11,34 +11,11 @@
   },
   "appliesToTrustPrograms": [
     "PUBLIC_WEBPKI",
-    "SYNTHETIC_DEMO"
+    "SYNTHETIC_DEMO",
+    "PUBLIC_SMIME",
+    "PUBLIC_CODESIGNING"
   ],
   "bindings": [
-    {
-      "rule": "CRL-NEXTUPDATE-INTERVAL",
-      "section": "7.2 (nextUpdate at most 10 days)",
-      "severity": "ERROR",
-      "params": {
-        "maxIntervalSeconds": 864000
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "CRL-FRESHNESS",
-      "section": "4.9.7 (update at least every 7 days)",
-      "severity": "ERROR",
-      "params": {
-        "maxFutureSkewSeconds": 300,
-        "maxAgeSeconds": 604800
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
     {
       "rule": "CRL-SIGNATURE-ALG-ALLOWED",
       "section": "7.1.3.2",
@@ -48,6 +25,9 @@
           "300d06092a864886f70d01010b0500",
           "300d06092a864886f70d01010c0500",
           "300d06092a864886f70d01010d0500",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402010500a11c301a06092a864886f70d010108300d06096086480165030402010500a203020120",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402020500a11c301a06092a864886f70d010108300d06096086480165030402020500a203020130",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402030500a11c301a06092a864886f70d010108300d06096086480165030402030500a203020140",
           "300a06082a8648ce3d040302",
           "300a06082a8648ce3d040303",
           "300a06082a8648ce3d040304"
@@ -86,6 +66,31 @@
           "5",
           "9"
         ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-NEXTUPDATE-INTERVAL",
+      "section": "7.2 (nextUpdate at most 10 days)",
+      "severity": "ERROR",
+      "params": {
+        "maxIntervalSeconds": 864000
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "CRL-FRESHNESS",
+      "section": "4.9.7 (update at least every 7 days)",
+      "severity": "ERROR",
+      "params": {
+        "maxFutureSkewSeconds": 300,
+        "maxAgeSeconds": 604800
       },
       "effectiveFrom": null,
       "effectiveUntil": null,

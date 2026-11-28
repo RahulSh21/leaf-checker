@@ -1,0 +1,137 @@
+{
+  "id": "cabf-sbr-gen-strict",
+  "revision": "1.0.17",
+  "title": "S/MIME BR Strict generation",
+  "source": {
+    "document": "CA/B Forum S/MIME Baseline Requirements",
+    "revision": "1.0.17 (cabforum/smime@86ed93ea)",
+    "section": "7.1.2.3, 6.3.2",
+    "effective": "2026-11-20",
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_SMIME",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "X509-EXT-KEY-USAGE",
+      "section": "7.1.2.3(f) Strict",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "required": [
+          "1.3.6.1.5.5.7.3.4"
+        ],
+        "permitted": [],
+        "forbidden": [
+          "1.3.6.1.5.5.7.3.1",
+          "1.3.6.1.5.5.7.3.3",
+          "1.3.6.1.5.5.7.3.8",
+          "2.5.29.37.0"
+        ],
+        "allowOthers": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "VALIDITY-MAX",
+      "section": "6.3.2",
+      "severity": "ERROR",
+      "params": {
+        "maxDays": 825
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": "NOT_BEFORE",
+      "note": null
+    },
+    {
+      "rule": "SMIME-KEY-USAGE",
+      "section": "7.1.2.3(e)",
+      "severity": "ERROR",
+      "params": {
+        "generation": "STRICT",
+        "usage": "ANY"
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-CRL-DISTRIBUTION-POINTS",
+      "section": "7.1.2.3(b)",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "uriPolicy": "ALL_HTTP"
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-AIA",
+      "section": "7.1.2.3(c)",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MAY",
+        "uriPolicy": "ALL_HTTP",
+        "httpOnly": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-AIA",
+      "section": "7.1.2.3(c) (SHOULD; caIssuers SHOULD)",
+      "severity": "WARNING",
+      "params": {
+        "presence": "MAY",
+        "requireCaIssuers": true,
+        "uriPolicy": "ALL_HTTP",
+        "httpOnly": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SMIME-MAILBOX-IDENTITIES",
+      "section": "7.1.4.2.1",
+      "severity": "ERROR",
+      "params": {
+        "requireMailbox": true,
+        "allowOtherNameTypes": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-FORBIDDEN",
+      "section": "7.1.2.3(j), (m)",
+      "severity": "ERROR",
+      "params": {
+        "oids": [
+          "2.5.29.9",
+          "1.2.840.113583.1.1.9.1",
+          "1.2.840.113583.1.1.9.2"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

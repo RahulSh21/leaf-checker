@@ -112,4 +112,25 @@ class EffectiveDateAndRolloverTest {
         assertThat(unknown.verdict()).isEqualTo(Verdict.FAIL);
         assertThat(unknown.signer().resolution()).isEqualTo("NOT_FOUND");
     }
+
+    static byte[] pscPrecert(Instant t) {
+        return fx.tlsServer(Keys.p256().getPublic(), t, true, 0).issuer(nixi.leafchecker.testkit.SyntheticPki.PSC)
+                .replaceExt(Exts.AKI, false, Exts.aki(Exts.keyId(fx.pscPub))).signatureAlgorithm(Keys.sigAlgFor(fx.pscKey)).buildTbs();
+    }
+
+    static String status(LintDecision d, String rule) {
+        return d.checks().stream().filter(c -> c.ruleId().equals(rule)).map(c -> c.status()).findFirst().orElse("none");
+    }
+
+    @Test
+    void precertSigningCaRetiredAt20260315() {
+        Instant boundary = Instant.parse("2026-03-15T00:00:00Z");
+        Instant before = boundary.minusSeconds(1);
+        LintDecision ok = lint(at(before), pscPrecert(before), null);
+        assertThat(ok.verdict()).as(ok.findings().stream().filter(f -> f.blocking()).toList().toString()).isEqualTo(Verdict.PASS);
+        assertThat(status(ok, "BR-NO-PRECERT-SIGNING-CA")).isEqualTo("NOT_APPLICABLE");
+        LintDecision after = lint(at(boundary), pscPrecert(boundary), null);
+        assertThat(after.verdict()).isEqualTo(Verdict.FAIL);
+        assertThat(after.signingPermitted()).isFalse();
+    }
 }

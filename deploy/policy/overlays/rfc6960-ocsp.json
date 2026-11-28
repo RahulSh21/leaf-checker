@@ -5,7 +5,7 @@
   "source": {
     "document": "RFC 6960",
     "revision": "June 2013",
-    "section": null,
+    "section": "4.2",
     "effective": null,
     "verification": "UNVERIFIED"
   },
@@ -13,7 +13,6 @@
     "PUBLIC_WEBPKI",
     "PUBLIC_SMIME",
     "PUBLIC_CODESIGNING",
-    "CCA_INDIA_PKI",
     "CCA_INDIA_SSL",
     "SYNTHETIC_DEMO"
   ],

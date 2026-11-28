@@ -1,6 +1,6 @@
 {
   "id": "synthetic-demo-tls-client",
-  "revision": "2026.11.0",
+  "revision": "2026.11.1",
   "family": "tls-client",
   "title": "SYNTHETIC demo: TLS client authentication certificate",
   "artifactTypes": [
@@ -11,15 +11,15 @@
     "POST_SIGN"
   ],
   "trustProgram": "SYNTHETIC_DEMO",
-  "trustHierarchy": "Root R1 > Issuing CA (G2)",
-  "authorizedIssuer": "NIXI-SYNTHETIC Demo Issuing CA",
-  "issuerBundle": {"id": "synthetic-demo", "digest": "6d5990e0d8bd4b477936770ac3806d9f2ab77d3003a98a78d102c9632a1c722a"},
+  "trustHierarchy": "NIXI-SYNTHETIC Demo Root CA R1 > NIXI-SYNTHETIC Demo Issuing CA (G2) / RSA Issuing CA",
+  "authorizedIssuer": "NIXI-SYNTHETIC Demo Issuing CA (G1 until 2026-11-01, G2 from 2026-10-15) or RSA Issuing CA",
+  "issuerBundle": {"id": "synthetic-demo", "digest": "6aa724270d86aed787f135b5aea001b7aea3005c84d310ab5234c2bc78a64375"},
   "issuerResolution": "BUNDLE",
   "policyOids": [],
-  "policyOidStatus": "NONE",
+  "policyOidStatus": "N/A",
   "governingSources": [
     {
-      "document": "RFC 5280",
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
       "revision": "May 2008",
       "section": "4, 5",
       "effective": "2008-05-01",
@@ -35,7 +35,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "RFC 5280 rules + clientAuth EKU + external-engine rfc5280_leaf_tlsclient",
+    "notes": "RFC 5280 rules + clientAuth EKU + engine rfc5280_leaf_tlsclient",
     "gaps": []
   },
   "overlays": [

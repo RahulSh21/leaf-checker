@@ -1,12 +1,12 @@
 {
   "id": "cabf-sbr-mailbox-strict",
-  "revision": "1.0.16",
-  "title": "S/MIME BR Mailbox-validated Strict (signing-only key usage)",
+  "revision": "1.0.17",
+  "title": "S/MIME BR Mailbox-validated Strict",
   "source": {
     "document": "CA/B Forum S/MIME Baseline Requirements",
-    "revision": "1.0.16 (cabforum/smime@466cb409)",
-    "section": "7.1.2.3, 6.3.2",
-    "effective": null,
+    "revision": "1.0.17 (cabforum/smime@86ed93ea)",
+    "section": "7.1.4.2, 7.1.6.1",
+    "effective": "2026-11-20",
     "verification": "VERIFIED_TEXT"
   },
   "appliesToTrustPrograms": [
@@ -14,62 +14,6 @@
     "SYNTHETIC_DEMO"
   ],
   "bindings": [
-    {
-      "rule": "VALIDITY-MAX",
-      "section": "6.3.2",
-      "severity": "ERROR",
-      "params": {
-        "maxDays": 825
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": "NOT_BEFORE",
-      "note": null
-    },
-    {
-      "rule": "X509-EXT-KEY-USAGE",
-      "section": "7.1.2.3(f) Strict",
-      "severity": "ERROR",
-      "params": {
-        "presence": "MUST",
-        "required": [
-          "1.3.6.1.5.5.7.3.4"
-        ],
-        "permitted": [],
-        "allowOthers": false
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "X509-KEY-USAGE",
-      "section": "7.1.2.3(e) Strict, signing only",
-      "severity": "ERROR",
-      "params": {
-        "presence": "MUST",
-        "critical": true,
-        "rsaPermitted": [
-          "digitalSignature",
-          "nonRepudiation"
-        ],
-        "rsaRequired": [
-          "digitalSignature"
-        ],
-        "ecPermitted": [
-          "digitalSignature",
-          "nonRepudiation"
-        ],
-        "ecRequired": [
-          "digitalSignature"
-        ]
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
     {
       "rule": "X509-CERTIFICATE-POLICIES",
       "section": "7.1.6.1",
@@ -84,7 +28,8 @@
           "*"
         ],
         "allowedQualifiers": [
-          "1.3.6.1.5.5.7.2.1"
+          "1.3.6.1.5.5.7.2.1",
+          "1.3.6.1.5.5.7.2.2"
         ]
       },
       "effectiveFrom": null,
@@ -93,99 +38,23 @@
       "note": null
     },
     {
-      "rule": "SMIME-MAILBOX-IDENTITIES",
-      "section": "7.1.2.3(h), 7.1.4.2.1",
+      "rule": "SUBJECT-PROFILE",
+      "section": "7.1.4.2.3",
       "severity": "ERROR",
       "params": {
-        "requireMailbox": true
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "X509-SAN-PRESENCE",
-      "section": "7.1.2.3(h)",
-      "severity": "ERROR",
-      "params": {
-        "presence": "MUST"
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "X509-CRL-DISTRIBUTION-POINTS",
-      "section": "7.1.2.3(b)",
-      "severity": "ERROR",
-      "params": {
-        "presence": "MUST"
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "X509-AIA",
-      "section": "7.1.2.3(c)",
-      "severity": "ERROR",
-      "params": {
-        "presence": "MAY",
-        "httpOnly": true
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "X509-BASIC-CONSTRAINTS",
-      "section": "7.1.2.3(d)",
-      "severity": "ERROR",
-      "params": {
-        "presence": "MAY",
-        "ca": false,
-        "pathLen": "absent"
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "ALG-SIGNATURE-ALLOWED",
-      "section": "7.1.3.2",
-      "severity": "ERROR",
-      "params": {
-        "allowedDerHex": [
-          "300d06092a864886f70d01010b0500",
-          "300d06092a864886f70d01010c0500",
-          "300d06092a864886f70d01010d0500",
-          "300a06082a8648ce3d040302",
-          "300a06082a8648ce3d040303",
-          "300a06082a8648ce3d040304"
-        ]
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "ALG-SPKI-ALLOWED",
-      "section": "6.1.5",
-      "severity": "ERROR",
-      "params": {
-        "allowedDerHex": [
-          "300d06092a864886f70d0101010500",
-          "301306072a8648ce3d020106082a8648ce3d030107",
-          "301006072a8648ce3d020106052b81040022",
-          "301006072a8648ce3d020106052b81040023"
+        "required": [],
+        "forbidden": [],
+        "atMostOnce": [
+          "2.5.4.3",
+          "2.5.4.10",
+          "2.5.4.6",
+          "2.5.4.65"
         ],
-        "minRsaBits": 2048
+        "allowOnly": [
+          "2.5.4.3",
+          "2.5.4.5",
+          "1.2.840.113549.1.9.1"
+        ]
       },
       "effectiveFrom": null,
       "effectiveUntil": null,
@@ -193,11 +62,27 @@
       "note": null
     },
     {
-      "rule": "X509-AUTHORITY-KEY-ID",
-      "section": "7.1.2.3(g)",
+      "rule": "SMIME-SUBJECT-CONSISTENCY",
+      "section": "7.1.4.2.1, 7.1.4.2.2",
       "severity": "ERROR",
       "params": {
-        "presence": "MUST"
+        "type": "MAILBOX",
+        "requireNameOrPseudonym": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-FORBIDDEN",
+      "section": "7.1.2.3(l) Legal Entity Identifier",
+      "severity": "ERROR",
+      "params": {
+        "oids": [
+          "1.3.6.1.4.1.52266.1",
+          "1.3.6.1.4.1.52266.2"
+        ]
       },
       "effectiveFrom": null,
       "effectiveUntil": null,

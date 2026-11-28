@@ -1,8 +1,8 @@
 {
   "id": "nixi-subscriber-crl",
-  "revision": "2026.11.0",
+  "revision": "2026.11.1",
   "family": "crl",
-  "title": "NIXI candidate: subscriber CRL (public TLS hierarchy)",
+  "title": "NIXI candidate: Full CRL covering subscriber certificates",
   "artifactTypes": [
     "CRL"
   ],
@@ -11,7 +11,7 @@
     "POST_SIGN"
   ],
   "trustProgram": "PUBLIC_WEBPKI",
-  "trustHierarchy": "UNKNOWN",
+  "trustHierarchy": "UNKNOWN: NIXI / Bharat Trust hierarchy (not evidenced)",
   "authorizedIssuer": "UNKNOWN",
   "issuerBundle": null,
   "issuerResolution": "UNCONFIGURED",
@@ -21,12 +21,12 @@
     {
       "document": "CA/B Forum TLS Baseline Requirements",
       "revision": "2.3.1 (cabforum/servercert@3574ae80)",
-      "section": "7.1.2.7",
+      "section": "4.9.7, 7.2",
       "effective": "2026-10-04",
       "verification": "VERIFIED_TEXT"
     },
     {
-      "document": "RFC 5280",
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
       "revision": "May 2008",
       "section": "4, 5",
       "effective": "2008-05-01",
@@ -44,18 +44,20 @@
     "status": "EVIDENCE_MISSING",
     "evidence": [],
     "missingEvidence": [
-      "Approved NIXI CA CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
-      "Approved NIXI certificate profile specification for this profile (field-by-field)",
+      "Approved CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved certificate profile specification for this profile (field-by-field)",
       "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
       "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
-      "Independent verification report of this profile's rule set against the approved specification"
+      "Independent verification report of this profile's rule set against the approved specification",
+      "Evidence of root program inclusion for this trust purpose (Mozilla, Chrome, Apple, Microsoft)",
+      "Current WebTrust/ETSI audit reports"
     ]
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
     "notes": "Same rules as synthetic-demo-subscriber-crl",
     "gaps": [
-      "CCA CRL profile and frequency (CCA IOG) not encoded"
+      "Not verified against an approved NIXI profile specification"
     ]
   },
   "overlays": [
@@ -75,7 +77,8 @@
     }
   ],
   "externalEvidence": [
-    "CRL completeness vs CA database"
+    "Completeness of revoked entries vs CA database",
+    "Publication within 24h of revocation"
   ],
   "engineWaivers": []
 }

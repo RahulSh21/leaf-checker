@@ -1,6 +1,6 @@
 {
   "id": "nixi-tls-server-cca-ssl",
-  "revision": "2026.11.0",
+  "revision": "2026.11.1",
   "family": "tls-server",
   "title": "NIXI candidate: TLS server certificate under the CCA/RCAI SSL hierarchy",
   "artifactTypes": [
@@ -36,14 +36,7 @@
       "verification": "UNVERIFIED"
     },
     {
-      "document": "CCA X.509 Certificate Policy for India PKI",
-      "revision": "UNKNOWN (latest copy located: v1.0, Dec 2010, secondary source)",
-      "section": "-",
-      "effective": null,
-      "verification": "UNVERIFIED"
-    },
-    {
-      "document": "RFC 5280",
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
       "revision": "May 2008",
       "section": "4, 5",
       "effective": "2008-05-01",
@@ -61,22 +54,22 @@
     "status": "EVIDENCE_MISSING",
     "evidence": [],
     "missingEvidence": [
-      "Approved NIXI CA CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
-      "Approved NIXI certificate profile specification for this profile (field-by-field)",
+      "Approved CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved certificate profile specification for this profile (field-by-field)",
       "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
       "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
       "Independent verification report of this profile's rule set against the approved specification",
-      "CCA approval of NIXI SSL CPS (CCA-SSL requires a CCA-approved CPS for SSL issuance)",
+      "CCA approval of the NIXI SSL CPS",
       "CCA certification of the NIXI SSL CA certificate",
-      "Full text of CCA-SSL v1.4 and RCAI SSL CPS v4.6 (unreachable from the build environment)"
+      "Full text of CCA-SSL v1.4 and RCAI SSL CPS v4.6 (unreachable from the build environment)",
+      "Decision whether CA/B BR, EVG and CT requirements apply to the CCA SSL hierarchy"
     ]
   },
   "implementation": {
     "status": "PARTIAL",
-    "notes": "Only RFC 5280 + linking rules; CCA-SSL specific rules not encoded because the source text could not be retrieved",
+    "notes": "RFC 5280 + linking rules only",
     "gaps": [
-      "CCA-SSL validity, KU/EKU, subject, policy OID rules",
-      "Applicability of CA/B BR to the CCA SSL hierarchy"
+      "CCA-SSL validity, KU/EKU, subject and policy OID rules"
     ]
   },
   "overlays": [

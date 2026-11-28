@@ -69,10 +69,10 @@ class PolicyAndConcurrencyTest {
         Path dir = copyPolicy(tmp.resolve("policy"));
         var store = TestEngines.policy(dir, CLOCK);
         PolicySnapshot v1 = store.current();
-        edit(dir.resolve("manifest.json"), "\"policyVersion\": \"2026.11.20-1\"", "\"policyVersion\": \"2026.11.20-2\"");
+        edit(dir.resolve("manifest.json"), "\"policyVersion\": \"2026.11.28-1\"", "\"policyVersion\": \"2026.11.28-2\"");
         edit(dir.resolve("overlays/cabf-tls-br-subscriber.json"), "\"maxDays\": 200", "\"maxDays\": 199");
         PolicySnapshot v2 = store.reload();
-        assertThat(v2.version()).isEqualTo("2026.11.20-2");
+        assertThat(v2.version()).isEqualTo("2026.11.28-2");
         assertThat(v2.sha256()).isNotEqualTo(v1.sha256());
         // Tamper with a pinned bundle certificate -> reload rejected, v2 stays active.
         Path cert = dir.resolve("bundles/synthetic-demo/issuing-g2.der");
@@ -86,7 +86,7 @@ class PolicyAndConcurrencyTest {
     @Test
     void invalidOverlayReferencesAreRejected(@TempDir Path tmp) throws Exception {
         Path dir = copyPolicy(tmp.resolve("p1"));
-        edit(dir.resolve("overlays/cabf-tls-br-dv.json"), "\"rule\": \"SUBJECT-ATTRIBUTES\"", "\"rule\": \"NO-SUCH-RULE\"");
+        edit(dir.resolve("overlays/cabf-tls-br-dv.json"), "\"rule\": \"SUBJECT-PROFILE\"", "\"rule\": \"NO-SUCH-RULE\"");
         assertThatThrownBy(() -> TestEngines.policy(dir, CLOCK)).hasMessageContaining("unknown rule");
         Path dir2 = copyPolicy(tmp.resolve("p2"));
         // CA/B overlays must never attach to a CCA hierarchy profile
@@ -117,12 +117,12 @@ class PolicyAndConcurrencyTest {
         ExecutorService ex = Executors.newSingleThreadExecutor();
         Future<LintDecision> f = ex.submit(() -> e.evaluate(preSign(TLS, ArtifactType.PRECERTIFICATE, fx.tlsServer(Keys.p256().getPublic(), NOW, true, 0).buildTbs()), CA));
         assertThat(inEngine.await(5, TimeUnit.SECONDS)).isTrue();
-        edit(dir.resolve("manifest.json"), "\"policyVersion\": \"2026.11.20-1\"", "\"policyVersion\": \"2026.11.20-9\"");
+        edit(dir.resolve("manifest.json"), "\"policyVersion\": \"2026.11.28-1\"", "\"policyVersion\": \"2026.11.28-9\"");
         e.policies().reload();
         release.countDown();
         LintDecision d = f.get(10, TimeUnit.SECONDS);
         assertThat(d.policy().sha256()).isEqualTo(before);
-        assertThat(e.policies().current().version()).isEqualTo("2026.11.20-9");
+        assertThat(e.policies().current().version()).isEqualTo("2026.11.28-9");
         ex.shutdown();
     }
 

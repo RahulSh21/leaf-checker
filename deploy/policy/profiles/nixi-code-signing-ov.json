@@ -1,8 +1,8 @@
 {
   "id": "nixi-code-signing-ov",
-  "revision": "2026.11.0",
+  "revision": "2026.11.1",
   "family": "code-signing",
-  "title": "NIXI candidate: code signing OV",
+  "title": "NIXI candidate: Code signing certificate (non-EV)",
   "artifactTypes": [
     "CERTIFICATE"
   ],
@@ -11,7 +11,7 @@
     "POST_SIGN"
   ],
   "trustProgram": "PUBLIC_CODESIGNING",
-  "trustHierarchy": "UNKNOWN",
+  "trustHierarchy": "UNKNOWN: NIXI / Bharat Trust hierarchy (not evidenced)",
   "authorizedIssuer": "UNKNOWN",
   "issuerBundle": null,
   "issuerResolution": "UNCONFIGURED",
@@ -19,24 +19,17 @@
     "2.23.140.1.4.1",
     "NIXI CPS OID: MISSING"
   ],
-  "policyOidStatus": "PARTIAL",
+  "policyOidStatus": "PARTIAL (CA/B OID verified; NIXI OID missing)",
   "governingSources": [
     {
       "document": "CA/B Forum Code Signing Baseline Requirements",
       "revision": "3.11.0 (cabforum/code-signing@cbf97739)",
-      "section": "7.1.2.3",
+      "section": "7.1",
       "effective": null,
       "verification": "VERIFIED_TEXT"
     },
     {
-      "document": "Mozilla Root Store Policy",
-      "revision": "3.1 (mozilla/pkipolicy@bb613bb3)",
-      "section": "2-5",
-      "effective": null,
-      "verification": "VERIFIED_TEXT"
-    },
-    {
-      "document": "RFC 5280",
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
       "revision": "May 2008",
       "section": "4, 5",
       "effective": "2008-05-01",
@@ -54,25 +47,27 @@
     "status": "EVIDENCE_MISSING",
     "evidence": [],
     "missingEvidence": [
-      "Approved NIXI CA CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
-      "Approved NIXI certificate profile specification for this profile (field-by-field)",
+      "Approved CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved certificate profile specification for this profile (field-by-field)",
       "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
       "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
       "Independent verification report of this profile's rule set against the approved specification",
-      "Root program inclusion for code signing (Microsoft)"
+      "Evidence of root program inclusion for this trust purpose (Mozilla, Chrome, Apple, Microsoft)",
+      "Current WebTrust/ETSI audit reports"
     ]
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "Same rules as synthetic-demo-code-signing",
+    "notes": "Same rules as synthetic-demo-code-signing-ov",
     "gaps": [
-      "OV subject table natively"
+      "Not verified against an approved NIXI profile specification"
     ]
   },
   "overlays": [
     "rfc5280-certificate",
     "platform-linking-certificate",
-    "cabf-csbr-code-signing"
+    "cabf-csbr-subscriber",
+    "cabf-csbr-ov"
   ],
   "engines": [
     {
@@ -88,7 +83,9 @@
     }
   ],
   "externalEvidence": [
-    "Subscriber key in hardware (CSBR 6.2.7.4)"
+    "Organization/individual identity validation (CSBR 3.2)",
+    "Subscriber key protection in hardware (CSBR 6.2.7.4)",
+    "High-risk / signing service controls"
   ],
   "engineWaivers": []
 }

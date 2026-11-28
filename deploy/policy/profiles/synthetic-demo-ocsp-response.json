@@ -1,6 +1,6 @@
 {
   "id": "synthetic-demo-ocsp-response",
-  "revision": "2026.11.0",
+  "revision": "2026.11.1",
   "family": "ocsp",
   "title": "SYNTHETIC demo: OCSP response for subscriber certificates",
   "artifactTypes": [
@@ -11,9 +11,9 @@
     "POST_SIGN"
   ],
   "trustProgram": "SYNTHETIC_DEMO",
-  "trustHierarchy": "Issuing CA (G2) or delegated responder",
-  "authorizedIssuer": "NIXI-SYNTHETIC Demo Issuing CA",
-  "issuerBundle": {"id": "synthetic-demo", "digest": "6d5990e0d8bd4b477936770ac3806d9f2ab77d3003a98a78d102c9632a1c722a"},
+  "trustHierarchy": "NIXI-SYNTHETIC Demo Root CA R1 > NIXI-SYNTHETIC Demo Issuing CA (G2) / RSA Issuing CA",
+  "authorizedIssuer": "NIXI-SYNTHETIC Demo Issuing CA (G1 until 2026-11-01, G2 from 2026-10-15) or RSA Issuing CA",
+  "issuerBundle": {"id": "synthetic-demo", "digest": "6aa724270d86aed787f135b5aea001b7aea3005c84d310ab5234c2bc78a64375"},
   "issuerResolution": "BUNDLE",
   "policyOids": [],
   "policyOidStatus": "N/A",
@@ -28,7 +28,7 @@
     {
       "document": "CA/B Forum TLS Baseline Requirements",
       "revision": "2.3.1 (cabforum/servercert@3574ae80)",
-      "section": "7.1.2.7",
+      "section": "4.9.10",
       "effective": "2026-10-04",
       "verification": "VERIFIED_TEXT"
     }
@@ -42,7 +42,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "RFC 6960 + BR 4.9.10 rules + responder/CertID linking + external-engine tbr_ocspresponse",
+    "notes": "RFC 6960 + BR 4.9.10 rules + responder/CertID linking + engine tbr_ocspresponse",
     "gaps": []
   },
   "overlays": [

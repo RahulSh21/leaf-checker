@@ -179,6 +179,9 @@ public final class DecisionEngine {
         if (req.previousCrlNumber() != null) {
             ctx.put(ContextKey.PREVIOUS_CRL_NUMBER, req.previousCrlNumber());
         }
+        if (snap.ctLogList() != null) {
+            ctx.put(ContextKey.CT_LOG_LIST, snap.ctLogList());
+        }
         if (req.approvalToken() != null) {
             try {
                 ApprovalClaims c = approvalVerifier.verify(req.approvalToken(), now, settings.postSignGrace().getSeconds());

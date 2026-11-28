@@ -1,0 +1,12 @@
+{
+  "version": "synthetic-2026.11",
+  "log_list_timestamp": "2026-11-01T00:00:00Z",
+  "_comment": "SYNTHETIC CT logs for demo/tests only. Production: replace with the current Chrome/Apple log lists (scripts/update-ct-log-list.sh).",
+  "operators": [
+    {"name": "SYNTHETIC CT Operator A", "email": [], "logs": [
+      {"description": "NIXI-SYNTHETIC CT Log A1", "log_id": "tOHNaN7G5D1vEvwWcIDfalSQ+HSI2IqwKB19c8zq4lk=", "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyypjjbIHuclkvD0mZVkOuMcKhSsiHtkvSXKwSOfmhUm7HtrR4XMRk+8raav/oIqdhWF7HEU47/4v//7mib/+gg==", "url": "https://ct.synthetic-demo-nixi.in/nixi-synthetic-ct-log-a1/", "mmd": 86400, "state": {"usable": {"timestamp": "2026-01-01T00:00:00Z"}}},
+      {"description": "NIXI-SYNTHETIC CT Log A2 (retired)", "log_id": "+jBoPdu9b3YQPCpzcHSgMyOd3EXHOQKpdokAxMnfQsg=", "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEj2gDHBrMKKfPsOwDS0wX3hAQiD3/GV3h37MhwQB5nw1h7VQRrBcIrqkl28gSUSscrwcThLiss3ctiG37ND4zNg==", "url": "https://ct.synthetic-demo-nixi.in/nixi-synthetic-ct-log-a2-(retired)/", "mmd": 86400, "state": {"retired": {"timestamp": "2026-06-01T00:00:00Z"}}}]},
+    {"name": "SYNTHETIC CT Operator B", "email": [], "logs": [
+      {"description": "NIXI-SYNTHETIC CT Log B1", "log_id": "AEDTGg5ETAgfnBQ3a//tQ4mnHDjFGNWh8W0PsPyZLng=", "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEaBry4BNOVjFTkCu0YtFV2eRkYCdyrxPSQ9JraMHFWShu2PlaIKHJVTqTdSIaEpIPVjeSrXfTvJALGnXYsxQ9g==", "url": "https://ct.synthetic-demo-nixi.in/nixi-synthetic-ct-log-b1/", "mmd": 86400, "state": {"qualified": {"timestamp": "2026-01-01T00:00:00Z"}}}]}
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "nixi-code-signing-ev",
+  "revision": "2026.11.1",
+  "family": "code-signing",
+  "title": "NIXI candidate: EV code signing certificate",
+  "artifactTypes": [
+    "CERTIFICATE"
+  ],
+  "phases": [
+    "PRE_SIGN",
+    "POST_SIGN"
+  ],
+  "trustProgram": "PUBLIC_CODESIGNING",
+  "trustHierarchy": "UNKNOWN: NIXI / Bharat Trust hierarchy (not evidenced)",
+  "authorizedIssuer": "UNKNOWN",
+  "issuerBundle": null,
+  "issuerResolution": "UNCONFIGURED",
+  "policyOids": [
+    "2.23.140.1.3",
+    "NIXI CPS OID: MISSING"
+  ],
+  "policyOidStatus": "PARTIAL (CA/B OID verified; NIXI OID missing)",
+  "governingSources": [
+    {
+      "document": "CA/B Forum Code Signing Baseline Requirements",
+      "revision": "3.11.0 (cabforum/code-signing@cbf97739)",
+      "section": "7.1",
+      "effective": null,
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
+      "revision": "May 2008",
+      "section": "4, 5",
+      "effective": "2008-05-01",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "NIXI CA CP/CPS and profile specifications",
+      "revision": "NOT SUPPLIED",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    }
+  ],
+  "authorization": {
+    "status": "EVIDENCE_MISSING",
+    "evidence": [],
+    "missingEvidence": [
+      "Approved CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved certificate profile specification for this profile (field-by-field)",
+      "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
+      "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
+      "Independent verification report of this profile's rule set against the approved specification",
+      "Evidence of root program inclusion for this trust purpose (Mozilla, Chrome, Apple, Microsoft)",
+      "Current WebTrust/ETSI audit reports"
+    ]
+  },
+  "implementation": {
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "notes": "Same rules as synthetic-demo-code-signing-ev",
+    "gaps": [
+      "Not verified against an approved NIXI profile specification"
+    ]
+  },
+  "overlays": [
+    "rfc5280-certificate",
+    "platform-linking-certificate",
+    "cabf-csbr-subscriber",
+    "cabf-csbr-ev"
+  ],
+  "engines": [
+    {
+      "engine": "external-engine",
+      "profile": "csbr_leaf_codesigning_ev",
+      "precertProfile": null,
+      "requiredLinters": [
+        "linter-a",
+        "linter-b",
+        "dwklint",
+        "rocacheck"
+      ]
+    }
+  ],
+  "externalEvidence": [
+    "Organization/individual identity validation (CSBR 3.2)",
+    "Subscriber key protection in hardware (CSBR 6.2.7.4)",
+    "High-risk / signing service controls",
+    "EV identity verification (CSBR 3.2.2 / EVG)"
+  ],
+  "engineWaivers": []
+}

@@ -13,7 +13,6 @@
     "PUBLIC_WEBPKI",
     "PUBLIC_SMIME",
     "PUBLIC_CODESIGNING",
-    "CCA_INDIA_PKI",
     "CCA_INDIA_SSL",
     "SYNTHETIC_DEMO"
   ],
@@ -30,33 +29,6 @@
         ],
         "permitted": [],
         "allowOthers": false
-      },
-      "effectiveFrom": null,
-      "effectiveUntil": null,
-      "basis": null,
-      "note": null
-    },
-    {
-      "rule": "X509-KEY-USAGE",
-      "section": "2.3 (platform: signing key usage)",
-      "severity": "ERROR",
-      "params": {
-        "presence": "MUST",
-        "critical": true,
-        "rsaPermitted": [
-          "digitalSignature",
-          "nonRepudiation"
-        ],
-        "rsaRequired": [
-          "digitalSignature"
-        ],
-        "ecPermitted": [
-          "digitalSignature",
-          "nonRepudiation"
-        ],
-        "ecRequired": [
-          "digitalSignature"
-        ]
       },
       "effectiveFrom": null,
       "effectiveUntil": null,

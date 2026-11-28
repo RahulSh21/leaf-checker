@@ -9,7 +9,8 @@ import java.util.Optional;
 
 /** Immutable, fully validated policy. Requests capture one snapshot and use it throughout. */
 public record PolicySnapshot(String version, String sha256, Instant loadedAt, Map<String, Profile> profiles,
-                             Map<String, Overlay> overlays, Map<String, IssuerBundle> bundles, RuleRegistry rules) {
+                             Map<String, Overlay> overlays, Map<String, IssuerBundle> bundles, RuleRegistry rules,
+                             nixi.leafchecker.rules.CtLogList ctLogList) {
     public PolicySnapshot {
         profiles = Map.copyOf(profiles);
         overlays = Map.copyOf(overlays);

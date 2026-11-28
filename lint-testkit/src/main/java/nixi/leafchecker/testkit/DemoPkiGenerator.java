@@ -20,10 +20,7 @@ import java.util.stream.Stream;
  */
 public final class DemoPkiGenerator {
     public static final String BUNDLE_ID = "synthetic-demo";
-    public static final List<String> LEAF_PROFILES = List.of(
-            "synthetic-demo-tls-server-dv", "synthetic-demo-smime-mailbox-strict-signing", "synthetic-demo-code-signing",
-            "synthetic-demo-tsa", "synthetic-demo-tls-client", "synthetic-demo-subscriber-crl", "synthetic-demo-ocsp-response",
-            "synthetic-demo-ocsp-responder-cert");
+    /** Profiles signed by the root itself; every other synthetic-demo profile with a bundle is signed by the issuing CAs. */
     public static final List<String> ROOT_PROFILES = List.of("synthetic-demo-subordinate-ca", "synthetic-demo-ca-crl");
 
     public static void main(String[] args) throws Exception {
@@ -31,11 +28,20 @@ public final class DemoPkiGenerator {
         Path keys = Path.of(args[1]);
         SyntheticPki pki = new SyntheticPki();
         String digest = writeBundle(policy, pki);
+        writeCtLogList(policy, pki);
         Files.createDirectories(keys);
         writeKey(keys.resolve("root-r1.key.pem"), pki.r1);
         writeKey(keys.resolve("issuing-g1.key.pem"), pki.g1);
         writeKey(keys.resolve("issuing-g2.key.pem"), pki.g2);
         writeKey(keys.resolve("ocsp-responder.key.pem"), pki.responder);
+        writeKey(keys.resolve("precert-signing-ca.key.pem"), pki.psc);
+        Files.write(keys.resolve("precert-signing-ca.cert.der"), pki.pscCert);
+        writeKey(keys.resolve("rsa-issuing.key.pem"), pki.rsaIssuing);
+        Files.write(keys.resolve("rsa-issuing.cert.der"), pki.rsaIssuingCert);
+        for (var l : List.of(pki.ctA1, pki.ctB1, pki.ctA2)) {
+            String n = l.description.replaceAll("[^A-Za-z0-9]+", "-").toLowerCase(java.util.Locale.ROOT).replaceAll("-+$", "");
+            Files.writeString(keys.resolve(n + ".key.pem"), "# SYNTHETIC CT LOG KEY - NOT FOR PRODUCTION\n" + pem(l.privateKeyEncoded(), "PRIVATE KEY"));
+        }
         Files.write(keys.resolve("issuing-g2.cert.der"), pki.g2Cert);
         Files.write(keys.resolve("issuing-g1.cert.der"), pki.g1Cert);
         Files.write(keys.resolve("root-r1.cert.der"), pki.r1Cert);
@@ -55,7 +61,9 @@ public final class DemoPkiGenerator {
         Path dir = policy.resolve("bundles").resolve(BUNDLE_ID);
         Files.createDirectories(dir);
         StringBuilder certs = new StringBuilder();
-        String leaf = quoteList(LEAF_PROFILES);
+        List<String> leafProfiles = synthLeafProfiles(policy.resolve("profiles"));
+        String leaf = quoteList(leafProfiles);
+        String tls = quoteList(leafProfiles.stream().filter(x -> x.startsWith("synthetic-demo-tls-server")).toList());
         entry(certs, dir, "root-r1.der", "NIXI-SYNTHETIC Demo Root CA R1", "ROOT", pki.r1Cert, quoteList(ROOT_PROFILES), null, null);
         entry(certs, dir, "legacy-root-r0.der", "NIXI-SYNTHETIC Demo Legacy Root R0", "ROOT", pki.r0Cert, "", null, null);
         entry(certs, dir, "issuing-g1.der", "NIXI-SYNTHETIC Demo Issuing CA (G1 key, retired)", "INTERMEDIATE", pki.g1Cert, leaf,
@@ -64,6 +72,10 @@ public final class DemoPkiGenerator {
                 SyntheticPki.G2_WINDOW_START.toString(), null);
         entry(certs, dir, "issuing-g2-cross-r0.der", "NIXI-SYNTHETIC Demo Issuing CA (G2 key) cross-signed by R0", "CROSS", pki.g2CrossCert, leaf,
                 SyntheticPki.G2_WINDOW_START.toString(), null);
+        entry(certs, dir, "rsa-issuing.der", "NIXI-SYNTHETIC Demo RSA Issuing CA", "INTERMEDIATE", pki.rsaIssuingCert, leaf,
+                "2026-01-01T00:00:00Z", null);
+        entry(certs, dir, "precert-signing-ca.der", "NIXI-SYNTHETIC Demo Precertificate Signing CA (issued by G1)", "PRECERT_SIGNING", pki.pscCert, tls,
+                "2026-01-01T00:00:00Z", SyntheticPki.PSC_WINDOW_END.toString());
         entry(certs, dir, "ocsp-responder.der", "NIXI-SYNTHETIC Demo OCSP Responder", "OCSP_RESPONDER", pki.responderCert, "", null, null);
         String json = "{\n  \"id\": \"" + BUNDLE_ID + "\",\n  \"version\": \"2026.11.0\",\n  \"synthetic\": true,\n"
                 + "  \"description\": \"SYNTHETIC demo hierarchy. Not a NIXI, CCA or publicly-trusted CA.\",\n"
@@ -73,6 +85,27 @@ public final class DemoPkiGenerator {
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         pinDigest(policy.resolve("profiles"), BUNDLE_ID, digest);
         return digest;
+    }
+
+    static List<String> synthLeafProfiles(Path profilesDir) throws Exception {
+        try (Stream<Path> st = Files.list(profilesDir)) {
+            return st.map(x -> x.getFileName().toString()).filter(n -> n.startsWith("synthetic-demo-") && n.endsWith(".json"))
+                    .map(n -> n.substring(0, n.length() - 5))
+                    .filter(n -> !ROOT_PROFILES.contains(n) && !n.equals("synthetic-demo-root-ca")).sorted().toList();
+        }
+    }
+
+    static void writeCtLogList(Path policy, SyntheticPki pki) throws Exception {
+        Path dir = policy.resolve("ct");
+        Files.createDirectories(dir);
+        String json = "{\n  \"version\": \"synthetic-2026.11\",\n  \"log_list_timestamp\": \"2026-11-01T00:00:00Z\",\n"
+                + "  \"_comment\": \"SYNTHETIC CT logs for demo/tests only. Production: replace with the current Chrome/Apple log lists (scripts/update-ct-log-list.sh).\",\n"
+                + "  \"operators\": [\n"
+                + "    {\"name\": \"" + pki.ctA1.operator + "\", \"email\": [], \"logs\": [\n      " + pki.ctA1.logListEntry("usable", "2026-01-01T00:00:00Z")
+                + ",\n      " + pki.ctA2.logListEntry("retired", "2026-06-01T00:00:00Z") + "]},\n"
+                + "    {\"name\": \"" + pki.ctB1.operator + "\", \"email\": [], \"logs\": [\n      " + pki.ctB1.logListEntry("qualified", "2026-01-01T00:00:00Z") + "]}\n"
+                + "  ]\n}\n";
+        Files.writeString(dir.resolve("synthetic-log-list.json"), json);
     }
 
     static void entry(StringBuilder sb, Path dir, String file, String name, String role, byte[] der, String profiles, String from, String until) throws Exception {

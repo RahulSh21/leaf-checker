@@ -13,5 +13,7 @@ public enum ContextKey {
     /** CRL number of the previously published CRL in the same scope. */
     PREVIOUS_CRL_NUMBER,
     /** Claims of the pre-sign approval that authorised the signing operation. */
-    APPROVAL
+    APPROVAL,
+    /** Trusted CT log list pinned in the policy snapshot. */
+    CT_LOG_LIST
 }

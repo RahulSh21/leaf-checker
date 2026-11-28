@@ -471,4 +471,39 @@ class CertificateRulesTest {
     static Map<String, Object> unused() {
         return Map.of();
     }
+
+    static TbsCertBuilder ku(java.security.PublicKey k, int bits) {
+        return fx.smimeStrictSigning(k, NOW, "alice@synthetic-demo-nixi.in").removeExt(Exts.KU).ext(Exts.KU, true, Exts.keyUsage(bits));
+    }
+
+    @Test
+    void smimeKeyUsage() {
+        var ec = Keys.p256().getPublic();
+        var rsa = Keys.rsa(2048).getPublic();
+        // signing-only: digitalSignature (+ nonRepudiation)
+        assertThat(st(SMIME_KEY_USAGE, ku(ec, KeyUsage.digitalSignature), "generation", "STRICT")).isEqualTo(RuleStatus.PASS);
+        assertThat(st(SMIME_KEY_USAGE, ku(ec, KeyUsage.digitalSignature | KeyUsage.nonRepudiation), "generation", "STRICT", "usage", "SIGNING")).isEqualTo(RuleStatus.PASS);
+        // RSA key management: keyEncipherment; dataEncipherment only outside Strict
+        assertThat(st(SMIME_KEY_USAGE, ku(rsa, KeyUsage.keyEncipherment), "generation", "STRICT", "usage", "KEY_MANAGEMENT")).isEqualTo(RuleStatus.PASS);
+        assertThat(st(SMIME_KEY_USAGE, ku(rsa, KeyUsage.keyEncipherment | KeyUsage.dataEncipherment), "generation", "STRICT")).isEqualTo(RuleStatus.FAIL);
+        assertThat(st(SMIME_KEY_USAGE, ku(rsa, KeyUsage.keyEncipherment | KeyUsage.dataEncipherment), "generation", "LEGACY")).isEqualTo(RuleStatus.PASS);
+        // RSA dual use
+        assertThat(st(SMIME_KEY_USAGE, ku(rsa, KeyUsage.digitalSignature | KeyUsage.keyEncipherment), "generation", "MULTIPURPOSE", "usage", "DUAL")).isEqualTo(RuleStatus.PASS);
+        // EC key management: keyAgreement; encipherOnly and decipherOnly together are forbidden
+        assertThat(st(SMIME_KEY_USAGE, ku(ec, KeyUsage.keyAgreement | KeyUsage.encipherOnly), "generation", "STRICT", "usage", "KEY_MANAGEMENT")).isEqualTo(RuleStatus.PASS);
+        assertThat(st(SMIME_KEY_USAGE, ku(ec, KeyUsage.keyAgreement | KeyUsage.encipherOnly | KeyUsage.decipherOnly), "generation", "STRICT")).isEqualTo(RuleStatus.FAIL);
+        // keyEncipherment is not an EC pattern; CA bits are never permitted
+        assertThat(st(SMIME_KEY_USAGE, ku(ec, KeyUsage.keyEncipherment), "generation", "LEGACY")).isEqualTo(RuleStatus.FAIL);
+        assertThat(st(SMIME_KEY_USAGE, ku(ec, KeyUsage.digitalSignature | KeyUsage.keyCertSign), "generation", "LEGACY")).isEqualTo(RuleStatus.FAIL);
+        // usage mismatch, absence
+        assertThat(st(SMIME_KEY_USAGE, ku(ec, KeyUsage.digitalSignature), "generation", "STRICT", "usage", "KEY_MANAGEMENT")).isEqualTo(RuleStatus.FAIL);
+        assertThat(st(SMIME_KEY_USAGE, ku(ec, KeyUsage.digitalSignature).removeExt(Exts.KU), "generation", "STRICT")).isEqualTo(RuleStatus.FAIL);
+    }
+
+    @Test
+    void profileRetired() {
+        RuleResult r = R.eval(PROFILE_RETIRED, p(base()), "reason", "BR 7.1.2.4 retired");
+        assertThat(r.status()).isEqualTo(RuleStatus.FAIL);
+        assertThat(r.messages()).containsExactly("BR 7.1.2.4 retired");
+    }
 }

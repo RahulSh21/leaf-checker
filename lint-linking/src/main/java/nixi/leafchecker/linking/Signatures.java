@@ -24,18 +24,31 @@ public final class Signatures {
         return Optional.ofNullable(JCA.get(alg.getAlgorithm().getId()));
     }
 
+    public static final String RSASSA_PSS = "1.2.840.113549.1.1.10";
+
     /** @return true/false for verified/not verified; empty when the algorithm is unsupported. */
     public static Optional<Boolean> verify(AlgorithmIdentifier alg, PublicKey key, byte[] data, byte[] sig) {
-        Optional<String> name = jcaName(alg);
+        boolean pss = RSASSA_PSS.equals(alg.getAlgorithm().getId());
+        Optional<String> name = pss ? Optional.of("RSASSA-PSS") : jcaName(alg);
         if (name.isEmpty()) {
             return Optional.empty();
         }
         try {
             Signature s = Signature.getInstance(name.get());
+            if (pss) {
+                if (alg.getParameters() == null) {
+                    return Optional.of(false);
+                }
+                java.security.AlgorithmParameters ap = java.security.AlgorithmParameters.getInstance("RSASSA-PSS");
+                ap.init(alg.getParameters().toASN1Primitive().getEncoded("DER"));
+                s.setParameter(ap.getParameterSpec(java.security.spec.PSSParameterSpec.class));
+            }
             s.initVerify(key);
             s.update(data);
             return Optional.of(s.verify(sig));
         } catch (java.security.SignatureException e) {
+            return Optional.of(false);
+        } catch (java.io.IOException e) {
             return Optional.of(false);
         } catch (java.security.GeneralSecurityException e) {
             return Optional.empty();

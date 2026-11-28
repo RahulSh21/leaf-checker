@@ -1,8 +1,8 @@
 {
   "id": "synthetic-demo-ocsp-responder-cert",
-  "revision": "2026.11.0",
+  "revision": "2026.11.1",
   "family": "ocsp-responder",
-  "title": "SYNTHETIC demo: delegated OCSP responder certificate",
+  "title": "SYNTHETIC demo: Delegated OCSP responder certificate",
   "artifactTypes": [
     "CERTIFICATE"
   ],
@@ -11,17 +11,17 @@
     "POST_SIGN"
   ],
   "trustProgram": "SYNTHETIC_DEMO",
-  "trustHierarchy": "Root R1 > Issuing CA (G2) > responder",
-  "authorizedIssuer": "NIXI-SYNTHETIC Demo Issuing CA",
-  "issuerBundle": {"id": "synthetic-demo", "digest": "6d5990e0d8bd4b477936770ac3806d9f2ab77d3003a98a78d102c9632a1c722a"},
+  "trustHierarchy": "NIXI-SYNTHETIC Demo Root CA R1 > NIXI-SYNTHETIC Demo Issuing CA (G2) / RSA Issuing CA",
+  "authorizedIssuer": "NIXI-SYNTHETIC Demo Issuing CA (G1 until 2026-11-01, G2 from 2026-10-15) or RSA Issuing CA",
+  "issuerBundle": {"id": "synthetic-demo", "digest": "6aa724270d86aed787f135b5aea001b7aea3005c84d310ab5234c2bc78a64375"},
   "issuerResolution": "BUNDLE",
   "policyOids": [],
-  "policyOidStatus": "SHOULD NOT be present (BR 7.1.2.8.8)",
+  "policyOidStatus": "N/A",
   "governingSources": [
     {
       "document": "CA/B Forum TLS Baseline Requirements",
       "revision": "2.3.1 (cabforum/servercert@3574ae80)",
-      "section": "7.1.2.7",
+      "section": "7.1.2.8",
       "effective": "2026-10-04",
       "verification": "VERIFIED_TEXT"
     },
@@ -42,7 +42,7 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "BR 7.1.2.8 rules + external-engine tbr_leaf_ocspsigning",
+    "notes": "BR 7.1.2.8 rules + engine tbr_leaf_ocspsigning",
     "gaps": []
   },
   "overlays": [
@@ -72,22 +72,22 @@
     {
       "engine": "external-engine/x509lint",
       "findingId": "no authorityInformationAccess extension",
-      "justification": "BR 2.3.1 7.1.2.8.3: AIA is NOT RECOMMENDED for OCSP responder certificates; x509lint applies generic leaf checks",
-      "approvedBy": "PKI policy authority (placeholder - requires NIXI sign-off)",
+      "justification": "BR 2.3.1 7.1.2.8.3: AIA is NOT RECOMMENDED for OCSP responder certificates; the linter applies generic leaf checks",
+      "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)",
       "expires": "2027-05-20T00:00:00Z"
     },
     {
       "engine": "external-engine/x509lint",
       "findingId": "No policy extension",
       "justification": "BR 2.3.1 7.1.2.8.8: certificatePolicies SHOULD NOT be present in OCSP responder certificates",
-      "approvedBy": "PKI policy authority (placeholder - requires NIXI sign-off)",
+      "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)",
       "expires": "2027-05-20T00:00:00Z"
     },
     {
       "engine": "external-engine/x509lint",
       "findingId": "No CRL or OCSP over HTTP",
-      "justification": "BR 2.3.1 7.1.2.8.2: cRLDistributionPoints MUST NOT and AIA NOT RECOMMENDED for OCSP responder certificates (id-pkix-ocsp-nocheck present)",
-      "approvedBy": "PKI policy authority (placeholder - requires NIXI sign-off)",
+      "justification": "BR 2.3.1 7.1.2.8.2: cRLDistributionPoints MUST NOT and AIA NOT RECOMMENDED for OCSP responder certificates",
+      "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)",
       "expires": "2027-05-20T00:00:00Z"
     }
   ]

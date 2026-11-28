@@ -99,7 +99,7 @@ public final class ReferenceCa implements Callable<Integer> {
             // 1a. tampering after approval must be refused by the CA
             byte[] tampered = fx.tlsServer(Keys.p256().getPublic(), now, true, 0).buildTbs();
             step("CA refuses to sign TBS not covered by approval", "REFUSED", trySign(guard, preApproval, tampered, "PRECERTIFICATE", signer, tls, fx.g2Key), "");
-            step("CA refuses approval for a different profile", "REFUSED", trySign(guard, preApproval, preTbs, "PRECERTIFICATE", signer, "synthetic-demo-code-signing", fx.g2Key), "");
+            step("CA refuses approval for a different profile", "REFUSED", trySign(guard, preApproval, preTbs, "PRECERTIFICATE", signer, "synthetic-demo-code-signing-ov", fx.g2Key), "");
 
             byte[] precert = guard.sign(preApproval, preTbs, "PRECERTIFICATE", signer, tls, fx.g2Key, DemoFixtures::signWith);
             r = lint.lint("PRECERTIFICATE", "POST_SIGN", precert, tls, signer, Map.of("approvalToken", preApproval), false);

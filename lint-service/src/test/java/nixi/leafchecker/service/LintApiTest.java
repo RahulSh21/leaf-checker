@@ -231,6 +231,6 @@ class LintApiTest {
         JsonNode rules = J.readTree(get("/v1/rules", READER_TOKEN).body());
         assertThat(rules.get("rules").size()).isGreaterThan(50);
         assertThat(rules.get("rules").get(0).has("tests")).isTrue();
-        assertThat(get("/v1/profiles/nixi-esign-individual", READER_TOKEN).body()).contains("EVIDENCE_MISSING");
+        assertThat(get("/v1/profiles/nixi-tls-server-cca-ssl", READER_TOKEN).body()).contains("EVIDENCE_MISSING");
     }
 }

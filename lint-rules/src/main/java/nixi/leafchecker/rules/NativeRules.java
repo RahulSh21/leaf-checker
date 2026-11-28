@@ -12,6 +12,7 @@ public final class NativeRules {
 
     public static List<Rule> all() {
         List<Rule> l = new ArrayList<>(CertificateRules.all());
+        l.addAll(nixi.leafchecker.rules.x509.SubjectRules.all());
         l.addAll(RevocationRules.all());
         return List.copyOf(l);
     }

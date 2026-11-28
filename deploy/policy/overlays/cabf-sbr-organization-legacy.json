@@ -1,0 +1,107 @@
+{
+  "id": "cabf-sbr-organization-legacy",
+  "revision": "1.0.17",
+  "title": "S/MIME BR Organization-validated Legacy",
+  "source": {
+    "document": "CA/B Forum S/MIME Baseline Requirements",
+    "revision": "1.0.17 (cabforum/smime@86ed93ea)",
+    "section": "7.1.4.2, 7.1.6.1",
+    "effective": "2026-11-20",
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_SMIME",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "X509-CERTIFICATE-POLICIES",
+      "section": "7.1.6.1",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "requiredOneOf": [
+          "2.23.140.1.5.2.1"
+        ],
+        "forbidAnyPolicy": true,
+        "allowedOther": [
+          "*"
+        ],
+        "allowedQualifiers": [
+          "1.3.6.1.5.5.7.2.1",
+          "1.3.6.1.5.5.7.2.2"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-PROFILE",
+      "section": "7.1.4.2.4",
+      "severity": "ERROR",
+      "params": {
+        "required": [
+          "2.5.4.10",
+          "2.5.4.97"
+        ],
+        "forbidden": [
+          "2.5.4.42",
+          "2.5.4.4",
+          "2.5.4.65",
+          "2.5.4.12"
+        ],
+        "atMostOnce": [
+          "2.5.4.3",
+          "2.5.4.10",
+          "2.5.4.6",
+          "2.5.4.65"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SMIME-SUBJECT-CONSISTENCY",
+      "section": "7.1.4.2.1, 7.1.4.2.2",
+      "severity": "ERROR",
+      "params": {
+        "type": "ORGANIZATION",
+        "requireNameOrPseudonym": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-ORGANIZATION-IDENTIFIER",
+      "section": "7.1.4.2.2(d)",
+      "severity": "ERROR",
+      "params": {
+        "allowNoReference": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-FORBIDDEN",
+      "section": "7.1.2.3(l) Legal Entity Identifier",
+      "severity": "ERROR",
+      "params": {
+        "oids": [
+          "1.3.6.1.4.1.52266.2"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

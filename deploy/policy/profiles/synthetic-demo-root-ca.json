@@ -1,6 +1,6 @@
 {
   "id": "synthetic-demo-root-ca",
-  "revision": "2026.11.0",
+  "revision": "2026.11.1",
   "family": "ca",
   "title": "SYNTHETIC demo: self-signed root CA certificate (post-sign only)",
   "artifactTypes": [
@@ -18,7 +18,7 @@
   "policyOidStatus": "NOT CHECKED",
   "governingSources": [
     {
-      "document": "RFC 5280",
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
       "revision": "May 2008",
       "section": "4, 5",
       "effective": "2008-05-01",

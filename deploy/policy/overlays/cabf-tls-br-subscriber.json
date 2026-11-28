@@ -87,13 +87,16 @@
     },
     {
       "rule": "ALG-SIGNATURE-ALLOWED",
-      "section": "7.1.3.2",
+      "section": "7.1.3.2 (PKCS#1 v1.5, RSASSA-PSS, ECDSA)",
       "severity": "ERROR",
       "params": {
         "allowedDerHex": [
           "300d06092a864886f70d01010b0500",
           "300d06092a864886f70d01010c0500",
           "300d06092a864886f70d01010d0500",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402010500a11c301a06092a864886f70d010108300d06096086480165030402010500a203020120",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402020500a11c301a06092a864886f70d010108300d06096086480165030402020500a203020130",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402030500a11c301a06092a864886f70d010108300d06096086480165030402030500a203020140",
           "300a06082a8648ce3d040302",
           "300a06082a8648ce3d040303",
           "300a06082a8648ce3d040304"
@@ -102,7 +105,7 @@
       "effectiveFrom": null,
       "effectiveUntil": null,
       "basis": null,
-      "note": "RSASSA-PSS encodings are permitted by BR but not enabled in this release"
+      "note": null
     },
     {
       "rule": "ALG-SPKI-ALLOWED",
@@ -276,21 +279,18 @@
       "note": null
     },
     {
-      "rule": "TLS-SAN-IDENTITIES",
-      "section": "7.1.2.7.12, 3.2.2.6",
+      "rule": "TLS-SUBJECT-CN-FROM-SAN",
+      "section": "7.1.4.3",
       "severity": "ERROR",
-      "params": {
-        "allowWildcard": true,
-        "allowIp": true
-      },
+      "params": {},
       "effectiveFrom": null,
       "effectiveUntil": null,
       "basis": null,
       "note": null
     },
     {
-      "rule": "TLS-SUBJECT-CN-FROM-SAN",
-      "section": "7.1.4.3",
+      "rule": "SUBJECT-BR-ENCODING-ORDER",
+      "section": "7.1.4.2",
       "severity": "ERROR",
       "params": {},
       "effectiveFrom": null,
@@ -327,7 +327,7 @@
     },
     {
       "rule": "X509-CRL-DISTRIBUTION-POINTS",
-      "section": "7.1.2.11.2 / 1.6.1 Short-lived",
+      "section": "7.1.2.11.2 / 1.6.1",
       "severity": "ERROR",
       "params": {
         "presence": "BR_SUBSCRIBER",
@@ -340,7 +340,7 @@
     },
     {
       "rule": "X509-CRL-DISTRIBUTION-POINTS",
-      "section": "7.1.2.11.2 / 1.6.1 Short-lived",
+      "section": "7.1.2.11.2 / 1.6.1",
       "severity": "ERROR",
       "params": {
         "presence": "BR_SUBSCRIBER",
@@ -371,6 +371,16 @@
       "effectiveFrom": null,
       "effectiveUntil": null,
       "basis": null,
+      "note": null
+    },
+    {
+      "rule": "BR-NO-PRECERT-SIGNING-CA",
+      "section": "7.1.2.4",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": "2026-03-15T00:00:00Z",
+      "effectiveUntil": null,
+      "basis": "ISSUANCE_TIME",
       "note": null
     },
     {

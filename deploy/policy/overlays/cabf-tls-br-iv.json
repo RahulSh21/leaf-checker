@@ -1,0 +1,110 @@
+{
+  "id": "cabf-tls-br-iv",
+  "revision": "2.3.1",
+  "title": "TLS BR Individual Validated subject and policy",
+  "source": {
+    "document": "CA/B Forum TLS Baseline Requirements",
+    "revision": "2.3.1 (cabforum/servercert@3574ae80)",
+    "section": "7.1.2.7.3",
+    "effective": "2026-10-04",
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "X509-CERTIFICATE-POLICIES",
+      "section": "7.1.2.7.3, 7.1.6.1",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "requiredOneOf": [
+          "2.23.140.1.2.3"
+        ],
+        "forbidAnyPolicy": true,
+        "allowedOther": [
+          "*"
+        ],
+        "allowedQualifiers": [
+          "1.3.6.1.5.5.7.2.1"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "TLS-SAN-IDENTITIES",
+      "section": "7.1.2.7.12, 3.2.2.6",
+      "severity": "ERROR",
+      "params": {
+        "allowWildcard": true,
+        "allowIp": true
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-PROFILE",
+      "section": "7.1.2.7.3 (IV subject table)",
+      "severity": "ERROR",
+      "params": {
+        "required": [
+          "2.5.4.6",
+          "2.5.4.4",
+          "2.5.4.42"
+        ],
+        "requireOneOf": [
+          "2.5.4.8|2.5.4.7"
+        ],
+        "forbidden": [
+          "2.5.4.11"
+        ],
+        "atMostOnce": [
+          "2.5.4.6",
+          "2.5.4.3",
+          "2.5.4.8",
+          "2.5.4.7"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "SUBJECT-PROFILE",
+      "section": "7.1.2.7.3 (NOT RECOMMENDED attributes)",
+      "severity": "WARNING",
+      "params": {
+        "forbidden": [
+          "2.5.4.17",
+          "2.5.4.9",
+          "2.5.4.10",
+          "2.5.4.3"
+        ],
+        "allowOnly": [
+          "2.5.4.6",
+          "2.5.4.8",
+          "2.5.4.7",
+          "2.5.4.17",
+          "2.5.4.9",
+          "2.5.4.10",
+          "2.5.4.4",
+          "2.5.4.42",
+          "2.5.4.3"
+        ],
+        "noMetadataOnly": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

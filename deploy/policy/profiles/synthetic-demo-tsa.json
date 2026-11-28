@@ -1,8 +1,8 @@
 {
   "id": "synthetic-demo-tsa",
-  "revision": "2026.11.0",
+  "revision": "2026.11.1",
   "family": "timestamping",
-  "title": "SYNTHETIC demo: time-stamping authority certificate",
+  "title": "SYNTHETIC demo: Timestamp authority certificate",
   "artifactTypes": [
     "CERTIFICATE"
   ],
@@ -11,13 +11,22 @@
     "POST_SIGN"
   ],
   "trustProgram": "SYNTHETIC_DEMO",
-  "trustHierarchy": "Root R1 > Issuing CA (G2)",
-  "authorizedIssuer": "NIXI-SYNTHETIC Demo Issuing CA",
-  "issuerBundle": {"id": "synthetic-demo", "digest": "6d5990e0d8bd4b477936770ac3806d9f2ab77d3003a98a78d102c9632a1c722a"},
+  "trustHierarchy": "NIXI-SYNTHETIC Demo Root CA R1 > NIXI-SYNTHETIC Demo Issuing CA (G2) / RSA Issuing CA",
+  "authorizedIssuer": "NIXI-SYNTHETIC Demo Issuing CA (G1 until 2026-11-01, G2 from 2026-10-15) or RSA Issuing CA",
+  "issuerBundle": {"id": "synthetic-demo", "digest": "6aa724270d86aed787f135b5aea001b7aea3005c84d310ab5234c2bc78a64375"},
   "issuerResolution": "BUNDLE",
-  "policyOids": [],
-  "policyOidStatus": "NONE REQUIRED BY RFC 3161",
+  "policyOids": [
+    "2.23.140.1.4.2"
+  ],
+  "policyOidStatus": "VERIFIED (CA/B reserved OID)",
   "governingSources": [
+    {
+      "document": "CA/B Forum Code Signing Baseline Requirements",
+      "revision": "3.11.0 (cabforum/code-signing@cbf97739)",
+      "section": "6.3.2, 7.1.2.3",
+      "effective": null,
+      "verification": "VERIFIED_TEXT"
+    },
     {
       "document": "RFC 3161",
       "revision": "August 2001",
@@ -26,14 +35,7 @@
       "verification": "UNVERIFIED"
     },
     {
-      "document": "CA/B Forum Code Signing Baseline Requirements",
-      "revision": "3.11.0 (cabforum/code-signing@cbf97739)",
-      "section": "7.1.2.3",
-      "effective": null,
-      "verification": "VERIFIED_TEXT"
-    },
-    {
-      "document": "RFC 5280",
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
       "revision": "May 2008",
       "section": "4, 5",
       "effective": "2008-05-01",
@@ -49,14 +51,14 @@
   },
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
-    "notes": "RFC 3161 EKU rule + external-engine csbr_leaf_timestamping",
-    "gaps": [
-      "CSBR TSA validity and key-size rules not encoded natively"
-    ]
+    "notes": "Native CSBR TSA rules + engine csbr_leaf_timestamping",
+    "gaps": []
   },
   "overlays": [
     "rfc5280-certificate",
     "platform-linking-certificate",
+    "cabf-csbr-subscriber",
+    "cabf-csbr-tsa",
     "rfc3161-tsa"
   ],
   "engines": [
@@ -73,7 +75,8 @@
     }
   ],
   "externalEvidence": [
-    "TSA clock accuracy and audit (CSBR 6.8)"
+    "TSA clock accuracy and audit (CSBR 6.8)",
+    "TSA key usage period: 15 months (CSBR 6.3.2)"
   ],
   "engineWaivers": []
 }

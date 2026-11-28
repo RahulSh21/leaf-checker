@@ -1,0 +1,93 @@
+{
+  "id": "nixi-smime-sv-multipurpose",
+  "revision": "2026.11.1",
+  "family": "smime",
+  "title": "NIXI candidate: S/MIME Sponsor-validated Multipurpose",
+  "artifactTypes": [
+    "CERTIFICATE"
+  ],
+  "phases": [
+    "PRE_SIGN",
+    "POST_SIGN"
+  ],
+  "trustProgram": "PUBLIC_SMIME",
+  "trustHierarchy": "UNKNOWN: NIXI / Bharat Trust hierarchy (not evidenced)",
+  "authorizedIssuer": "UNKNOWN",
+  "issuerBundle": null,
+  "issuerResolution": "UNCONFIGURED",
+  "policyOids": [
+    "2.23.140.1.5.3.2",
+    "NIXI CPS OID: MISSING"
+  ],
+  "policyOidStatus": "PARTIAL (CA/B OID verified; NIXI OID missing)",
+  "governingSources": [
+    {
+      "document": "CA/B Forum S/MIME Baseline Requirements",
+      "revision": "1.0.17 (cabforum/smime@86ed93ea)",
+      "section": "7.1.2.3, 7.1.4.2",
+      "effective": "2026-11-20",
+      "verification": "VERIFIED_TEXT"
+    },
+    {
+      "document": "RFC 5280 (+RFC 6818, 8398, 8399, 9549, 9598)",
+      "revision": "May 2008",
+      "section": "4, 5",
+      "effective": "2008-05-01",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "document": "NIXI CA CP/CPS and profile specifications",
+      "revision": "NOT SUPPLIED",
+      "section": "-",
+      "effective": null,
+      "verification": "UNVERIFIED"
+    }
+  ],
+  "authorization": {
+    "status": "EVIDENCE_MISSING",
+    "evidence": [],
+    "missingEvidence": [
+      "Approved CP/CPS revision listing this exact profile (profile ID, revision, effective date)",
+      "Approved certificate profile specification for this profile (field-by-field)",
+      "Issuer authorization record binding the exact issuing CA certificate (SHA-256) to this profile",
+      "Approved immutable issuer bundle (root/issuing/cross certificates by SHA-256) and issuance windows",
+      "Independent verification report of this profile's rule set against the approved specification",
+      "Evidence of root program inclusion for this trust purpose (Mozilla, Chrome, Apple, Microsoft)",
+      "Current WebTrust/ETSI audit reports"
+    ]
+  },
+  "implementation": {
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "notes": "Same rules as synthetic-demo-smime-sv-multipurpose",
+    "gaps": [
+      "Not verified against an approved NIXI profile specification"
+    ]
+  },
+  "overlays": [
+    "rfc5280-certificate",
+    "platform-linking-certificate",
+    "cabf-sbr-subscriber",
+    "cabf-sbr-gen-multipurpose",
+    "cabf-sbr-sponsor-multipurpose"
+  ],
+  "engines": [
+    {
+      "engine": "external-engine",
+      "profile": "sbr_leaf_smime_sv_multipurpose",
+      "precertProfile": null,
+      "requiredLinters": [
+        "linter-a",
+        "linter-b",
+        "dwklint",
+        "rocacheck"
+      ]
+    }
+  ],
+  "externalEvidence": [
+    "Mailbox control validation (SBR 3.2.2)",
+    "Organization / individual identity validation per validation type (SBR 3.2.3, 3.2.4)",
+    "CAA for email (SBR 3.2.2.3)",
+    "Audit log content requirements (SBR 5.4.1, SMC020 from 2027-03-15)"
+  ],
+  "engineWaivers": []
+}

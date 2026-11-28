@@ -1,0 +1,111 @@
+{
+  "id": "cabf-tls-br-precert-signing-ca",
+  "revision": "2.3.1",
+  "title": "TLS BR Technically Constrained Precertificate Signing CA (retired 2026-03-15)",
+  "source": {
+    "document": "CA/B Forum TLS Baseline Requirements",
+    "revision": "2.3.1 (cabforum/servercert@3574ae80)",
+    "section": "7.1.2.4",
+    "effective": "2026-10-04",
+    "verification": "VERIFIED_TEXT"
+  },
+  "appliesToTrustPrograms": [
+    "PUBLIC_WEBPKI",
+    "SYNTHETIC_DEMO"
+  ],
+  "bindings": [
+    {
+      "rule": "POLICY-PROFILE-RETIRED",
+      "section": "7.1.2.4",
+      "severity": "ERROR",
+      "params": {
+        "reason": "BR 7.1.2.4: effective 2026-03-15 this Certificate Profile MUST NOT be used"
+      },
+      "effectiveFrom": "2026-03-15T00:00:00Z",
+      "effectiveUntil": null,
+      "basis": "ISSUANCE_TIME",
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-KEY-USAGE",
+      "section": "7.1.2.4.2",
+      "severity": "ERROR",
+      "params": {
+        "presence": "MUST",
+        "critical": false,
+        "required": [
+          "1.3.6.1.4.1.11129.2.4.4"
+        ],
+        "permitted": [],
+        "allowOthers": false
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "X509-EXT-REQUIRED",
+      "section": "7.1.2.4.1",
+      "severity": "ERROR",
+      "params": {
+        "oids": [
+          "2.5.29.35",
+          "2.5.29.19",
+          "2.5.29.32",
+          "2.5.29.31",
+          "2.5.29.15",
+          "2.5.29.14",
+          "2.5.29.37"
+        ],
+        "criticalOids": [
+          "2.5.29.19",
+          "2.5.29.15"
+        ],
+        "nonCriticalOids": [
+          "2.5.29.35",
+          "2.5.29.32",
+          "2.5.29.31",
+          "2.5.29.14",
+          "2.5.29.37"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "BR-SERIAL-64BIT",
+      "section": "7.1.2.4",
+      "severity": "ERROR",
+      "params": {},
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    },
+    {
+      "rule": "ALG-SIGNATURE-ALLOWED",
+      "section": "7.1.3.2",
+      "severity": "ERROR",
+      "params": {
+        "allowedDerHex": [
+          "300d06092a864886f70d01010b0500",
+          "300d06092a864886f70d01010c0500",
+          "300d06092a864886f70d01010d0500",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402010500a11c301a06092a864886f70d010108300d06096086480165030402010500a203020120",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402020500a11c301a06092a864886f70d010108300d06096086480165030402020500a203020130",
+          "304106092a864886f70d01010a3034a00f300d06096086480165030402030500a11c301a06092a864886f70d010108300d06096086480165030402030500a203020140",
+          "300a06082a8648ce3d040302",
+          "300a06082a8648ce3d040303",
+          "300a06082a8648ce3d040304"
+        ]
+      },
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "basis": null,
+      "note": null
+    }
+  ]
+}

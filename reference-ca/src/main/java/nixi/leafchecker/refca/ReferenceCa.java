@@ -51,7 +51,7 @@ public final class ReferenceCa implements Callable<Integer> {
         @Option(names = "--token", defaultValue = "${env:NIXI_LINT_TOKEN}") String token;
         @Option(names = "--keys", defaultValue = "deploy/demo/keys") Path keys;
         @Option(names = "--out", defaultValue = "build/reference-ca") Path out;
-        @Option(names = "--scts", defaultValue = "2", description = "Synthetic SCTs embedded in the final certificate") int scts;
+        @Option(names = "--scts", defaultValue = "2", description = "SCTs embedded in the final certificate, signed by the pinned SYNTHETIC CT logs (1-3)") int scts;
 
         final List<Step> steps = new ArrayList<>();
 
@@ -108,8 +108,8 @@ public final class ReferenceCa implements Callable<Integer> {
                 Files.write(released.resolve("precert.der"), precert);
             }
 
-            // 2. final certificate (SCTs are SYNTHETIC; CT log submission is simulated)
-            byte[] finalTbs = DemoFixtures.finalFromPrecert(pre, scts).buildTbs();
+            // 2. final certificate: SCTs are signed by the SYNTHETIC CT logs over the final TBS (RFC 6962 3.2); submission is simulated
+            byte[] finalTbs = fx.finalWithRealScts(pre, fx.g2Pub, scts).buildTbs();
             Map<String, Object> preCtx = Map.of("precertificate", LintClient.bytes(precert));
             r = lint.lint("CERTIFICATE", "PRE_SIGN", finalTbs, tls, signer, preCtx, true);
             step("final cert PRE_SIGN lint (precert linked)", "PASS", r.verdict(), blocking(r));
@@ -211,6 +211,22 @@ public final class ReferenceCa implements Callable<Integer> {
             Files.write(out.resolve("tls-precert-not-der.tbs.der"), longFormLength(valid));
             Files.write(out.resolve("garbage.bin"), "not an artifact".getBytes());
             Files.write(out.resolve("subscriber-crl.tbs.der"), fx.subscriberCrlTbs(now, 7, new BigInteger("1234567890abcdef1234", 16)));
+            // one valid TBS per activatable leaf profile: <profile>.tbs.der (lint with --profile synthetic-demo-<profile>)
+            nixi.leafchecker.testkit.ProfileFixtures pf = new nixi.leafchecker.testkit.ProfileFixtures(fx);
+            Path byProfile = out.resolve("by-profile");
+            Files.createDirectories(byProfile);
+            for (var t : nixi.leafchecker.testkit.ProfileFixtures.TlsType.values()) {
+                Files.write(byProfile.resolve(nixi.leafchecker.testkit.ProfileFixtures.tlsProfile(t) + ".precert.tbs.der"), pf.tls(t, Keys.p256().getPublic(), now, true).buildTbs());
+            }
+            Files.write(byProfile.resolve("tls-server-ov.rsa-pss-sha256.precert.tbs.der"), pf.tlsRsaPss(nixi.leafchecker.testkit.ProfileFixtures.TlsType.OV, Keys.p256().getPublic(), now, true, 256).buildTbs());
+            Files.write(byProfile.resolve("code-signing-ov.tbs.der"), pf.codeSigning(false, Keys.rsa(3072), now).buildTbs());
+            Files.write(byProfile.resolve("code-signing-ev.tbs.der"), pf.codeSigning(true, Keys.rsa(3072), now).buildTbs());
+            Files.write(byProfile.resolve("tsa.tbs.der"), pf.tsa(Keys.rsa(3072), now).buildTbs());
+            for (var t : nixi.leafchecker.testkit.ProfileFixtures.SmimeType.values()) {
+                for (var g : nixi.leafchecker.testkit.ProfileFixtures.Generation.values()) {
+                    Files.write(byProfile.resolve(nixi.leafchecker.testkit.ProfileFixtures.smimeProfile(t, g) + ".tbs.der"), pf.smime(t, g, Keys.p256(), now).buildTbs());
+                }
+            }
             Files.write(out.resolve("issuing-g2.cert.der"), fx.g2Cert);
             Files.writeString(out.resolve("issuing-g2.sha256"), Hashes.sha256Hex(fx.g2Cert) + "\n");
             System.out.println("wrote SYNTHETIC fixtures to " + out);

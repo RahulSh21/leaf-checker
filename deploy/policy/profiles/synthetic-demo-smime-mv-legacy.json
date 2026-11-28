@@ -45,7 +45,9 @@
   "implementation": {
     "status": "IMPLEMENTED_UNVERIFIED",
     "notes": "Native SBR rules (validation type x generation, signing/key-management/dual-use key usage) + engine sbr_leaf_smime_mv_legacy",
-    "gaps": []
+    "gaps": [
+      "Legacy Generation issuance is prohibited from 2025-07-15 (SBR 7.1.6.1); profile kept for verification of earlier certificates"
+    ]
   },
   "overlays": [
     "rfc5280-certificate",
@@ -73,5 +75,13 @@
     "CAA for email (SBR 3.2.2.3)",
     "Audit log content requirements (SBR 5.4.1, SMC020 from 2027-03-15)"
   ],
-  "engineWaivers": []
+  "engineWaivers": [
+    {
+      "engine": "external-engine/linter-a",
+      "findingId": "e_key_usage_and_extended_key_usage_inconsistent",
+      "justification": "SBR 7.1.2.3(e) permits dataEncipherment with keyEncipherment for Multipurpose/Legacy RSA keys; the linter applies the narrower RFC 5280 consistency list. SMIME-KEY-USAGE enforces the SBR key usage patterns natively",
+      "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)",
+      "expires": "2027-05-28T00:00:00Z"
+    }
+  ]
 }

@@ -267,6 +267,10 @@ for gen in ["STRICT", "MULTIPURPOSE", "LEGACY"]:
         b("SMIME-MAILBOX-IDENTITIES", params={"requireMailbox": True, "allowOtherNameTypes": gen != "STRICT"}, section="7.1.4.2.1")]
     if forbidden:
         bindings.append(b("X509-EXT-FORBIDDEN", params={"oids": forbidden}, section="7.1.2.3(j), (m)"))
+    if gen == "LEGACY":
+        bindings.insert(0, b("POLICY-PROFILE-RETIRED", params={"reason": "SBR 7.1.6.1 (SMC08): effective July 15, 2025 S/MIME Subscriber Certificates SHALL NOT be issued using the Legacy Generation profiles"},
+                             section="7.1.6.1", frm="2025-07-15T00:00:00Z", basis="ISSUANCE_TIME",
+                             note="Legacy profiles remain for POST_SIGN verification and replay of certificates issued before 2025-07-15"))
     overlay("cabf-sbr-gen-" + g, "1.0.17", "S/MIME BR " + gen.title() + " generation", SBR("7.1.2.3, 6.3.2"), SMIME, bindings)
 
 COMMON_MAY = [CN, SERIAL, EMAIL]
@@ -362,6 +366,18 @@ BUNDLE = {"id": "synthetic-demo", "digest": "0"}
 BOTH, CERT = ["PRE_SIGN", "POST_SIGN"], ["CERTIFICATE"]
 HIER = "NIXI-SYNTHETIC Demo Root CA R1 > NIXI-SYNTHETIC Demo Issuing CA (G2) / RSA Issuing CA"
 ISS = "NIXI-SYNTHETIC Demo Issuing CA (G1 until 2026-11-01, G2 from 2026-10-15) or RSA Issuing CA"
+SIGNOFF = "PKI policy authority (placeholder - requires customer sign-off)"
+WAIVER_EXPIRES = "2027-05-28T00:00:00Z"
+# x509lint CheckPSSSig expects salt 40 (SHA-384) / 48 (SHA-512); BR 7.1.3.2.1 and its exact encodings require 48 / 64
+# (the hash length). The native ALG-SIGNATURE-ALLOWED rule enforces the exact BR byte encodings.
+PSS_WAIVERS = [{"engine": "external-engine/x509lint", "findingId": "Invalid PSS salt length",
+                "justification": "Upstream x509lint defect: it requires salt 40/48 for RSASSA-PSS SHA-384/SHA-512, while BR 7.1.3.2.1 requires 48/64; exact encodings are enforced natively by ALG-SIGNATURE-ALLOWED",
+                "approvedBy": SIGNOFF, "expires": WAIVER_EXPIRES}]
+# zlint applies RFC 5280 4.2.1.12 KU/EKU consistency, which omits dataEncipherment for emailProtection; SBR 7.1.2.3(e)
+# permits dataEncipherment for Multipurpose/Legacy RSA key management and dual use. SMIME-KEY-USAGE enforces the SBR patterns.
+SMIME_KU_WAIVERS = [{"engine": "external-engine/linter-a", "findingId": "e_key_usage_and_extended_key_usage_inconsistent",
+                     "justification": "SBR 7.1.2.3(e) permits dataEncipherment with keyEncipherment for Multipurpose/Legacy RSA keys; the linter applies the narrower RFC 5280 consistency list. SMIME-KEY-USAGE enforces the SBR key usage patterns natively",
+                     "approvedBy": SIGNOFF, "expires": WAIVER_EXPIRES}]
 RESPONDER_WAIVERS = [
     {"engine": "external-engine/x509lint", "findingId": "no authorityInformationAccess extension", "justification": "BR 2.3.1 7.1.2.8.3: AIA is NOT RECOMMENDED for OCSP responder certificates; the linter applies generic leaf checks", "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)", "expires": "2027-05-20T00:00:00Z"},
     {"engine": "external-engine/x509lint", "findingId": "No policy extension", "justification": "BR 2.3.1 7.1.2.8.8: certificatePolicies SHOULD NOT be present in OCSP responder certificates", "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)", "expires": "2027-05-20T00:00:00Z"},
@@ -373,11 +389,11 @@ for v, oid, ov, ep in [("dv", "2.23.140.1.2.1", "cabf-tls-br-dv", "tbr_leaf_tlss
                        ("iv", "2.23.140.1.2.3", "cabf-tls-br-iv", "tbr_leaf_tlsserver_iv")]:
     LEAVES.append(("tls-server-" + v, "TLS server " + v.upper() + " certificate / precertificate", "tls-server", ["CERTIFICATE", "PRECERTIFICATE"], [oid],
                    [BR("7.1.2.7"), CHROME, RFC5280], TLS_BASE + [ov, "chrome-ct-policy"], eng(ep, TBR_L, ep + "_precertificate"), TLS_EXT, "PUBLIC_WEBPKI",
-                   "Native BR rules + verified SCTs (pinned log list) + engine " + ep, [], []))
+                   "Native BR rules + verified SCTs (pinned log list) + engine " + ep, [], PSS_WAIVERS))
 LEAVES.append(("tls-server-ev", "TLS server EV certificate / precertificate", "tls-server", ["CERTIFICATE", "PRECERTIFICATE"], ["2.23.140.1.1"],
                [BR("7.1.2.7.5"), EVG("7.1"), CHROME, RFC5280], TLS_BASE + ["cabf-evg-subscriber", "chrome-ct-policy"],
                eng("tevg_leaf_tlsserver_ev", TBR_L, "tevg_leaf_tlsserver_ev_precertificate"), EV_EXT, "PUBLIC_WEBPKI",
-               "Native BR + EVG subject/extension rules + verified SCTs + engine tevg_leaf_tlsserver_ev", ["Onion Domain Name validation (EVG Appendix B) is external evidence"], []))
+               "Native BR + EVG subject/extension rules + verified SCTs + engine tevg_leaf_tlsserver_ev", ["Onion Domain Name validation (EVG Appendix B) is external evidence"], PSS_WAIVERS))
 LEAVES.append(("code-signing-ov", "Code signing certificate (non-EV)", "code-signing", CERT, ["2.23.140.1.4.1"], [CSBR("7.1"), RFC5280],
                ["rfc5280-certificate", "platform-linking-certificate", "cabf-csbr-subscriber", "cabf-csbr-ov"], eng("csbr_leaf_codesigning_ov", LEAF_L), CS_EXT,
                "PUBLIC_CODESIGNING", "Native CSBR rules + engine csbr_leaf_codesigning_ov", [], []))
@@ -394,7 +410,9 @@ for typ, short in [("MAILBOX", "mv"), ("ORGANIZATION", "ov"), ("SPONSOR", "sv"),
                        [SBR("7.1.2.3, 7.1.4.2"), RFC5280],
                        ["rfc5280-certificate", "platform-linking-certificate", "cabf-sbr-subscriber", "cabf-sbr-gen-" + gen, "cabf-sbr-%s-%s" % (typ.lower(), gen)],
                        eng("sbr_leaf_smime_%s_%s" % (short, gen), LEAF_L), SMIME_EXT, "PUBLIC_SMIME",
-                       "Native SBR rules (validation type x generation, signing/key-management/dual-use key usage) + engine sbr_leaf_smime_%s_%s" % (short, gen), [], []))
+                       "Native SBR rules (validation type x generation, signing/key-management/dual-use key usage) + engine sbr_leaf_smime_%s_%s" % (short, gen),
+                       ["Legacy Generation issuance is prohibited from 2025-07-15 (SBR 7.1.6.1); profile kept for verification of earlier certificates"] if gen == "legacy" else [],
+                       [] if gen == "strict" else SMIME_KU_WAIVERS))
 LEAVES.append(("tls-client", "TLS client authentication certificate", "tls-client", CERT, [], [RFC5280], ["rfc5280-certificate", "platform-linking-certificate", "platform-tls-client"],
                eng("rfc5280_leaf_tlsclient", LEAF_L), ["Subscriber identity validation per applicable CPS"], "PUBLIC_WEBPKI", "RFC 5280 rules + clientAuth EKU + engine rfc5280_leaf_tlsclient", [], []))
 LEAVES.append(("ocsp-responder-cert", "Delegated OCSP responder certificate", "ocsp-responder", CERT, [], [BR("7.1.2.8"), RFC6960],
@@ -442,7 +460,15 @@ profile("nixi-tls-server-cca-ssl", "NIXI candidate: TLS server certificate under
         ["rfc5280-certificate", "platform-linking-certificate"], eng("rfc5280_leaf_tlsserver", LEAF_L), ["CCA SSL issuance from a separate offline system (CCA SSL FAQ, unverified)"])
 
 
+def bundle_digest():
+    """SHA-256 of the committed synthetic bundle.json (DemoPkiGenerator re-pins after regenerating the hierarchy)."""
+    import hashlib
+    f = os.path.join(ROOT, "bundles", "synthetic-demo", "bundle.json")
+    return hashlib.sha256(open(f, "rb").read()).hexdigest() if os.path.exists(f) else "0"
+
+
 def write():
+    digest = bundle_digest()
     for sub in ("overlays", "profiles"):
         d = os.path.join(ROOT, sub)
         if os.path.isdir(d):
@@ -455,7 +481,7 @@ def write():
     for pid, p in sorted(PROFILES.items()):
         s = json.dumps(p, indent=2)
         if p["issuerBundle"] is not None:
-            s = s.replace('"issuerBundle": {\n    "id": "synthetic-demo",\n    "digest": "0"\n  }', '"issuerBundle": {"id": "synthetic-demo", "digest": "0"}')
+            s = s.replace('"issuerBundle": {\n    "id": "synthetic-demo",\n    "digest": "0"\n  }', '"issuerBundle": {"id": "synthetic-demo", "digest": "%s"}' % digest)
         with open(os.path.join(ROOT, "profiles", pid + ".json"), "w") as f:
             f.write(s + "\n")
     manifest = {"policyVersion": POLICY_VERSION,

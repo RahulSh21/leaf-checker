@@ -111,5 +111,13 @@
     "EV verification of legal existence, identity, operational existence, signer authority (EVG 3.2)",
     "Disclosure of Registration/Incorporating Agencies (EVG 3.2.2.1.3)"
   ],
-  "engineWaivers": []
+  "engineWaivers": [
+    {
+      "engine": "external-engine/x509lint",
+      "findingId": "Invalid PSS salt length",
+      "justification": "Upstream x509lint defect: it requires salt 40/48 for RSASSA-PSS SHA-384/SHA-512, while BR 7.1.3.2.1 requires 48/64; exact encodings are enforced natively by ALG-SIGNATURE-ALLOWED",
+      "approvedBy": "PKI policy authority (placeholder - requires customer sign-off)",
+      "expires": "2027-05-28T00:00:00Z"
+    }
+  ]
 }

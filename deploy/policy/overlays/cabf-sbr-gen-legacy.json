@@ -15,6 +15,18 @@
   ],
   "bindings": [
     {
+      "rule": "POLICY-PROFILE-RETIRED",
+      "section": "7.1.6.1",
+      "severity": "ERROR",
+      "params": {
+        "reason": "SBR 7.1.6.1 (SMC08): effective July 15, 2025 S/MIME Subscriber Certificates SHALL NOT be issued using the Legacy Generation profiles"
+      },
+      "effectiveFrom": "2025-07-15T00:00:00Z",
+      "effectiveUntil": null,
+      "basis": "ISSUANCE_TIME",
+      "note": "Legacy profiles remain for POST_SIGN verification and replay of certificates issued before 2025-07-15"
+    },
+    {
       "rule": "X509-EXT-KEY-USAGE",
       "section": "7.1.2.3(f) Legacy (other values MAY before 2027-07-01)",
       "severity": "ERROR",

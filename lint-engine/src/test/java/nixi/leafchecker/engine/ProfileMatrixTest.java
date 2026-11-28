@@ -48,6 +48,12 @@ class ProfileMatrixTest {
     @BeforeAll
     static void init() {
         fx = new DemoFixtures(DemoFixtures.locateKeys());
+        LintEngine real = TestEngines.realEngineOrNull();
+        if (real != null) {
+            // warm up the external linters (first request loads their rule sets) so the first case does not time out
+            TestEngines.engine(real, Clock.systemUTC()).evaluate(new LintRequest(der(ArtifactType.PRECERTIFICATE, Form.TBS,
+                    fx.tlsServer(Keys.p256().getPublic(), now(), true, 0).buildTbs()), Phase.PRE_SIGN, SD + "tls-server-dv", null, null, null, null, null, null, null, false), CA);
+        }
     }
 
     record Case(String profile, ArtifactType type, Phase phase, Supplier<byte[]> artifact, Verdict expected, String why, Map<String, Object> ctx) {}
@@ -328,7 +334,10 @@ class ProfileMatrixTest {
         c.add(new Case(ocsp, ArtifactType.OCSP_RESPONSE, Phase.PRE_SIGN, () -> fx.ocspGood(targetSerial(), now(), true).buildTbs(), Verdict.PASS, "valid delegated OCSP", Map.of("target", true)));
         c.add(new Case(ocsp, ArtifactType.OCSP_RESPONSE, Phase.PRE_SIGN, () -> fx.ocspGood(targetSerial(), now(), true).times(now(), now(), now().plus(Duration.ofDays(11))).buildTbs(),
                 Verdict.FAIL, "OCSP validity interval > 10 days", Map.of("target", true)));
-        return c.stream().map(x -> Arguments.of(x.profile() + ": " + x.why(), x));
+        // SBR 7.1.6.1: Legacy Generation issuance is prohibited from 2025-07-15, so every Legacy issuance today must FAIL.
+        List<Case> out = c.stream().map(x -> x.profile().contains("smime-") && x.profile().endsWith("-legacy") && x.expected() != Verdict.FAIL
+                ? new Case(x.profile(), x.type(), x.phase(), x.artifact(), Verdict.FAIL, x.why() + " [Legacy issuance prohibited since 2025-07-15]", x.ctx()) : x).toList();
+        return out.stream().map(x -> Arguments.of(x.profile() + ": " + x.why(), x));
     }
 
     static byte[] TARGET;
@@ -375,6 +384,9 @@ class ProfileMatrixTest {
         LintDecision d = TestEngines.engine(new StubEngine(), Clock.systemUTC()).evaluate(request(c), CA);
         Verdict expected = c.expected();
         report("stub", name, d);
+        if (c.profile().contains("smime-") && c.profile().endsWith("-legacy")) {
+            assertThat(d.findings()).as(name).anyMatch(f -> f.blocking() && f.ruleId().equals("POLICY-PROFILE-RETIRED"));
+        }
         assertThat(d.verdict()).as(name + " " + d.findings().stream().filter(f -> f.blocking()).toList() + d.indeterminateReasons()).isEqualTo(expected);
     }
 

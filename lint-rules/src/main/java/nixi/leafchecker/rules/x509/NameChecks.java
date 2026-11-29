@@ -119,7 +119,27 @@ public final class NameChecks {
         return false;
     }
 
-    private static final Pattern ASCII_LOCAL = Pattern.compile("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$");
+    private static final String ATEXT_SPECIALS = "!#$%&'*+/=?^_`{|}~-";
+
+    /** RFC 5321 Dot-string: atext+ ("." atext+)*, checked in one linear pass (no regex backtracking). */
+    static boolean isDotString(String s) {
+        if (s.isEmpty() || s.charAt(0) == '.' || s.charAt(s.length() - 1) == '.') {
+            return false;
+        }
+        char prev = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch == '.') {
+                if (prev == '.') {
+                    return false;
+                }
+            } else if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ATEXT_SPECIALS.indexOf(ch) >= 0)) {
+                return false;
+            }
+            prev = ch;
+        }
+        return true;
+    }
 
     /** RFC 5321 Mailbox (ASCII) as required for rfc822Name (RFC 5280 4.2.1.6). */
     public static List<String> asciiMailboxProblems(String mbox) {
@@ -135,7 +155,7 @@ public final class NameChecks {
             p.add("rfc822Name contains non-ASCII characters (use SmtpUTF8Mailbox, RFC 9598): " + abbreviate(mbox));
             return p;
         }
-        if (local.length() > 64 || !ASCII_LOCAL.matcher(local).matches()) {
+        if (local.length() > 64 || !isDotString(local)) {
             p.add("rfc822Name local-part is not a valid dot-atom: " + abbreviate(mbox));
         }
         dnsNameProblems(domain.toLowerCase(Locale.ROOT), false).forEach(x -> p.add("rfc822Name domain: " + x));

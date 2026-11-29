@@ -18,6 +18,8 @@ COPY lint-engine lint-engine
 COPY lint-service lint-service
 COPY lint-cli lint-cli
 COPY reference-ca reference-ca
+COPY coverage-report coverage-report
+COPY config config
 # Optional extra CA bundle (PEM, one or more certificates) for a TLS-intercepting build proxy (build stage only; never copied to the runtime image).
 RUN --mount=type=secret,id=build_ca,required=false --mount=type=cache,id=leaf-checker-m2,target=/root/.m2 \
     set -e; JOPTS=""; \
@@ -31,7 +33,9 @@ RUN --mount=type=secret,id=build_ca,required=false --mount=type=cache,id=leaf-ch
     cp lint-cli/target/lint-cli-0.1.0-all.jar /src/leaf-checker-cli.jar && cp reference-ca/target/reference-ca-0.1.0-all.jar /src/reference-ca.jar
 
 FROM ${JRE_IMAGE}
-RUN groupadd --system --gid 10001 linter-b && useradd --system --uid 10001 --gid linter-b --home /app linter-b && \
+# Ubuntu security updates on top of the pinned base, then a dedicated non-root user
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && rm -rf /var/lib/apt/lists/* && \
+    groupadd --system --gid 10001 leafchecker && useradd --system --uid 10001 --gid leafchecker --home /app --shell /usr/sbin/nologin leafchecker && \
     mkdir -p /audit && chown 10001:10001 /audit && chmod 0750 /audit
 WORKDIR /app
 COPY --from=build /src/app.jar /app/app.jar

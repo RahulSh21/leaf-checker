@@ -68,10 +68,14 @@ public final class LintJson {
                 target = artifact(c.get("targetCertificate"), ArtifactType.CERTIFICATE, Form.SIGNED);
             }
             if (c.has("previousCrlNumber")) {
-                try {
-                    prevCrl = new BigInteger(c.get("previousCrlNumber").asString());
-                } catch (NumberFormatException e) {
-                    throw RequestException.bad("BAD_FIELD", "context.previousCrlNumber must be a decimal integer string");
+                String crlNumber = c.get("previousCrlNumber").asString();
+                // RFC 5280 5.2.3: cRLNumber is a non-negative integer of at most 20 octets (at most 49 decimal digits)
+                if (crlNumber == null || crlNumber.isEmpty() || crlNumber.length() > 49 || !crlNumber.chars().allMatch(ch -> ch >= '0' && ch <= '9')) {
+                    throw RequestException.bad("BAD_FIELD", "context.previousCrlNumber must be a non-negative decimal integer of at most 20 octets");
+                }
+                prevCrl = new BigInteger(crlNumber);
+                if (prevCrl.bitLength() > 159) {
+                    throw RequestException.bad("BAD_FIELD", "context.previousCrlNumber exceeds 20 octets (RFC 5280 5.2.3)");
                 }
             }
             if (c.has("approvalToken")) {

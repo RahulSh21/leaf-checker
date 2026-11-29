@@ -155,6 +155,9 @@ public final class LinkingRules {
                     case ParsedCrl c -> c.tbsSignatureAlgorithm();
                     default -> null;
                 };
+                if (alg == null) {
+                    return RuleResult.notApplicable("no TBS signature algorithm for this artifact type");
+                }
                 return Signatures.consistencyProblem(alg, issuer(ctx).x509().getPublicKey()).map(RuleResult::fail).orElse(RuleResult.pass());
             });
 
@@ -460,7 +463,7 @@ public final class LinkingRules {
                     try {
                         signerKey = java.security.KeyFactory.getInstance(d.getSubjectPublicKeyInfo().getAlgorithm().getAlgorithm().getId().equals("1.2.840.113549.1.1.1") ? "RSA" : "EC")
                                 .generatePublic(new java.security.spec.X509EncodedKeySpec(d.getSubjectPublicKeyInfo().getEncoded()));
-                    } catch (Exception e) {
+                    } catch (java.security.GeneralSecurityException | java.io.IOException e) {
                         return RuleResult.indeterminate("cannot decode delegated responder key");
                     }
                 }
@@ -495,8 +498,8 @@ public final class LinkingRules {
                 }
                 for (ASN1Encodable e : o.responseData().getResponses()) {
                     CertID id = SingleResponse.getInstance(e).getCertID();
-                    String hashOid = id.getHashAlgorithm().getAlgorithm().getId();
-                    String jca = switch (hashOid) {
+                    String certIdAlgorithm = id.getHashAlgorithm().getAlgorithm().getId();
+                    String jca = switch (certIdAlgorithm) {
                         case "1.3.14.3.2.26" -> "SHA-1";
                         case "2.16.840.1.101.3.4.2.1" -> "SHA-256";
                         case "2.16.840.1.101.3.4.2.2" -> "SHA-384";
@@ -504,16 +507,16 @@ public final class LinkingRules {
                         default -> null;
                     };
                     if (jca == null) {
-                        v.add("CertID hash algorithm " + hashOid + " not supported");
+                        v.add("CertID hash algorithm " + certIdAlgorithm + " not supported");
                         continue;
                     }
                     try {
                         byte[] nameHash = MessageDigest.getInstance(jca).digest(ca.certificate().subjectDer());
                         byte[] keyHash = MessageDigest.getInstance(jca).digest(ca.certificate().publicKeyInfo().getPublicKeyData().getBytes());
-                        if (!Arrays.equals(nameHash, id.getIssuerNameHash().getOctets())) {
+                        if (!MessageDigest.isEqual(nameHash, id.getIssuerNameHash().getOctets())) {
                             v.add("CertID issuerNameHash does not match the issuing CA");
                         }
-                        if (!Arrays.equals(keyHash, id.getIssuerKeyHash().getOctets())) {
+                        if (!MessageDigest.isEqual(keyHash, id.getIssuerKeyHash().getOctets())) {
                             v.add("CertID issuerKeyHash does not match the issuing CA key");
                         }
                     } catch (java.security.NoSuchAlgorithmException ex) {

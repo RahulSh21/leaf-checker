@@ -1,0 +1,110 @@
+# Leaf Checker lint service (Spring Boot). TLS + mTLS terminate in the pod (profile "tls"); bearer tokens on top.
+# Secrets (create out of band, never commit):
+#   leaf-checker-approval-key  key: approval-ed25519.key.pem   (Ed25519 PKCS#8; ideally HSM-backed, see RUNBOOK)
+#   leaf-checker-clients       key: clients.json                (SPRING_APPLICATION_JSON with token SHA-256 hashes)
+#   leaf-checker-tls           keys: tls.crt, tls.key, client-ca.crt
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lint
+  namespace: leaf-checker
+  labels: { app.kubernetes.io/name: lint, app.kubernetes.io/part-of: leaf-checker }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: { app.kubernetes.io/name: lint }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: lint, app.kubernetes.io/part-of: leaf-checker }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: lint
+          # Pin by digest in production: registry.example.internal/leaf-checker/service@sha256:<digest>
+          image: leaf-checker/service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: https, containerPort: 8443 }
+            - { name: management, containerPort: 8081 }
+          env:
+            - { name: SPRING_PROFILES_ACTIVE, value: "tls" }
+            - { name: NIXI_LINT_TLS_CLIENT_AUTH, value: "need" }
+            - { name: NIXI_LINT_TLS_CERT, value: "file:/etc/leaf-checker/tls/tls.crt" }
+            - { name: NIXI_LINT_TLS_KEY, value: "file:/etc/leaf-checker/tls/tls.key" }
+            - { name: NIXI_LINT_TLS_CLIENT_CA, value: "file:/etc/leaf-checker/tls/client-ca.crt" }
+            - { name: NIXI_LINT_SERVICE_ID, value: "leaf-checker-prod" }
+            - { name: NIXI_LINT_ENGINE_URL, value: "http://lint-engine:8080" }
+            - { name: NIXI_LINT_ENGINE_TIMEOUT, value: "15s" }
+            - { name: NIXI_LINT_REQUEST_DEADLINE, value: "20s" }
+            - { name: NIXI_LINT_MAX_CONCURRENT, value: "16" }
+            - { name: NIXI_LINT_ALLOWED_ACTIVATIONS, value: "PRODUCTION" }
+            - { name: NIXI_LINT_APPROVAL_KEY_FILE, value: "/etc/leaf-checker/approval/approval-ed25519.key.pem" }
+            - { name: NIXI_LINT_AUDIT_FILE, value: "/audit/decisions.jsonl" }
+            - name: SPRING_APPLICATION_JSON
+              valueFrom: { secretKeyRef: { name: leaf-checker-clients, key: clients.json } }
+          resources:
+            requests: { cpu: "1", memory: 768Mi, ephemeral-storage: 128Mi }
+            limits: { cpu: "2", memory: 1Gi, ephemeral-storage: 256Mi }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: management }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            # DOWN until the engine is reachable, serves every profile and its worker pools are warm
+            httpGet: { path: /actuator/health/readiness, port: management }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: management }
+            periodSeconds: 10
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: audit, mountPath: /audit }
+            - { name: approval-key, mountPath: /etc/leaf-checker/approval, readOnly: true }
+            - { name: tls, mountPath: /etc/leaf-checker/tls, readOnly: true }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 128Mi }
+        - name: approval-key
+          secret: { secretName: leaf-checker-approval-key, defaultMode: 0400 }
+        - name: tls
+          secret: { secretName: leaf-checker-tls, defaultMode: 0400 }
+        - name: audit
+          # The audit trail must be durable: one PVC per replica (StatefulSet) or ship it to a log store. A shared
+          # RWX volume is not appropriate for an append-only JSONL file written by several pods.
+          emptyDir: { sizeLimit: 1Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lint
+  namespace: leaf-checker
+  labels: { app.kubernetes.io/name: lint }
+spec:
+  type: ClusterIP
+  selector: { app.kubernetes.io/name: lint }
+  ports:
+    - { name: https, port: 8443, targetPort: https }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lint
+  namespace: leaf-checker
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: lint }

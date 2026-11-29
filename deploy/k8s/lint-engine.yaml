@@ -1,0 +1,89 @@
+# External lint engine: internal only (ClusterIP, reachable from the lint service alone; no egress, see network-policies.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lint-engine
+  namespace: leaf-checker
+  labels: { app.kubernetes.io/name: lint-engine, app.kubernetes.io/part-of: leaf-checker }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: { app.kubernetes.io/name: lint-engine }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: lint-engine, app.kubernetes.io/part-of: leaf-checker }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10002
+        runAsGroup: 10002
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: lint-engine
+          # Pin by digest in production: registry.example.internal/leaf-checker/lint-engine@sha256:<digest>
+          image: leaf-checker/lint-engine:1.54.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: monitoring, containerPort: 8081 }
+          env:
+            - { name: LINT_ENGINE_SERVER_REQUESTTIMEOUT, value: "12s" }
+            - { name: LINT_ENGINE_LINTER_BACKENDTIMEOUT, value: "10s" }
+            - { name: LINT_ENGINE_LINTER_PWNEDKEYS_NUMGOROUTINES, value: "0" }
+            # Worker pools: size the Python/Ruby pools to the CPU limit below (x509lint and dwklint support only 1).
+            - { name: LINT_ENGINE_LINTER_PKILINT_NUMPROCESSES, value: "4" }
+            - { name: LINT_ENGINE_LINTER_CERTLINT_NUMPROCESSES, value: "2" }
+            - { name: LINT_ENGINE_LINTER_BADKEYS_NUMPROCESSES, value: "4" }
+            - { name: LINT_ENGINE_LINTER_FTFY_NUMPROCESSES, value: "2" }
+            - { name: LINT_ENGINE_LINTER_PARANOID_NUMPROCESSES, value: "2" }
+            - { name: LINT_ENGINE_LINTER_ZLINT_NUMGOROUTINES, value: "4" }
+            - { name: LINT_ENGINE_LINTER_CTLINT_NUMGOROUTINES, value: "4" }
+            - { name: LINT_ENGINE_LINTER_ROCACHECK_NUMGOROUTINES, value: "4" }
+            - { name: LINT_ENGINE_LINTER_X509LINT_NUMGOROUTINES, value: "1" }
+            - { name: LINT_ENGINE_LINTER_DWKLINT_NUMGOROUTINES, value: "1" }
+          resources:
+            requests: { cpu: "2", memory: 2560Mi, ephemeral-storage: 256Mi }
+            limits: { cpu: "4", memory: 3Gi, ephemeral-storage: 512Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: monitoring }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /livez, port: monitoring }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lint-engine
+  namespace: leaf-checker
+  labels: { app.kubernetes.io/name: lint-engine }
+spec:
+  type: ClusterIP
+  selector: { app.kubernetes.io/name: lint-engine }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lint-engine
+  namespace: leaf-checker
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: lint-engine }

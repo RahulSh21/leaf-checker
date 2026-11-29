@@ -1,0 +1,9 @@
+# kubectl apply -k deploy/k8s   (after creating the three secrets listed in lint-service.yaml)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: leaf-checker
+resources:
+  - namespace.yaml
+  - lint-engine.yaml
+  - lint-service.yaml
+  - network-policies.yaml

@@ -39,6 +39,7 @@
     <engine.url></engine.url>
     <jacoco.version>0.8.16</jacoco.version>
     <argLine></argLine>
+    <spotbugs.fail>true</spotbugs.fail>
   </properties>
 
   <dependencyManagement>
@@ -149,7 +150,7 @@
             <configuration>
               <effort>Max</effort>
               <threshold>Medium</threshold>
-              <failOnError>true</failOnError>
+              <failOnError>${spotbugs.fail}</failOnError>
               <xmlOutput>true</xmlOutput>
               <excludeFilterFile>${maven.multiModuleProjectDirectory}/config/spotbugs-exclude.xml</excludeFilterFile>
               <plugins>

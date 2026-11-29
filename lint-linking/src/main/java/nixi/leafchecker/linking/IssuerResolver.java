@@ -81,7 +81,7 @@ public final class IssuerResolver {
         byte[] keyHash = rid.getKeyHash();
         List<IssuerBundle.Entry> byResponder = bundle.entries().stream().filter(IssuerBundle.Entry::isCaRole).filter(e -> {
             if (keyHash != null) {
-                return Arrays.equals(sha1(e.parsed().publicKeyInfo().getPublicKeyData().getBytes()), keyHash);
+                return MessageDigest.isEqual(sha1(e.parsed().publicKeyInfo().getPublicKeyData().getBytes()), keyHash);
             }
             return rid.getName() != null && Arrays.equals(e.parsed().subjectDer(), der(rid.getName()));
         }).toList();
@@ -184,8 +184,8 @@ public final class IssuerResolver {
             r.getCertPath().getCertificates().forEach(c -> out.add((X509Certificate) c));
             out.add(r.getTrustAnchor().getTrustedCert());
             return List.copyOf(out);
-        } catch (Exception e) {
-            return List.of();
+        } catch (java.security.GeneralSecurityException | IllegalArgumentException e) {
+            return List.of(); // no valid path: reported by LINK-PKIX-PATH
         }
     }
 

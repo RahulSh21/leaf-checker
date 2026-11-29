@@ -1,0 +1,64 @@
+# Default deny, then: CA signing namespace -> lint:8443; lint -> lint-engine:8080 and DNS; lint-engine: no egress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: default-deny-all, namespace: leaf-checker }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: lint-ingress-from-ca, namespace: leaf-checker }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: lint }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        # Label the namespace of the CA signing workflow (and the monitoring namespace, if probes come from there).
+        - namespaceSelector:
+            matchLabels: { leaf-checker/client: "true" }
+      ports:
+        - { protocol: TCP, port: 8443 }
+    # Prometheus scrapes the management port (bearer token with ADMIN role required for /actuator/prometheus)
+    - from:
+        - namespaceSelector:
+            matchLabels: { leaf-checker/monitoring: "true" }
+      ports:
+        - { protocol: TCP, port: 8081 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: lint-egress, namespace: leaf-checker }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: lint }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: lint-engine }
+      ports:
+        - { protocol: TCP, port: 8080 }
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: lint-engine-ingress-from-lint, namespace: leaf-checker }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: lint-engine }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: lint }
+      ports:
+        - { protocol: TCP, port: 8080 }
+  egress: []   # the lint engine needs no network access

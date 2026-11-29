@@ -5,4 +5,13 @@
   <Match><Package name="nixi.leafchecker.testkit"/></Match>
   <!-- Records/immutable carriers expose byte[]/List fields by design; callers treat them as read-only (EI_EXPOSE_REP*) -->
   <Match><Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/></Match>
+  <!-- RFC 5280 4.2.1.2 key identifier method (1) is defined as SHA-1 of the subjectPublicKey; used for identifier
+       matching only, never for integrity or signatures -->
+  <Match><Class name="nixi.leafchecker.rules.x509.CertUtil"/><Method name="keyIdMethod1"/><Bug pattern="WEAK_MESSAGE_DIGEST_SHA1"/></Match>
+  <!-- RFC 6960 4.1.1 / 4.2.1: OCSP CertID and ResponderID byKey are defined with SHA-1; used for matching public
+       identifiers, never for integrity -->
+  <Match><Class name="nixi.leafchecker.linking.IssuerResolver"/><Method name="sha1"/><Bug pattern="WEAK_MESSAGE_DIGEST_SHA1"/></Match>
+  <Match><Class name="nixi.leafchecker.linking.LinkingRules"/><Method name="sha1"/><Bug pattern="WEAK_MESSAGE_DIGEST_SHA1"/></Match>
+  <!-- Stateless bearer-token API: no cookies or sessions, so CSRF does not apply (see SecurityConfig) -->
+  <Match><Class name="nixi.leafchecker.service.SecurityConfig"/><Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/></Match>
 </FindBugsFilter>

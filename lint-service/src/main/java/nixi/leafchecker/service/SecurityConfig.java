@@ -32,6 +32,8 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, LintProperties props) throws Exception {
+        // CSRF protection is not applicable: the API is stateless (no session, no cookies) and every request carries an
+        // explicit bearer token that a browser never attaches automatically.
         http.csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(h -> h.disable())
@@ -61,7 +63,29 @@ public class SecurityConfig {
     static void problem(HttpServletResponse res, int status, String code, String msg) throws IOException {
         res.setStatus(status);
         res.setContentType("application/problem+json");
-        res.getWriter().write("{\"status\":" + status + ",\"code\":\"" + code + "\",\"message\":\"" + msg + "\"}");
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setCharacterEncoding("UTF-8");
+        String body = "{\"status\":" + status + ",\"code\":\"" + jsonEscape(code) + "\",\"message\":\"" + jsonEscape(msg) + "\"}";
+        res.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Minimal JSON string escaping (quotes, backslash, control characters, and < > & so the body is inert as HTML). */
+    static String jsonEscape(String s) {
+        StringBuilder b = new StringBuilder(s.length() + 8);
+        for (char ch : s.toCharArray()) {
+            switch (ch) {
+                case '"' -> b.append("\\\"");
+                case '\\' -> b.append("\\\\");
+                default -> {
+                    if (ch < 0x20 || ch == '<' || ch == '>' || ch == '&') {
+                        b.append(String.format("\\u%04x", (int) ch));
+                    } else {
+                        b.append(ch);
+                    }
+                }
+            }
+        }
+        return b.toString();
     }
 
     /** Constant-time match of a bearer token against the configured SHA-256 hashes; every configured client is compared. */

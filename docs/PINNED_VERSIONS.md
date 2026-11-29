@@ -9,7 +9,7 @@
 | picocli | 4.7.7 | `picocli.version` |
 | External lint engine (upstream, see NOTICE) | v1.54.0, commit `d3a1b8a8411982bc8964629f9bc50fd268bfa5f1` | `deploy/lint-engine/Dockerfile` (source build, commit verified). Production: pin the upstream v1.54.0 release image (see NOTICE) by `@sha256:<digest>` via `LINT_ENGINE_IMAGE` |
 | Ubuntu base (lint engine image) | 24.04 | `ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289` |
-| Go toolchain (lint engine build) | go1.27.3 | `GOTOOLCHAIN` in Dockerfile (matches the engine's go.mod) |
+| Go toolchain (lint engine build) | go1.27.4 | `GOTOOLCHAIN` in Dockerfile (security patch release; go.mod requires 1.27) |
 | Linters (as reported by lint engine) | linter-a v3.7.3, linter-b v0.13.3, certlint v1.8.6, x509lint 2026-01-09 (103c92f2), ctlint 2026-11-03 (fc47b150), dwklint v2.1.0, rocacheck 2017-10-23 (afe73141), badkeys v0.0.22, ftfy v6.3.1, paranoid 2024-04-12 | pinned by lint engine go.mod at v1.54.0 |
 | Poetry (lint engine build) | 2.2.1 + poetry-plugin-bundle 1.7.0 | `deploy/lint-engine/build-linters.sh` |
 | GitHub Actions | checkout v7.0.1, setup-java v6.3.0, upload-artifact v7.0.2 | commit SHAs in `.github/workflows/ci.yml` |

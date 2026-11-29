@@ -32,7 +32,7 @@ public final class CertUtil {
             ANY_POLICY = "2.5.29.32.0", ANY_EKU = "2.5.29.37.0", OCSP_NOCHECK = "1.3.6.1.5.5.7.48.1.5",
             SMTP_UTF8_MAILBOX = "1.3.6.1.5.5.7.8.9";
 
-    public static final String[] KU_NAMES = {"digitalSignature", "nonRepudiation", "keyEncipherment", "dataEncipherment",
+    private static final String[] KU_NAMES = {"digitalSignature", "nonRepudiation", "keyEncipherment", "dataEncipherment",
             "keyAgreement", "keyCertSign", "cRLSign", "encipherOnly", "decipherOnly"};
 
     private CertUtil() {}

@@ -12,7 +12,7 @@ ARG UBUNTU_IMAGE=ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876a
 FROM ${UBUNTU_IMAGE} AS build
 ARG ENGINE_REF=v1.54.0
 ARG ENGINE_COMMIT=d3a1b8a8411982bc8964629f9bc50fd268bfa5f1
-ARG GO_TOOLCHAIN=go1.27.3
+ARG GO_TOOLCHAIN=go1.27.4
 # 1 = download the badkeys blocklist at build time (upstream behaviour). 0 only for restricted build networks.
 ARG BADKEYS_UPDATE_BL=1
 ARG HTTPS_PROXY
@@ -43,18 +43,18 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN --mount=type=secret,id=build_ca,required=false \
     if [ -s /run/secrets/build_ca ]; then mkdir -p /usr/local/share/ca-certificates && cp /run/secrets/build_ca /usr/local/share/ca-certificates/build-ca.crt; fi; \
     apt-get update && apt-get install -y --no-install-recommends ca-certificates && update-ca-certificates && \
-    apt-get install -y --no-install-recommends libgmp10 libmpfr6 libmpc3 libfplll8t64 openssl ruby python3 curl && \
+    apt-get install -y --no-install-recommends libgmp10 libmpfr6 libmpc3 libfplll8t64 openssl ruby python3 curl && apt-get -y upgrade && \
     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt gem install --no-document base64:0.2.0 public_suffix:6.0.2 simpleidn:0.2.3 && \
     rm -f /usr/local/share/ca-certificates/build-ca.crt && update-ca-certificates --fresh && \
     rm -rf /var/lib/apt/lists/* && \
-    useradd -u 1001 -m -d /usr/local/lint-engine lintengine && chgrp -R 0 /usr/local/lint-engine && chmod -R g=u /usr/local/lint-engine
+    groupadd -g 10002 lintengine && useradd -u 10002 -g 10002 -m -d /usr/local/lint-engine -s /usr/sbin/nologin lintengine && chgrp -R 0 /usr/local/lint-engine && chmod -R g=u /usr/local/lint-engine
 ENV HOME=/usr/local/lint-engine HTTPS_PROXY= https_proxy=
 WORKDIR /app
 COPY --from=build /root/.cache/badkeys /usr/local/lint-engine/.cache/badkeys
 COPY --from=build /usr/local/lint-engine /usr/local/lint-engine
 COPY --from=build /app/lint-engine /app/finding_metadata.csv.* /app/
 COPY entrypoint.sh /app/entrypoint.sh
-USER 1001
+USER 10002:10002
 EXPOSE 8080 8081
 HEALTHCHECK --interval=10s --timeout=3s --retries=30 CMD curl -fsS http://127.0.0.1:8081/readyz || exit 1
 ENTRYPOINT ["/app/entrypoint.sh"]

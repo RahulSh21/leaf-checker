@@ -43,7 +43,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "nixi.lint.policy-dir=../deploy/policy",
         "nixi.lint.approval-key-file=../deploy/demo/keys/approval-ed25519.key.pem",
         "nixi.lint.allowed-activations=PRODUCTION,SYNTHETIC_DEMO",
-        "NIXI_LINT_TLS_CLIENT_AUTH=need"})
+        "NIXI_LINT_TLS_CLIENT_AUTH=need",
+        "management.server.port=0"})
 @ActiveProfiles("tls")
 @Import(LintApiTest.Config.class)
 class TlsMutualAuthTest {
@@ -94,6 +95,7 @@ class TlsMutualAuthTest {
     }
 
     @LocalServerPort int port;
+    @org.springframework.boot.test.web.server.LocalManagementPort int managementPort;
 
     static HttpClient client(byte[] clientCert, KeyPair clientKey, String... protocols) throws Exception {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
@@ -162,5 +164,24 @@ class TlsMutualAuthTest {
         }
         assertThat(r.statusCode()).isEqualTo(400);
         assertThat(r.body()).doesNotContain("synthetic-demo");
+    }
+
+    @Test
+    void probesUseThePlainManagementPortWhichStaysLockedDown() throws Exception {
+        HttpClient plain = HttpClient.newHttpClient();
+        java.util.function.Function<String, HttpResponse<String>> get = p -> {
+            try {
+                return plain.send(HttpRequest.newBuilder(URI.create("http://localhost:" + managementPort + p)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        };
+        assertThat(managementPort).isNotEqualTo(port);
+        assertThat(get.apply("/actuator/health/liveness").statusCode()).isEqualTo(200);
+        assertThat(get.apply("/actuator/health/readiness").statusCode()).isIn(200, 503);
+        assertThat(get.apply("/actuator/prometheus").statusCode()).isIn(401, 403);
+        assertThat(get.apply("/actuator/env").statusCode()).isIn(401, 403, 404);
+        // the API itself is not served on the management port
+        assertThat(get.apply("/v1/profiles").statusCode()).isIn(401, 403, 404);
     }
 }

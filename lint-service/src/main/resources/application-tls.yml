@@ -18,3 +18,11 @@ spring:
             private-key: ${NIXI_LINT_TLS_KEY:file:/etc/leaf-checker/tls/tls.key}
           truststore:
             certificate: ${NIXI_LINT_TLS_CLIENT_CA:file:/etc/leaf-checker/tls/client-ca.crt}
+# Health probes cannot present client certificates, so actuator endpoints are served on a separate plain-HTTP
+# management port (cluster-internal; restricted by network policy). The same bearer-token security applies there:
+# only /actuator/health is anonymous, /actuator/prometheus requires ADMIN.
+management:
+  server:
+    port: ${NIXI_LINT_MANAGEMENT_PORT:8081}
+    ssl:
+      enabled: false

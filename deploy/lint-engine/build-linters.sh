@@ -38,6 +38,10 @@ cd /usr/local/build/linter-b && cp /app/linter/pkilint/pyproject.toml . && poetr
   cp pkilint/cabf/serverauth/finding_metadata.csv /app/finding_metadata.csv.serverauth && \
   cp pkilint/etsi/finding_metadata.csv /app/finding_metadata.csv.etsi
 find /usr/local/lint-engine -type f -name '*.o' -delete
+# pip (and its vendored setuptools/pkg_resources) is not needed at runtime: remove it from every linter virtualenv
+for venv in /usr/local/lint-engine/badkeys /usr/local/lint-engine/ftfy /usr/local/lint-engine/paranoid /usr/local/lint-engine/linter-b; do
+  rm -rf "$venv"/lib/python3*/site-packages/pip "$venv"/lib/python3*/site-packages/pip-* "$venv"/bin/pip "$venv"/bin/pip3* "$venv"/bin/pip-*
+done
 cd /usr/local/build/x509lint && cp asn1_time.c asn1_time.h checks.c checks.h messages.c messages.h /app/linter/x509lint
 cd /app
 sp() { find /usr/local/lint-engine/$1/lib/python*/site-packages -maxdepth 0; }

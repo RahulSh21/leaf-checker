@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "nixi.lint.max-request-bytes=12582912",
         "nixi.lint.max-crl-bytes=8388608",
         "nixi.lint.rate-limit-per-minute=60",
-        "nixi.lint.rate-limit-burst=5",
+        "nixi.lint.rate-limit-burst=30",
         "nixi.lint.unauthenticated-rate-limit-per-minute=600"})
 @Import(LintApiTest.Config.class)
 class SecurityHardeningTest {
@@ -96,7 +96,7 @@ class SecurityHardeningTest {
     void perClientRateLimit() throws Exception {
         int ok = 0;
         HttpResponse<String> limited = null;
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 45; i++) {
             HttpResponse<String> r = send("GET", "/v1/rules", LIMITED, null);
             if (r.statusCode() == 200) {
                 ok++;
@@ -104,7 +104,7 @@ class SecurityHardeningTest {
                 limited = r;
             }
         }
-        assertThat(ok).isBetween(5, 7);   // burst 5, refill 1/s
+        assertThat(ok).isBetween(30, 34);   // burst 30, refill 1/s
         assertThat(limited).isNotNull();
         assertThat(limited.statusCode()).isEqualTo(429);
         assertThat(limited.headers().firstValue("Retry-After")).isPresent();
@@ -148,5 +148,21 @@ class SecurityHardeningTest {
         if (tooBig.statusCode() == 200) {
             assertThat(tooBig.body()).contains("TOO_LARGE");
         }
+    }
+
+    @Test
+    void oversizedCrlNumberIsRejected() throws Exception {
+        String tbs = Base64.getEncoder().encodeToString(FX.subscriberCrlTbs(DemoFixtures.nowSeconds(), 12));
+        for (String n : new String[]{"9".repeat(100_000), "9".repeat(50), "-1", "1e9", "0x10", ""}) {
+            String body = "{\"artifact\":{\"type\":\"CRL\",\"form\":\"TBS\",\"encoding\":\"BASE64_DER\",\"data\":\"" + tbs
+                    + "\"},\"phase\":\"PRE_SIGN\",\"profileId\":\"synthetic-demo-subscriber-crl\",\"context\":{\"previousCrlNumber\":\"" + n + "\"}}";
+            HttpResponse<String> r = send("POST", "/v1/lint", CA, body);
+            assertThat(r.statusCode()).as("previousCrlNumber of length " + n.length()).isEqualTo(400);
+        }
+        // the largest 20-octet value is accepted
+        String max = BigInteger.ONE.shiftLeft(159).subtract(BigInteger.ONE).toString();
+        String ok = "{\"artifact\":{\"type\":\"CRL\",\"form\":\"TBS\",\"encoding\":\"BASE64_DER\",\"data\":\"" + tbs
+                + "\"},\"phase\":\"PRE_SIGN\",\"profileId\":\"synthetic-demo-subscriber-crl\",\"context\":{\"previousCrlNumber\":\"" + max + "\"}}";
+        assertThat(send("POST", "/v1/lint", CA, ok).statusCode()).isEqualTo(200);
     }
 }

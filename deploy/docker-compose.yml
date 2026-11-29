@@ -28,6 +28,18 @@ services:
       LINT_ENGINE_LINTER_BACKENDTIMEOUT: 10s
       # Network-dependent linters stay disabled (no external resolution from the linting path).
       LINT_ENGINE_LINTER_PWNEDKEYS_NUMGOROUTINES: "0"
+      # Worker pools per linter (upstream default is 1 each, which serialises concurrent requests on the slowest
+      # backend). Size the Python/Ruby process pools to the CPUs given to this container; see docs/RUNBOOK.md.
+      LINT_ENGINE_LINTER_PKILINT_NUMPROCESSES: ${LINT_ENGINE_PKILINT_PROCESSES:-4}
+      LINT_ENGINE_LINTER_CERTLINT_NUMPROCESSES: ${LINT_ENGINE_CERTLINT_PROCESSES:-2}
+      LINT_ENGINE_LINTER_BADKEYS_NUMPROCESSES: ${LINT_ENGINE_BADKEYS_PROCESSES:-4}
+      LINT_ENGINE_LINTER_FTFY_NUMPROCESSES: ${LINT_ENGINE_FTFY_PROCESSES:-2}
+      LINT_ENGINE_LINTER_PARANOID_NUMPROCESSES: ${LINT_ENGINE_PARANOID_PROCESSES:-2}
+      LINT_ENGINE_LINTER_ZLINT_NUMGOROUTINES: ${LINT_ENGINE_GO_WORKERS:-4}
+      LINT_ENGINE_LINTER_X509LINT_NUMGOROUTINES: "1"   # x509lint (C, global state) supports only 0 or 1
+      LINT_ENGINE_LINTER_CTLINT_NUMGOROUTINES: ${LINT_ENGINE_GO_WORKERS:-4}
+      LINT_ENGINE_LINTER_DWKLINT_NUMGOROUTINES: "1"    # dwklint (SQLite) supports only 0 or 1
+      LINT_ENGINE_LINTER_ROCACHECK_NUMGOROUTINES: ${LINT_ENGINE_GO_WORKERS:-4}
     networks: [backend]
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/readyz"]
@@ -36,7 +48,7 @@ services:
       retries: 60
     deploy:
       resources:
-        limits: { cpus: "2", memory: 3g }
+        limits: { cpus: "4", memory: 3g, pids: 1024 }   # pids: contains fork bombs / thread exhaustion
     restart: unless-stopped
 
   lint:
@@ -54,6 +66,8 @@ services:
       NIXI_LINT_ENGINE_TIMEOUT: 15s
       NIXI_LINT_REQUEST_DEADLINE: 20s
       NIXI_LINT_MAX_CONCURRENT: "16"
+      NIXI_LINT_RATE_LIMIT_PER_MINUTE: ${NIXI_LINT_RATE_LIMIT_PER_MINUTE:-1200}
+      NIXI_LINT_RATE_LIMIT_BURST: ${NIXI_LINT_RATE_LIMIT_BURST:-200}
       NIXI_LINT_ALLOWED_ACTIVATIONS: ${NIXI_LINT_ALLOWED_ACTIVATIONS:-PRODUCTION,SYNTHETIC_DEMO}
       NIXI_LINT_APPROVAL_KEY_FILE: /run/secrets/approval_key
       NIXI_LINT_AUDIT_FILE: /audit/decisions.jsonl
@@ -66,7 +80,7 @@ services:
       - "127.0.0.1:${LINT_PORT:-8443}:8443"
     deploy:
       resources:
-        limits: { cpus: "2", memory: 1g }
+        limits: { cpus: "2", memory: 1g, pids: 512 }
     restart: unless-stopped
 
   tools:

@@ -63,13 +63,30 @@ public final class DemoFixtures {
             pscKey = readKey(keysDir.resolve("precert-signing-ca.key.pem"));
             pscCert = Files.readAllBytes(keysDir.resolve("precert-signing-ca.cert.der"));
             pscPub = x509(pscCert).getPublicKey();
-            String logList = Files.readString(keysDir.getParent().getParent().resolve("policy/ct/synthetic-log-list.json"));
+            String logList = Files.readString(logListPath(keysDir));
             ctA1 = log(logList, "NIXI-SYNTHETIC CT Log A1", "SYNTHETIC CT Operator A", keysDir.resolve("nixi-synthetic-ct-log-a1.key.pem"));
             ctB1 = log(logList, "NIXI-SYNTHETIC CT Log B1", "SYNTHETIC CT Operator B", keysDir.resolve("nixi-synthetic-ct-log-b1.key.pem"));
             ctA2 = log(logList, "NIXI-SYNTHETIC CT Log A2 (retired)", "SYNTHETIC CT Operator A", keysDir.resolve("nixi-synthetic-ct-log-a2-retired.key.pem"));
         } catch (Exception e) {
             throw new IllegalStateException("cannot load demo keys from " + keysDir, e);
         }
+    }
+
+    /** The pinned synthetic CT log list: $NIXI_LINT_POLICY_DIR/ct (container images), else ../../policy/ct beside deploy/demo/keys. */
+    static Path logListPath(Path keysDir) {
+        String rel = "ct/synthetic-log-list.json";
+        String env = System.getenv("NIXI_LINT_POLICY_DIR");
+        if (env != null && !env.isBlank() && Files.isRegularFile(Path.of(env).resolve(rel))) {
+            return Path.of(env).resolve(rel);
+        }
+        Path abs = keysDir.toAbsolutePath().normalize();
+        if (abs.getParent() != null && abs.getParent().getParent() != null) {
+            Path p = abs.getParent().getParent().resolve("policy").resolve(rel);
+            if (Files.isRegularFile(p)) {
+                return p;
+            }
+        }
+        throw new IllegalStateException("synthetic CT log list not found: set NIXI_LINT_POLICY_DIR or use the repository layout (deploy/demo/keys, deploy/policy)");
     }
 
     static SyntheticCtLog log(String logList, String description, String operator, Path keyFile) throws Exception {

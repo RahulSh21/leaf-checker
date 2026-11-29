@@ -1,0 +1,20 @@
+{
+  "concurrency": 32,
+  "seconds": 61.7,
+  "requests_ok": 1098,
+  "throughput_rps": 17.8,
+  "latency_ms": {
+    "p50": 1787.2,
+    "p95": 1940.8,
+    "p99": 2001.7,
+    "max": 2075.0
+  },
+  "status": {
+    "200": 1098
+  },
+  "verdicts": {
+    "PASS": 914,
+    "FAIL": 184
+  },
+  "client_errors": {}
+}

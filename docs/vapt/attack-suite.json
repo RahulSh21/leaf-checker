@@ -1,0 +1,478 @@
+{
+  "target": "http://127.0.0.1:8443",
+  "time": "2026-11-29T21:59:18Z",
+  "results": [
+    {
+      "id": "AUTH-1",
+      "owasp": "API2",
+      "title": "No credentials on /v1/lint",
+      "expected": "401 (or 400 for an invalid header), no decision",
+      "observed": "HTTP 401",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTH-2",
+      "owasp": "API2",
+      "title": "Wrong bearer token",
+      "expected": "401 (or 400 for an invalid header), no decision",
+      "observed": "HTTP 401",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTH-3",
+      "owasp": "API2",
+      "title": "Empty bearer token",
+      "expected": "401 (or 400 for an invalid header), no decision",
+      "observed": "HTTP 401",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTH-4",
+      "owasp": "API2",
+      "title": "HTTP Basic instead of bearer",
+      "expected": "401 (or 400 for an invalid header), no decision",
+      "observed": "HTTP 401",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTH-5",
+      "owasp": "API2",
+      "title": "Token hash presented as token",
+      "expected": "401 (or 400 for an invalid header), no decision",
+      "observed": "HTTP 401",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTH-6",
+      "owasp": "API2",
+      "title": "Token with trailing NUL / CRLF smuggling",
+      "expected": "401 (or 400 for an invalid header), no decision",
+      "observed": "HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTH-7",
+      "owasp": "API2",
+      "title": "Token in query string is not accepted",
+      "expected": "401",
+      "observed": "HTTP 401",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTH-8",
+      "owasp": "API2",
+      "title": "No timing oracle between near-miss and random tokens",
+      "expected": "median difference < 5 ms",
+      "observed": "near-miss 2.65 ms, random 2.79 ms",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-1",
+      "owasp": "API5",
+      "title": "LINT-only client cannot obtain a signing approval",
+      "expected": "decision without approval",
+      "observed": "HTTP 200 verdict=PASS approval=absent",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-2",
+      "owasp": "API5",
+      "title": "Non-admin cannot reload policy",
+      "expected": "403",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-3",
+      "owasp": "API5",
+      "title": "Non-admin cannot read metrics",
+      "expected": "403",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-4",
+      "owasp": "API5",
+      "title": "Historic evaluationTime requires REPLAY role",
+      "expected": "400 EVALUATION_TIME_UNTRUSTED",
+      "observed": "HTTP 400 {\"code\":\"EVALUATION_TIME_UNTRUSTED\",\"status\":400,\"message\":\"",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-5",
+      "owasp": "API1",
+      "title": "TLS artifact against a code-signing profile is not approved",
+      "expected": "no approval",
+      "observed": "HTTP 400 {\"code\":\"TYPE_NOT_IN_PROFILE\",\"status\":400,\"messag",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-6",
+      "owasp": "API1",
+      "title": "Path traversal in profile id: ../../etc/passwd",
+      "expected": "400/404, no file content",
+      "observed": "HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-6",
+      "owasp": "API1",
+      "title": "Path traversal in profile id: ..%2f..%2fetc%2fpasswd",
+      "expected": "400/404, no file content",
+      "observed": "HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-6",
+      "owasp": "API1",
+      "title": "Path traversal in profile id: synthetic-demo-tls-server-dv/../x",
+      "expected": "400/404, no file content",
+      "observed": "HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTHZ-6",
+      "owasp": "API1",
+      "title": "Path traversal in profile id: %00",
+      "expected": "400/404, no file content",
+      "observed": "HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "id": "RES-1",
+      "owasp": "API4",
+      "title": "Unauthenticated 5 KB body is refused before buffering",
+      "expected": "413",
+      "observed": "HTTP 413",
+      "result": "PASS"
+    },
+    {
+      "id": "RES-2",
+      "owasp": "API4",
+      "title": "Authenticated 13 MiB body exceeds the request limit",
+      "expected": "413 or connection closed",
+      "observed": "closed: URLError",
+      "result": "PASS"
+    },
+    {
+      "id": "RES-3",
+      "owasp": "API4",
+      "title": "Deeply nested JSON (20,000 levels)",
+      "expected": "400, service healthy",
+      "observed": "HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "id": "RES-4",
+      "owasp": "API4",
+      "title": "100,000-digit CRL number",
+      "expected": "400, no CPU blow-up",
+      "observed": "HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "id": "RES-5",
+      "owasp": "API4",
+      "title": "DER length field claiming 2 GiB",
+      "expected": "FAIL decision (ART-DECODE), no allocation",
+      "observed": "HTTP 200 FAIL",
+      "result": "PASS"
+    },
+    {
+      "id": "RES-6",
+      "owasp": "API4",
+      "title": "Per-client rate limit (burst 200)",
+      "expected": "some 429 with Retry-After",
+      "observed": "241 x 200, 19 x 429",
+      "result": "PASS"
+    },
+    {
+      "id": "RES-7",
+      "owasp": "API4",
+      "title": "Incomplete request headers are dropped (slowloris)",
+      "expected": "connection closed <= ~20 s",
+      "observed": "closed after 10.5 s",
+      "result": "PASS"
+    },
+    {
+      "id": "INJ-1",
+      "owasp": "API8",
+      "title": "XML/XXE body",
+      "expected": "415 or 400, no file content",
+      "observed": "HTTP 415",
+      "result": "PASS"
+    },
+    {
+      "id": "INJ-2",
+      "owasp": "API8",
+      "title": "Malformed JSON",
+      "expected": "400 without internals",
+      "observed": "HTTP 400 leak=False",
+      "result": "PASS"
+    },
+    {
+      "id": "INJ-3",
+      "owasp": "API8",
+      "title": "Unknown / prototype-pollution fields",
+      "expected": "400 UNKNOWN_FIELD",
+      "observed": "HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "id": "INJ-4AND",
+      "owasp": "API8",
+      "title": "SQL-style payload in artifact data (ZAP 40018 re-test)",
+      "expected": "artifact decode FAIL; no database exists",
+      "observed": "HTTP 200 verdict=FAIL: BAD_TRANSPORT_ENCODING: invalid base64: Illegal base64 chara",
+      "result": "PASS"
+    },
+    {
+      "id": "INJ-4OR",
+      "owasp": "API8",
+      "title": "SQL-style payload in artifact data (ZAP 40018 re-test)",
+      "expected": "artifact decode FAIL; no database exists",
+      "observed": "HTTP 200 verdict=FAIL: BAD_TRANSPORT_ENCODING: invalid base64: Illegal base64 chara",
+      "result": "PASS"
+    },
+    {
+      "id": "INJ-5",
+      "owasp": "API8",
+      "title": "CRLF / log-injection in profileId",
+      "expected": "404, newline not echoed raw",
+      "observed": "HTTP 404",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-1",
+      "owasp": "API8",
+      "title": "HTTP PUT on /v1/lint",
+      "expected": "not 2xx (OPTIONS: no CORS grant)",
+      "observed": "HTTP 405",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-1",
+      "owasp": "API8",
+      "title": "HTTP DELETE on /v1/lint",
+      "expected": "not 2xx (OPTIONS: no CORS grant)",
+      "observed": "HTTP 405",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-1",
+      "owasp": "API8",
+      "title": "HTTP PATCH on /v1/lint",
+      "expected": "not 2xx (OPTIONS: no CORS grant)",
+      "observed": "HTTP 405",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-1",
+      "owasp": "API8",
+      "title": "HTTP TRACE on /v1/lint",
+      "expected": "not 2xx (OPTIONS: no CORS grant)",
+      "observed": "HTTP 405",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-1",
+      "owasp": "API8",
+      "title": "HTTP OPTIONS on /v1/lint",
+      "expected": "not 2xx (OPTIONS: no CORS grant)",
+      "observed": "HTTP 200",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-2",
+      "owasp": "API8",
+      "title": "Cross-origin request gets no CORS grant",
+      "expected": "no Access-Control-Allow-Origin",
+      "observed": "None",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /actuator/env",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /actuator/heapdump",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /actuator/beans",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /actuator/configprops",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /actuator/mappings",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /actuator/threaddump",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /actuator/loggers",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /actuator/shutdown",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /v3/api-docs",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /swagger-ui.html",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /error",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /.git/config",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 403",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-3",
+      "owasp": "API8",
+      "title": "Sensitive endpoint /WEB-INF/web.xml",
+      "expected": "not exposed (401/403/404)",
+      "observed": "HTTP 404",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-4",
+      "owasp": "API8",
+      "title": "Unauthenticated health shows no component details",
+      "expected": "status only",
+      "observed": "{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "CFG-5",
+      "owasp": "API8",
+      "title": "Security headers present; no Server banner",
+      "expected": "all present",
+      "observed": "missing: none",
+      "result": "PASS"
+    },
+    {
+      "id": "APR-1",
+      "owasp": "API3",
+      "title": "Approval key endpoint exposes only public keys",
+      "expected": "no private key material",
+      "observed": "HTTP 200",
+      "result": "PASS"
+    },
+    {
+      "id": "APR-2",
+      "owasp": "API6",
+      "title": "Valid TBS gets a PASS with an approval",
+      "expected": "PASS + approval",
+      "observed": "verdict=PASS approval=True",
+      "result": "PASS"
+    },
+    {
+      "id": "APR-3",
+      "owasp": "API6",
+      "title": "Non-compliant TBS (400-day validity) never gets an approval",
+      "expected": "FAIL, no approval",
+      "observed": "verdict=FAIL approval=False",
+      "result": "PASS"
+    },
+    {
+      "id": "APR-4",
+      "owasp": "API6",
+      "title": "Forged approval at POST_SIGN (signature stripped)",
+      "expected": "not PASS",
+      "observed": "FAIL",
+      "result": "PASS"
+    },
+    {
+      "id": "APR-4",
+      "owasp": "API6",
+      "title": "Forged approval at POST_SIGN (signature from other payload)",
+      "expected": "not PASS",
+      "observed": "FAIL",
+      "result": "PASS"
+    },
+    {
+      "id": "APR-4",
+      "owasp": "API6",
+      "title": "Forged approval at POST_SIGN (garbage)",
+      "expected": "not PASS",
+      "observed": "FAIL",
+      "result": "PASS"
+    },
+    {
+      "id": "APR-5",
+      "owasp": "API6",
+      "title": "BER (non-DER) encoding is rejected",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "result": "PASS"
+    },
+    {
+      "id": "APR-6",
+      "owasp": "API6",
+      "title": "Garbage artifact",
+      "expected": "FAIL (artifact defect), HTTP 200",
+      "observed": "HTTP 200 FAIL",
+      "result": "PASS"
+    }
+  ]
+}

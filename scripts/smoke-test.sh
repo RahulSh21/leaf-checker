@@ -107,6 +107,10 @@ sleep 6 # readiness caches the engine verification for 5 s
 check "outage: readiness reports DOWN" 503 "$(curl -s -o /dev/null -w '%{http_code}' "$URL/actuator/health/readiness")"
 "${COMPOSE[@]}" start lint-engine >/dev/null
 "${COMPOSE[@]}" up -d --wait --wait-timeout 300 lint-engine >/dev/null
+# Like a load balancer, wait until the service reports ready again: readiness stays DOWN until the restarted
+# engine's worker pools have answered canary lints (requests sent earlier are answered INDETERMINATE, signing held).
+for _ in $(seq 1 120); do [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/actuator/health/readiness")" = 200 ] && break; sleep 1; done
+check "recovery: readiness UP again after warm-up" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$URL/actuator/health/readiness")"
 lint recovered.json PRECERTIFICATE TBS PRE_SIGN synthetic-demo-tls-server-dv "$SMOKE_DIR/tls-precert-valid.tbs.der" >/dev/null
 check "PASS again after the lint engine recovers" PASS "$(field "$SMOKE_DIR/recovered.json" verdict)"
 

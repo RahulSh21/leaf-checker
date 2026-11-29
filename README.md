@@ -12,14 +12,27 @@ Leaf Checker checks certificates, precertificates, CRLs and OCSP responses **bef
   ambiguous issuer). Signing is held.
 
 It combines Java-native rules with a pinned, self-hosted external lint engine that runs several open-source linters
-(credited in [NOTICE](NOTICE)). The native rules cover RFC 5280,
-CA/B Forum TLS, S/MIME and Code Signing BRs, and CT. They also link each artifact to its issuer through an approved,
-immutable issuer bundle.
+(credited in [NOTICE](NOTICE)). Both must agree before signing is permitted. It also links each artifact to its
+issuer through an approved, immutable issuer bundle.
+
+**What it checks**
+
+| Area | Coverage |
+|---|---|
+| TLS server certificates and precertificates | DV, OV, IV and **EV**: CA/B TLS BRs 2.3.1, including the 200/100/47-day validity schedule, the subject tables and encodings, and EV Guidelines 2.0.4 |
+| Certificate Transparency | SCT **signatures verified** against a pinned log list; Chrome CT policy (2/3 SCTs, operator diversity, log states, retirement); precertificate ↔ final certificate match |
+| Code signing | non-EV and **EV code signing**, timestamp authorities (CSBR 3.11.0: RSA ≥ 3072, 460 days, reserved OIDs) |
+| S/MIME | mailbox, organization, sponsor and individual validated × Legacy, Multipurpose and Strict (SBR 1.0.17), including the Legacy prohibition from 2025-07-15 |
+| Signatures | ECDSA, RSA PKCS#1 v1.5 and **RSASSA-PSS** (exact BR encodings, verified signatures) |
+| Precertificate Signing CAs | RFC 6962 §3.1 linking; BR 7.1.2.4 retirement from 2026-03-15 enforced |
+| Supporting artefacts | CRLs (subscriber and CA), OCSP responses and responder certificates, TLS client, subordinate and root CAs |
+
+DSC and eSign certificates are out of scope.
 
 The service is a Spring Boot REST API with a CLI. A reference CA integration verifies the approval at signing time.
 
 > **Status:** the software is built and tested end to end with the real engines, but **no NIXI profile is enabled for
-> production**. The CCA source documents and the NIXI CP/CPS and issuer authorizations were not available, so only
+> production**. The NIXI CP/CPS, profile specifications and issuer authorizations were not available, so only
 > clearly marked SYNTHETIC demo profiles can produce approvals, and only in demo mode. This is not a claim of CA
 > compliance. See [docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md).
 
@@ -105,7 +118,9 @@ Generate synthetic sample artifacts:
 java -jar reference-ca/target/reference-ca-0.1.0-all.jar gen-fixtures --keys deploy/demo/keys --out build/fixtures
 ```
 
-Lint one with the CLI. Exit codes: 0 = PASS, 10 = FAIL, 11 = INDETERMINATE.
+This writes valid and invalid TLS samples, plus `build/fixtures/by-profile/`: one valid sample for every certificate
+profile (TLS DV/OV/IV/EV, RSASSA-PSS, code signing OV/EV, TSA, and all 12 S/MIME types). Lint one with the CLI.
+Exit codes: 0 = PASS, 10 = FAIL, 11 = INDETERMINATE.
 
 ```bash
 NIXI_LINT_TOKEN=$TOKEN java -jar lint-cli/target/lint-cli-0.1.0-all.jar lint --server http://127.0.0.1:8443 \
@@ -116,14 +131,42 @@ NIXI_LINT_TOKEN=$TOKEN java -jar lint-cli/target/lint-cli-0.1.0-all.jar lint --s
 Or call the API directly: `POST /v1/lint` (see `lint-service/src/main/resources/openapi.yaml`). Other endpoints:
 `GET /v1/profiles`, `GET /v1/rules`, `GET /v1/approval-keys` and `/actuator/health/readiness`.
 
+### 5. Kubernetes
+
+Create the three secrets listed in `deploy/k8s/lint-service.yaml`, then run:
+
+```bash
+kubectl apply -k deploy/k8s
+```
+
+The manifests use the restricted Pod Security Standard, default-deny network policies (the engine has no egress)
+and mTLS. See [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
 ### Production notes
 
 - Set `NIXI_LINT_ALLOWED_ACTIVATIONS=PRODUCTION`.
-- Mount a real Ed25519 approval key (`NIXI_LINT_APPROVAL_KEY_FILE`).
-- Pin `LINT_ENGINE_IMAGE` to the upstream digest.
+- Mount a real Ed25519 approval key (`NIXI_LINT_APPROVAL_KEY_FILE`), ideally HSM- or KMS-backed.
+- Enable TLS and mTLS (`SPRING_PROFILES_ACTIVE=tls`), or terminate TLS at your ingress.
+- Install the real Chrome CT log list with `scripts/update-ct-log-list.sh`, and update it weekly.
+- Push both images to your own registry and pin them by digest.
 - Never use the synthetic keys in `deploy/demo/keys`.
 
-See [docs/RUNBOOK.md](docs/RUNBOOK.md).
+See [docs/RUNBOOK.md](docs/RUNBOOK.md) for capacity (about 18 artifacts/s per 4 vCPU of engine), tuning,
+key rotation and rollback.
+
+## Quality and security evidence
+
+| Check | Command | Latest result |
+|---|---|---|
+| Tests, with the real engine | `./mvnw verify -Dengine.url=…` | 1,018 passed, 0 failed, 0 skipped |
+| Coverage gate | `python3 scripts/coverage-gate.py` | 84.0% lines / 74.6% branches |
+| Static security analysis | `./mvnw -Psecurity verify -DskipTests` | 0 findings |
+| Fuzzing | `JAZZER_FUZZ=1 ./mvnw test -pl lint-engine -Dtest=DecisionEngineFuzzTest` | 5 defects found and fixed, then clean |
+| Image, IaC and secret scan; DAST; attack suite | `scripts/vapt/run-all.sh` | 0 fixable critical/high; ZAP 0 FAIL; 59/59 attacks as expected |
+| End-to-end | `scripts/smoke-test.sh` | 28/28 |
+
+See [docs/VAPT_REPORT.md](docs/VAPT_REPORT.md). It is a self-assessment, **not** a CERT-In empanelled audit;
+commission one before production use by a licensed CA.
 
 ## Project layout
 
@@ -133,7 +176,9 @@ See [docs/RUNBOOK.md](docs/RUNBOOK.md).
 | `lint-service`, `lint-cli`, `reference-ca` | REST API, CLI, reference CA integration |
 | `lint-testkit`, `fixtures/independent` | synthetic PKI builders, OpenSSL-generated oracle fixtures |
 | `deploy/` | Dockerfiles, Compose file, policy (profiles, overlays, issuer bundle), synthetic demo keys |
-| `docs/` | software documentation, coverage and requirement matrices, sources, pinned versions, CLI, runbook, verification report |
+| `docs/` | software documentation, coverage and requirement matrices, sources, pinned versions, CLI, runbook, verification report, VAPT report and evidence, licensing |
+| `scripts/` | smoke test, policy generator, matrices, coverage gate, CT log list updater, load test, `vapt/` attack suite and runner |
+| `deploy/k8s/` | Kubernetes manifests (kustomize) |
 | `NOTICE` | third-party components used by the lint engine image, with their licences |
 
 ## Documentation
@@ -141,3 +186,6 @@ See [docs/RUNBOOK.md](docs/RUNBOOK.md).
 Start with **[docs/SOFTWARE_DOCUMENTATION.md](docs/SOFTWARE_DOCUMENTATION.md)**: concepts, architecture diagrams,
 request lifecycle, decision and policy models, rules, issuer linking, approvals, API/CLI/configuration reference,
 security, observability, testing and how to extend the system.
+
+Before selling or redistributing, read **[docs/LICENSING.md](docs/LICENSING.md)**. The lint engine image contains
+GPL-3.0 components, and that document explains the obligations and the distribution options.

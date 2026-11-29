@@ -365,15 +365,6 @@ class CertificateRulesTest {
     }
 
     @Test
-    void subjectAttributes() {
-        Object[] dv = {"allowed", List.of("2.5.4.6", "2.5.4.3"), "atMostOnce", List.of("2.5.4.3")};
-        assertThat(st(SUBJECT_ATTRIBUTES, base(), dv)).isEqualTo(RuleStatus.PASS);
-        assertThat(st(SUBJECT_ATTRIBUTES, base().subject("CN=" + DemoFixtures.DOMAIN + ",O=Not Allowed In DV"), dv)).isEqualTo(RuleStatus.FAIL);
-        assertThat(st(SUBJECT_ATTRIBUTES, base().subject("CN=a.in,CN=b.in"), dv)).isEqualTo(RuleStatus.FAIL);
-        assertThat(st(SUBJECT_ATTRIBUTES, base(), "required", List.of("2.5.4.10"))).isEqualTo(RuleStatus.FAIL);
-    }
-
-    @Test
     void subjectEncoding() {
         assertThat(st(SUBJECT_ENCODING, base())).isEqualTo(RuleStatus.PASS);
         org.bouncycastle.asn1.x500.X500NameBuilder c = new org.bouncycastle.asn1.x500.X500NameBuilder();

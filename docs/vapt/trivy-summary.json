@@ -1,0 +1,910 @@
+{
+  "service image (after)": {
+    "severity_counts": {
+      "MEDIUM": 19,
+      "LOW": 5
+    },
+    "fixable": [],
+    "artifact": "leaf-checker/service:0.1.0",
+    "scanned": "2026-11-29T20:53:50.256749981Z"
+  },
+  "service image (before)": {
+    "severity_counts": {
+      "MEDIUM": 29,
+      "LOW": 5
+    },
+    "fixable": [
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-102633",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-113351",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-115506",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-117610",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-118370",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-124317",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-128241",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-134703",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-77214",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-93990",
+        "severity": "MEDIUM"
+      }
+    ],
+    "artifact": "leaf-checker/service:0.1.0",
+    "scanned": "2026-11-29T18:57:42.778925206Z"
+  },
+  "lint engine image (after)": {
+    "severity_counts": {
+      "MEDIUM": 39,
+      "LOW": 9,
+      "UNKNOWN": 1
+    },
+    "fixable": [
+      {
+        "pkg": "golang.org/x/crypto",
+        "installed": "v0.58.0",
+        "fixed": "0.58.1-0.20261009181718-2f1f834330b2",
+        "id": "GO-2026-5932",
+        "severity": "UNKNOWN"
+      }
+    ],
+    "artifact": "leaf-checker/lint-engine:1.54.1-candidate",
+    "scanned": "2026-11-29T20:58:23.224837952Z"
+  },
+  "lint engine image (before)": {
+    "severity_counts": {
+      "MEDIUM": 135,
+      "LOW": 10,
+      "HIGH": 1,
+      "UNKNOWN": 1
+    },
+    "fixable": [
+      {
+        "pkg": "libc-bin",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-18374",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc-bin",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-84243",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc-bin",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-8674",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc-bin",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-86805",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc-bin",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-95818",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc-bin",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-97399",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc6",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-18374",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc6",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-84243",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc6",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-8674",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc6",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-86805",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc6",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-95818",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libc6",
+        "installed": "2.39-0ubuntu8.9",
+        "fixed": "2.39-0ubuntu8.12",
+        "id": "CVE-2026-97399",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-102633",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-113351",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-115506",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-117610",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-118370",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-124317",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-128241",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-134703",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-77214",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libexpat1",
+        "installed": "2.6.1-2ubuntu0.6",
+        "fixed": "2.6.1-2ubuntu0.7",
+        "id": "CVE-2026-93990",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107364",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107708",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107778",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107884",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112314",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112315",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112316",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112317",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112318",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112319",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112320",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112321",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112322",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112323",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-118380",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-119079",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-71199",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libgssapi-krb5-2",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-71200",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107364",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107708",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107778",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107884",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112314",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112315",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112316",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112317",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112318",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112319",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112320",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112321",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112322",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112323",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-118380",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-119079",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-71199",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libk5crypto3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-71200",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107364",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107708",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107778",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107884",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112314",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112315",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112316",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112317",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112318",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112319",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112320",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112321",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112322",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112323",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-118380",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-119079",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-71199",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5-3",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-71200",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107364",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107708",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107778",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-107884",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112314",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112315",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112316",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112317",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112318",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112319",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112320",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112321",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112322",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-112323",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-118380",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-119079",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-71199",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "libkrb5support0",
+        "installed": "1.20.1-6ubuntu2.10",
+        "fixed": "1.20.1-6ubuntu2.12",
+        "id": "CVE-2026-71200",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "setuptools",
+        "installed": "70.3.0",
+        "fixed": "78.1.1",
+        "id": "CVE-2025-47273",
+        "severity": "HIGH"
+      },
+      {
+        "pkg": "setuptools",
+        "installed": "70.3.0",
+        "fixed": "83.0.0",
+        "id": "CVE-2026-59890",
+        "severity": "MEDIUM"
+      },
+      {
+        "pkg": "setuptools",
+        "installed": "70.3.0",
+        "fixed": "84.1.0",
+        "id": "GHSA-xmj3-9gf7-h52w",
+        "severity": "LOW"
+      },
+      {
+        "pkg": "golang.org/x/crypto",
+        "installed": "v0.58.0",
+        "fixed": "0.58.1-0.20261009181718-2f1f834330b2",
+        "id": "GO-2026-5932",
+        "severity": "UNKNOWN"
+      },
+      {
+        "pkg": "stdlib",
+        "installed": "v1.27.3",
+        "fixed": "1.26.11, 1.27.4",
+        "id": "CVE-2026-97054",
+        "severity": "MEDIUM"
+      }
+    ],
+    "artifact": "leaf-checker/lint-engine:1.54.0",
+    "scanned": "2026-11-29T18:57:58.609699611Z"
+  },
+  "IaC (deploy/)": [
+    {
+      "target": "k8s/lint-engine.yaml",
+      "summary": {
+        "Successes": 99,
+        "Failures": 1
+      },
+      "failures": [
+        "KSV-0125 Restrict container images to trusted registries"
+      ]
+    },
+    {
+      "target": "k8s/lint-service.yaml",
+      "summary": {
+        "Successes": 99,
+        "Failures": 1
+      },
+      "failures": [
+        "KSV-0125 Restrict container images to trusted registries"
+      ]
+    },
+    {
+      "target": "k8s/namespace.yaml",
+      "summary": {
+        "Successes": 99,
+        "Failures": 0
+      },
+      "failures": []
+    },
+    {
+      "target": "k8s/network-policies.yaml",
+      "summary": {
+        "Successes": 99,
+        "Failures": 0
+      },
+      "failures": []
+    },
+    {
+      "target": "lint-engine/Dockerfile",
+      "summary": {
+        "Successes": 27,
+        "Failures": 0
+      },
+      "failures": []
+    },
+    {
+      "target": "service/Dockerfile",
+      "summary": {
+        "Successes": 27,
+        "Failures": 0
+      },
+      "failures": []
+    }
+  ],
+  "repository secrets": [
+    {
+      "target": "deploy/demo/keys/approval-ed25519.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/issuing-g1.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/issuing-g2.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/nixi-synthetic-ct-log-a1.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/nixi-synthetic-ct-log-a2-retired.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/nixi-synthetic-ct-log-b1.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/ocsp-responder.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/precert-signing-ca.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/root-r1.key.pem",
+      "rule": "private-key"
+    },
+    {
+      "target": "deploy/demo/keys/rsa-issuing.key.pem",
+      "rule": "private-key"
+    }
+  ]
+}

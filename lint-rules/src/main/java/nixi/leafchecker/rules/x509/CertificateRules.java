@@ -77,7 +77,7 @@ public final class CertificateRules {
         return List.of(VERSION, EXT_DUPLICATE, EXT_DER_VALUES, EXT_CRITICAL_DEFAULT, EXT_UNKNOWN_CRITICAL, EXT_REQUIRED,
                 EXT_FORBIDDEN, SERIAL_RFC5280, SERIAL_ENTROPY, VALIDITY_ORDER, VALIDITY_ENCODING, VALIDITY_MAX,
                 NOTBEFORE_SKEW, UNIQUE_IDS, SIG_ALG_MATCH, SIG_ALG_ALLOWED, SPKI_ALLOWED, KU, EKU, BASIC_CONSTRAINTS,
-                SKI, AKI, SAN_PRESENCE, SAN_TLS, SUBJECT_CN_IN_SAN, SUBJECT_ATTRIBUTES, SUBJECT_ENCODING, POLICIES,
+                SKI, AKI, SAN_PRESENCE, SAN_TLS, SUBJECT_CN_IN_SAN, SUBJECT_ENCODING, POLICIES,
                 AIA, CDP, NAME_CONSTRAINTS, CT_POISON, CT_SCT_LIST, SMIME_MAILBOX, SMIME_KEY_USAGE, EXT_EMPTY_SEQUENCE, PROFILE_RETIRED);
     }
 
@@ -640,39 +640,6 @@ public final class CertificateRules {
                 }
                 return values.contains(cn.toLowerCase(Locale.ROOT)) ? RuleResult.pass()
                         : RuleResult.fail("commonName '" + cn + "' is not one of the subjectAltName values");
-            });
-
-    /** params: allowed (list of attribute OIDs), required (list), singleValued (bool, default true). */
-    public static final Rule SUBJECT_ATTRIBUTES = rule("SUBJECT-ATTRIBUTES", "Subject contains only profile-permitted attributes")
-            .sources(br("7.1.2.7.2-7.1.2.7.4, 7.1.2.10.2"), SourceRef.verified(SourceRef.SBR, SourceRef.SBR_REV, "7.1.4.2", null))
-            .tests(T + "subjectAttributes").check(ctx -> {
-                List<String> allowed = ctx.params().getList("allowed");
-                List<String> required = ctx.params().getList("required");
-                List<String> v = new ArrayList<>();
-                Map<String, Integer> counts = new HashMap<>();
-                for (RDN rdn : ctx.cert().subject().getRDNs()) {
-                    if (rdn.isMultiValued() && ctx.params().getBool("singleValued", true)) {
-                        v.add("multi-valued RDNs are not permitted");
-                    }
-                    for (AttributeTypeAndValue atv : rdn.getTypesAndValues()) {
-                        String oid = atv.getType().getId();
-                        counts.merge(oid, 1, Integer::sum);
-                        if (!allowed.isEmpty() && !allowed.contains(oid)) {
-                            v.add("subject attribute " + oid + " is not permitted by this profile");
-                        }
-                    }
-                }
-                for (String r : required) {
-                    if (!counts.containsKey(r)) {
-                        v.add("subject attribute " + r + " is required");
-                    }
-                }
-                for (String once : ctx.params().getList("atMostOnce")) {
-                    if (counts.getOrDefault(once, 0) > 1) {
-                        v.add("subject attribute " + once + " appears more than once");
-                    }
-                }
-                return RuleResult.of(v);
             });
 
     public static final Rule SUBJECT_ENCODING = rule("SUBJECT-ENCODING", "Subject attribute values are non-empty and correctly typed")

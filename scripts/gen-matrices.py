@@ -56,19 +56,16 @@ for p in sorted(profiles["profiles"], key=lambda x: x["id"]):
     out.append("- Obligations requiring evidence outside the linter: " + ("; ".join(esc(x) for x in p["externalEvidence"]) or "none listed"))
     out.append("")
 
-out.append("## Candidate families not loaded as profiles (NOT_IMPLEMENTED)\n")
-out.append("| Candidate | Source | Why not implemented |")
+out.append("## Out of scope or not implemented\n")
+out.append("| Item | Source | Status |")
 out.append("|---|---|---|")
 for c in [
-    ("TLS server EV (and EV precertificate)", "CA/B EV Guidelines", "EVG not loaded; EV subject/jurisdiction rules not encoded"),
-    ("TLS server IV", "BR 7.1.2.7.3", "IV subject table not encoded"),
-    ("S/MIME mailbox legacy/multipurpose; organization-, sponsor-, individual-validated (all generations)", "SBR 1.0.16 7.1.2.3, 7.1.6.1", "Only mailbox-validated strict signing-only is encoded"),
-    ("S/MIME strict key-management (encryption) and dual-use", "SBR 7.1.2.3(e)", "KU variants not yet bound as profiles"),
-    ("EV code signing", "CSBR 2.23.140.1.3", "EV subject rules not encoded"),
-    ("DSC organisational/government/other classes; DSC encryption for organisations", "CCA IOG (text unavailable)", "Profile variants cannot be verified without the CCA IOG text"),
-    ("eSign variants (e.g. organisational eSign, assurance levels)", "CCA eSign guidelines (text unavailable)", "Variants and OIDs unverified"),
-    ("Cross-certificates (TLS/S/MIME specific BR 7.1.2.2 profiles)", "BR 7.1.2.2", "Only the generic RFC 5280 CA profile is encoded"),
-    ("Precertificate Signing Certificates", "BR 7.1.2.4 / RFC 6962", "Not supported; LINK-PRECERT-FINAL-MATCH rejects precerts from a different issuer"),
+    ("DSC and eSign (CCA India) certificates", "CCA IOG / eSign guidelines", "Out of scope for this product (TLS, EV, code signing, S/MIME, CT only)"),
+    ("Cross-certificates and TLS/S-MIME specific subordinate CA profiles", "BR 7.1.2.2, 7.1.2.10; SBR 7.1.2.2", "Only the generic RFC 5280 CA profile is encoded natively; the engine checks rfc5280_subordinate"),
+    ("Onion domain names in EV certificates", "EVG Appendix B / BR Appendix C", "EV profile rejects wildcards except .onion; onion validation evidence is external"),
+    ("CT log submission and log inclusion proofs", "RFC 6962 4.5/4.6, Chrome CT policy", "SCT signatures and log states are verified; inclusion (audit) proofs are not fetched"),
+    ("Mozilla / Apple / Microsoft root-program specific rules", "Root store policies", "Not encoded beyond what the BRs and linters check"),
+    ("Code-signing signing-service and key-protection obligations", "CSBR 6.2.7", "Process obligations, external evidence"),
 ]:
     out.append(f"| {c[0]} | {c[1]} | {c[2]} |")
 open(os.path.join(root, "docs/COVERAGE_MATRIX.md"), "w").write("\n".join(out) + "\n")

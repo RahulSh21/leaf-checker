@@ -70,6 +70,12 @@ public record Sct(int version, byte[] logId, long timestamp, byte[] extensions, 
      * list, i.e. the precertificate TBS without poison and with issuer/AKI of the final issuer), extensions.
      */
     public static byte[] precertSignedData(long timestamp, byte[] issuerKeyHash, byte[] tbs, byte[] extensions) {
+        if (issuerKeyHash.length != 32) {
+            throw new IllegalArgumentException("issuer_key_hash must be 32 bytes (SHA-256)");
+        }
+        if (tbs.length >= 1 << 24 || extensions.length >= 1 << 16) {
+            throw new IllegalArgumentException("TBSCertificate or SCT extensions too large for the RFC 6962 encoding");
+        }
         ByteBuffer b = ByteBuffer.allocate(1 + 1 + 8 + 2 + 32 + 3 + tbs.length + 2 + extensions.length);
         b.put((byte) 0).put((byte) 0).putLong(timestamp).putShort((short) 1).put(issuerKeyHash);
         b.put((byte) (tbs.length >>> 16)).put((byte) (tbs.length >>> 8)).put((byte) tbs.length).put(tbs);

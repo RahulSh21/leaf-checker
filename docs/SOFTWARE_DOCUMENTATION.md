@@ -47,8 +47,24 @@ the gate in front of the CA's signing key:
 
 Artifact types: certificates, CT precertificates, CRLs and OCSP responses.
 
-Out of scope: holding or using CA keys, identity or domain validation, CT log submission, revocation databases and
-audits. These are listed as *external evidence* per profile; Leaf Checker never claims they are satisfied.
+Certificate profiles covered:
+- TLS server DV, OV, IV and EV (with precertificates);
+- code signing, non-EV and EV;
+- timestamp authority certificates;
+- S/MIME: mailbox, organization, sponsor and individual validated, each in the Legacy, Multipurpose and Strict
+  generations;
+- TLS client, delegated OCSP responder, Precertificate Signing CA (retired 2026-03-15), subordinate CA and root CA;
+- subscriber and CA CRLs, and OCSP responses.
+
+Cross-cutting checks:
+- verified Certificate Transparency SCTs;
+- RSASSA-PSS signatures;
+- RFC 6962 precertificate linking, including via a Precertificate Signing CA.
+
+DSC and eSign are out of scope.
+
+Also out of scope: holding or using CA keys, identity or domain validation, CT log submission, revocation databases
+and audits. These are listed as *external evidence* per profile; Leaf Checker never claims they are satisfied.
 
 ## 2. Key concepts and glossary
 
@@ -268,15 +284,20 @@ public interface Rule {
 
 - Rules are stateless and thread-safe. Parameters come only from the binding (`RuleParams`).
 - If a declared `requiredContext` is missing, the engine reports the rule INDETERMINATE without calling it.
-- An `IllegalArgumentException` (malformed content inside a structurally valid artifact) becomes FAIL. Any other
-  exception becomes INDETERMINATE.
+- Malformed content inside a structurally valid artifact becomes FAIL ("malformed content"). That covers an
+  `IllegalArgumentException`, an ASN.1 element of an unexpected type (`ClassCastException`), or an inner encoding
+  rejected by the ASN.1 library. Any other exception becomes INDETERMINATE. An unexpected error anywhere in an
+  evaluation becomes an INDETERMINATE decision with signing held, never an HTTP 500.
 - Every rule lists the test methods that exercise it. A test asserts that those methods exist.
 
-Catalog: **66 rules**, all bound in the current policy (132 bindings).
+Catalog: **74 rules**, all bound in the current policy (246 bindings across 41 overlays). The policy is generated
+by `scripts/gen-policy.py`, which keeps every requirement value next to its source section.
 
 | Family | Count | Examples |
 |---|---|---|
-| Certificate structure, encoding, algorithms, extensions (`x509.CertificateRules`) | 35 | `X509-EXT-NO-DUPLICATES`, `X509-EXT-VALUE-DER`, `VALIDITY-MAX`, `ALG-SIGNATURE-ALLOWED`, `X509-KEY-USAGE`, `TLS-SAN-IDENTITIES`, `X509-CERTIFICATE-POLICIES`, `CT-EMBEDDED-SCTS`, `SMIME-MAILBOX-IDENTITIES` |
+| Certificate structure, encoding, algorithms, extensions (`x509.CertificateRules`) | 35 | `X509-EXT-NO-DUPLICATES`, `X509-EXT-VALUE-DER`, `VALIDITY-MAX` (days or calendar months), `ALG-SIGNATURE-ALLOWED` (exact DER incl. RSASSA-PSS), `X509-KEY-USAGE`, `SMIME-KEY-USAGE` (signing / key management / dual use per generation), `TLS-SAN-IDENTITIES`, `X509-CERTIFICATE-POLICIES`, `CT-EMBEDDED-SCTS`, `SMIME-MAILBOX-IDENTITIES`, `POLICY-PROFILE-RETIRED` |
+| Subject (`x509.SubjectRules`) | 6 | `SUBJECT-PROFILE` (required / one-of / forbidden / allow-only / at-most-once / no metadata-only), `SUBJECT-BR-ENCODING-ORDER` (BR 7.1.4.2), `EV-BUSINESS-CATEGORY`, `SUBJECT-ORGANIZATION-IDENTIFIER` (+ cabfOrganizationIdentifier), `SMIME-SUBJECT-CONSISTENCY`, `SUBJECT-ENCODING` |
+| Certificate Transparency (`linking.CtRules`) | 2 | `CT-SCT-VERIFIED` (signature, log list, states, operators, temporal intervals), `BR-NO-PRECERT-SIGNING-CA` |
 | CRL (`revocation.RevocationRules`) | 13 | `CRL-NEXTUPDATE-INTERVAL`, `CRL-FRESHNESS`, `CRL-NUMBER`, `CRL-ENTRY-REASON`, `CRL-SCOPE-IDP` |
 | OCSP (`revocation.RevocationRules`) | 5 | `OCSP-RESPONSE-STATUS`, `OCSP-VALIDITY-INTERVAL`, `OCSP-FRESHNESS` |
 | Linking (`linking.LinkingRules`) | 13 | `LINK-ISSUER-AUTHORIZED`, `LINK-SIGNATURE-VALID`, `LINK-PKIX-PATH`, `LINK-PRECERT-FINAL-MATCH`, `LINK-APPROVAL-BINDING`, `LINK-OCSP-RESPONDER-AUTHORIZED`, `LINK-OCSP-CERTID-MATCH` |
@@ -289,7 +310,8 @@ The full requirement-to-rule mapping is generated into [REQUIREMENTS_MATRIX.md](
 `ArtifactDecoder` (`lint-model`):
 
 1. **Transport decode.** `BASE64_DER`, `PEM` (exactly one block) or raw `DER` (CLI/library only).
-2. **Size limit** on the DER (default 64 KiB).
+2. **Size limits** per type, checked before transport decoding as well as after. The defaults are 64 KiB DER for
+   certificates, precertificates and OCSP responses, and 8 MiB for CRLs; a 60,000-entry CRL is tested.
 3. **Strict DER.** Exactly one object; no trailing data; the DER re-encoding must be byte-identical. This rejects
    BER long-form or indefinite lengths, unsorted SETs and non-minimal integers.
 4. **Structural parse** by type and form. Certificates and CRLs are parsed field by field, with extensions kept raw
@@ -319,7 +341,7 @@ follows AIA URLs.
 | Resolution | Verdict effect |
 |---|---|
 | `RESOLVED`, `SELF_SIGNED` | linking rules run |
-| `NOT_FOUND`, `SIGNER_MISMATCH`, `NOT_AUTHORIZED`, `OUTSIDE_WINDOW` | FAIL |
+| `NOT_FOUND`, `SIGNER_MISMATCH`, `NOT_AUTHORIZED`, `OUTSIDE_WINDOW`, `MALFORMED` (e.g. undecodable AKI) | FAIL |
 | `AMBIGUOUS`, `MISSING_INPUT` (incl. no bundle configured) | INDETERMINATE |
 
 Linking rules check:
@@ -328,7 +350,21 @@ Linking rules check:
 - Signature (post-sign) and signature-algorithm-vs-key consistency (BR 7.1.3.2).
 - That the issuer is capable of signing (basicConstraints, KU, pathLen, EKU chaining).
 - Name constraints along the path, the PKIX path itself, and validity nesting (warning).
-- RFC 6962 precertificate ↔ final certificate equality.
+- RFC 6962 precertificate ↔ final certificate equality. If the profile allows a Precertificate Signing CA, the PSC
+  must be in the bundle (role `PRECERT_SIGNING`) and issued by the final issuer, and the precertificate's AKI must
+  identify it. The comparison then substitutes the final issuer name and AKI. A PSC may sign only precertificates.
+- Certificate Transparency (`CtRules`). Each embedded SCT is verified with the log's key from the pinned log list,
+  over the RFC 6962 §3.2 precert signed data: the issuer key hash is SHA-256 of the *final* issuer's SPKI, and the
+  TBS is the final TBS without the SCT list. Then the CT policy is applied:
+  - 2 SCTs for ≤ 180 days, 3 otherwise, from distinct countable logs;
+  - at least 2 operators;
+  - at least one SCT from a currently qualified, usable or readonly log;
+  - SCTs from retired logs count only if issued before retirement;
+  - temporal intervals and future timestamps are enforced.
+
+  SCTs from unknown logs never count.
+- Signatures with RSASSA-PSS: the AlgorithmIdentifier must match the BR's exact encoding (SHA-256/384/512 with the
+  same MGF1 hash and salt = hash length), and signatures are verified with those parameters.
 - Approval binding (post-sign).
 - OCSP responder authorisation (the CA itself, or a delegated responder carrying OCSPSigning and nocheck, included
   in the response or approved in the bundle).
@@ -351,10 +387,17 @@ Linking rules check:
 - **Severity mapping.** `fatal`/`error` block. `bug` marks that linter incomplete. `warning`/`notice`/`info` are
   reported only.
 - **Waivers.** `engineWaivers` can make one specific upstream finding non-blocking until a set expiry, with a recorded
-  justification and approver. The current policy uses them for three engine findings on OCSP responder certificates
-  that contradict BR 7.1.2.8.
+  justification and approver. The current policy uses them for:
+  - three engine findings on OCSP responder certificates that contradict BR 7.1.2.8;
+  - an x509lint defect on RSASSA-PSS SHA-384/512 salt lengths;
+  - zlint's KU/EKU consistency check against SBR-permitted S/MIME `dataEncipherment`.
+
+  See VERIFICATION_REPORT.md.
 - **Health.** `EngineHealthIndicator` checks the engine's `/linters` and `/profiles` (cached for 5 s). Readiness goes
-  DOWN when any configured profile or required linter is unavailable.
+  DOWN when any configured profile or required linter is unavailable. After a (re)start, it also stays DOWN until a
+  burst of canary lints per engine profile family completes, proving the worker pools are warm.
+- **Engine settings.** Neutral `LINT_ENGINE_*` variables are mapped by the entrypoint onto the engine's own prefix,
+  which upstream derives from the binary name (`LINTENGINE_`). Worker-pool sizes are in the RUNBOOK.
 
 ## 13. Approvals and the CA integration
 
@@ -465,8 +508,12 @@ Spring properties under `nixi.lint.*`; environment variables in parentheses.
 | `request-deadline` (`NIXI_LINT_REQUEST_DEADLINE`) | `20s` | overall per request |
 | `max-concurrent` (`NIXI_LINT_MAX_CONCURRENT`) | `16` | bulkhead permits; waiting queue = 4× |
 | `queue-wait` (`NIXI_LINT_QUEUE_WAIT`) | `2s` | then HTTP 503 |
-| `max-request-bytes` | `262144` | HTTP 413 above |
-| `max-artifact-bytes` | `65536` | FAIL above |
+| `max-request-bytes` (`NIXI_LINT_MAX_REQUEST_BYTES`) | `12582912` | HTTP 413 above (authenticated) |
+| `max-unauthenticated-request-bytes` | `4096` | HTTP 413 above, before buffering, for requests without a valid token |
+| `max-artifact-bytes` | `65536` | DER limit for certificates, precertificates and OCSP; FAIL above |
+| `max-crl-bytes` (`NIXI_LINT_MAX_CRL_BYTES`) | `8388608` | DER limit for CRLs |
+| `rate-limit-per-minute` / `rate-limit-burst` (`NIXI_LINT_RATE_LIMIT_PER_MINUTE` / `_BURST`) | `1200` / `200` | per client, in memory per instance; HTTP 429 + Retry-After |
+| `unauthenticated-rate-limit-per-minute` | `60` | per remote address |
 | `max-clock-skew` | `5m` | workflow-time acceptance |
 | `approval-ttl` / `post-sign-grace` | `5m` / `10m` | |
 | `allowed-activations` (`NIXI_LINT_ALLOWED_ACTIVATIONS`) | `PRODUCTION` | demo adds `SYNTHETIC_DEMO` |
@@ -475,24 +522,30 @@ Spring properties under `nixi.lint.*`; environment variables in parentheses.
 | `audit-file` (`NIXI_LINT_AUDIT_FILE`) | – | JSON Lines; plus the `AUDIT` logger |
 | `clients[] {id, tokenSha256, roles[]}` (via `SPRING_APPLICATION_JSON`) | none | supply the whole list from one source |
 
-Engine container settings use neutral `LINT_ENGINE_*` variables (e.g. `LINT_ENGINE_SERVER_REQUESTTIMEOUT`). Its
-entrypoint maps them onto the engine's own variables.
+TLS profile (`SPRING_PROFILES_ACTIVE=tls`): `NIXI_LINT_TLS_CERT`, `NIXI_LINT_TLS_KEY`, `NIXI_LINT_TLS_CLIENT_CA`
+(PEM, auto-reload), `NIXI_LINT_TLS_CLIENT_AUTH` (`none`/`want`/`need`) and `NIXI_LINT_MANAGEMENT_PORT` (plain-HTTP
+actuator port for probes, default 8081).
+
+Engine container settings use neutral `LINT_ENGINE_*` variables (e.g. `LINT_ENGINE_SERVER_REQUESTTIMEOUT`,
+`LINT_ENGINE_LINTER_PKILINT_NUMPROCESSES`). Its entrypoint maps them onto the engine's own variables.
 
 ## 18. Security model
 
 | Concern | Control |
 |---|---|
-| Authentication | Bearer tokens per client. Only their SHA-256 is configured; comparison is constant-time. |
+| Authentication | Bearer tokens per client. Only their SHA-256 is configured; comparison is constant-time. Optional mTLS (TLS 1.3/1.2 only) in addition. |
 | Authorization | Roles `LINT`, `APPROVE`, `REPLAY`, `ADMIN`. Approvals need `APPROVE`. Reload and metrics need `ADMIN`. |
 | CA key custody | No CA keys in the service. Approvals use a separate Ed25519 key. |
-| Approval forgery / replay | Signed claims bound to the exact TBS, signer, type, phase, profile and policy, with a 5-minute TTL. Verified by the CA at signing time. |
+| Approval forgery / replay | Signed claims bound to the exact TBS, signer, type, phase, profile and policy, with a 5-minute TTL. Verified by the CA at signing time; the reference `SigningGuard` consumes each approval's `jti` (single use). |
 | Network | The single configured engine URL. No AIA or OCSP fetching. Engine on an internal network with no egress. |
-| Input abuse | 256 KiB body limit, 64 KiB artifact limit, strict DER, bounded engine responses, unknown JSON fields rejected. |
-| Resource exhaustion | Bulkhead with a bounded wait and queue, per-engine timeout and request deadline. |
+| Input abuse | 4 KiB body limit before authentication, then 12 MiB. Per-type DER limits (64 KiB, CRL 8 MiB). Strict DER, bounded integers (CRL number ≤ 20 octets), bounded engine responses, unknown JSON fields rejected. Fuzzed with Jazzer. |
+| Resource exhaustion | Bulkhead with a bounded wait and queue, per-client and per-address rate limits, per-engine timeout and request deadline, slow-request timeout, container PID and memory limits. |
+| HTTP hardening | CSP `default-src 'none'`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, HSTS on TLS, no Server banner, no CORS, JSON-escaped problem bodies. |
 | Data minimisation | Logs and audit hold hashes, IDs and versions only: no artifact bytes, subject data, tokens or approvals. This is checked by tests. |
 | Fail-safe | Engine failure gives INDETERMINATE. Audit failure gives 503 with no decision. A request validation error never produces an approval. |
 | Policy integrity | Bundle certificates are pinned by SHA-256, the bundle digest is pinned in profiles, and the snapshot hash goes into every approval. |
-| Container hardening | Non-root, read-only filesystem, all capabilities dropped, no-new-privileges. |
+| Container hardening | Non-root (10001 / 10002), read-only filesystem, all capabilities dropped, no-new-privileges, PID limits; Kubernetes namespace enforces the restricted Pod Security Standard with default-deny network policies. |
+| Assurance | SAST (SpotBugs + FindSecBugs), SCA (Trivy), DAST (ZAP), a scripted attack suite, fuzzing and mutation testing. See VAPT_REPORT.md. |
 
 ## 19. Observability and audit
 
@@ -510,15 +563,18 @@ entrypoint maps them onto the engine's own variables.
 
 | Layer | Where | Highlights |
 |---|---|---|
-| Unit: parsing | `lint-model` (9) | Strict DER on OpenSSL-generated certificates; BER, trailing data, truncation, type/form, transport errors |
-| Unit: rules | `lint-rules` (60) | Valid and invalid cases for each native rule; every rule's declared tests exist |
-| Unit: linking | `lint-linking` (27) | Unknown/ambiguous issuer, rollover, wrong signer, cross-certificates, path, name constraints, precert, approval, OCSP |
+| Unit: parsing | `lint-model` (9 + fuzz corpus) | Strict DER on OpenSSL-generated certificates; BER, trailing data, truncation, type/form, transport errors, per-type size limits |
+| Unit: rules | `lint-rules` (72) | Valid and invalid cases for each native rule (incl. subject tables, S/MIME key usage, SCT wire format); every rule's declared tests exist |
+| Unit: linking and CT | `lint-linking` (36) | Issuer resolution, rollover, signatures incl. RSASSA-PSS, path, name constraints, precert incl. PSC, SCT verification and CT policy, approval, OCSP |
 | Engine adapter | `lint-upstream` (11) | Completion proof on recorded real engine responses plus every failure mode |
-| Decision engine | `lint-engine` (68) | Verdict precedence, holds, approvals, replay, effective-date boundaries (±1 s), rollover, reload isolation, 200 concurrent requests, independent oracle, 11-profile matrix |
-| Real engine | `ProfileMatrixTest` real cases (22) and `RealEngineIT` (7) | Run with `-Dengine.url=…`; native/engine agreement and disagreement report in `lint-engine/target/real-engine-agreement.json` |
-| Service | `lint-service` (5) | HTTP auth, status codes, size limit, bulkhead, reload, log hygiene |
-| CLI / CA | `lint-cli` (1), `reference-ca` (2) | Exit codes; signing-guard refusals |
-| End to end | `scripts/smoke-test.sh` (27 checks) | Real containers; PASS/FAIL/INDETERMINATE via the API, CLI, reference CA, engine outage and recovery, reload, audit |
+| Decision engine | `lint-engine` (412) | Verdict precedence, holds, approvals, replay, effective dates (2026-03-15 validity and PSC retirement), rollover, reload isolation, concurrency, independent oracle, the 193-case profile matrix |
+| Real engine | `ProfileMatrixTest` real cases (193) and `RealEngineIT` (7) | Run with `-Dengine.url=…`; per-case blocking rules in `lint-engine/target/profile-matrix-{stub,real}.tsv` |
+| Fuzzing | `ArtifactDecoderFuzzTest`, `DecisionEngineFuzzTest` (Jazzer) | The corpus is replayed in every build; `JAZZER_FUZZ=1` fuzzes for 60 s per target (CI `fuzz` job) |
+| Service | `lint-service` (15) | HTTP auth, status codes, size limits, bulkhead, reload, log hygiene, security headers, rate limits, large CRLs, TLS/mTLS and the probe port |
+| CLI / CA | `lint-cli` (1), `reference-ca` (4) | Exit codes; signing-guard refusals; single-use approvals under concurrency |
+| End to end | `scripts/smoke-test.sh` (28 checks) | Real containers; PASS/FAIL/INDETERMINATE via the API, CLI, reference CA (15 steps), engine outage, warm-up and recovery, reload, audit |
+| Security | `scripts/vapt/run-all.sh`, `-Psecurity`, `-Pmutation`, `scripts/load-test.py` | Trivy, ZAP, 59-case attack suite, SpotBugs/FindSecBugs, PIT, load and soak |
+| Coverage | `scripts/coverage-gate.py` | aggregate ≥ 80% lines, ≥ 65% branches (currently 84.0% / 74.6%) |
 
 Independent expected results: `fixtures/independent/` holds OpenSSL-built certificates with hand-written expectations
 derived from the BR text (`expected.json`), plus an `openssl verify` oracle.
@@ -545,8 +601,15 @@ docker build -f deploy/service/Dockerfile -t leaf-checker/service:0.1.0 .
 | Service image (includes the CLI and reference CA under `/app/tools`) | `leaf-checker/service:0.1.0` |
 | Engine image | `leaf-checker/lint-engine:1.54.0` |
 
-CI (`.github/workflows/ci.yml`, actions pinned by SHA) runs the unit tests, the real-engine tests, both image builds
-and the smoke test. Versions are pinned in [PINNED_VERSIONS.md](PINNED_VERSIONS.md).
+Each build also writes a CycloneDX SBOM into every jar (`META-INF/sbom/application.cdx.json`). Kubernetes manifests
+are in `deploy/k8s/`.
+
+CI (`.github/workflows/ci.yml`, actions pinned by SHA) runs:
+- the unit tests, the coverage gate and SpotBugs;
+- the real-engine tests, both image builds and the smoke test;
+- the automated VAPT checks and a fuzzing job.
+
+Versions are pinned in [PINNED_VERSIONS.md](PINNED_VERSIONS.md).
 
 ## 22. Extending Leaf Checker
 
@@ -583,8 +646,10 @@ shows how.
 
 - No NIXI profile is production-eligible. The NIXI CP/CPS, profile specifications and issuer authorizations, and the
   CCA source texts, were not available. See [COVERAGE_MATRIX.md](COVERAGE_MATRIX.md).
-- CT: SCT signatures and log identity/state are not checked against a log list.
-- Not supported: precertificate signing certificates, RSASSA-PSS, and PRE_SIGN approvals for self-signed roots.
+- CT: the repository ships a SYNTHETIC log list. Production must install the browser log lists with
+  `scripts/update-ct-log-list.sh` and keep them current. Log inclusion proofs are not fetched.
+- Not supported: PRE_SIGN approvals for self-signed roots (offline ceremony).
+- Rate limits are per instance (in memory). Enforce a global limit at the ingress if needed.
 - IDNA2008 code-point validity is delegated to the engine's linters; Java's IDN class implements IDNA2003.
 - The source-built engine image in restricted networks lacks the badkeys blocklist. Production should use the
   upstream release image pinned by digest.
@@ -601,4 +666,6 @@ shows how.
 | [CLI.md](CLI.md) | CLI examples |
 | [RUNBOOK.md](RUNBOOK.md) | Deployment, policy change, rollback, incidents |
 | [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md) | Commands run, results, defects found, what remains unverified |
+| [VAPT_REPORT.md](VAPT_REPORT.md) | Security self-assessment: findings register, scans, attack suite, fuzzing, residual risks; evidence in `vapt/` |
+| [LICENSING.md](LICENSING.md) | Licences, GPL obligations for the engine image, distribution options |
 | [../NOTICE](../NOTICE) | Third-party components and the identifier mapping |

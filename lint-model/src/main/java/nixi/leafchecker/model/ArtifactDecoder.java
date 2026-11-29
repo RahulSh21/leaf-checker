@@ -35,17 +35,30 @@ public final class ArtifactDecoder {
             "-----BEGIN ([A-Z0-9 ]+)-----\\s*([A-Za-z0-9+/=\\s]+?)\\s*-----END \\1-----");
 
     private final int maxDerBytes;
+    private final int maxCrlBytes;
 
     public ArtifactDecoder(int maxDerBytes) {
+        this(maxDerBytes, maxDerBytes);
+    }
+
+    /** @param maxDerBytes limit for certificates, precertificates and OCSP responses; @param maxCrlBytes limit for CRLs */
+    public ArtifactDecoder(int maxDerBytes, int maxCrlBytes) {
         this.maxDerBytes = maxDerBytes;
+        this.maxCrlBytes = maxCrlBytes;
     }
 
     public ParsedArtifact decode(ArtifactInput input) throws ArtifactParseException {
         byte[] original = input.original();
-        byte[] der = transportDecode(input.encoding(), original);
-        if (der.length > maxDerBytes) {
+        int limit = input.declaredType() == ArtifactType.CRL ? maxCrlBytes : maxDerBytes;
+        if (original.length > (long) limit * 2 + 1024) {
+            // bound the transport-decoding work: base64/PEM is at most ~4/3 of DER plus line breaks and armour
             throw new ArtifactParseException(ArtifactParseException.Code.TOO_LARGE,
-                    "artifact is " + der.length + " bytes; limit is " + maxDerBytes);
+                    "encoded artifact is " + original.length + " bytes; limit for " + input.declaredType() + " is " + limit + " DER bytes");
+        }
+        byte[] der = transportDecode(input.encoding(), original);
+        if (der.length > limit) {
+            throw new ArtifactParseException(ArtifactParseException.Code.TOO_LARGE,
+                    "artifact is " + der.length + " bytes; limit for " + input.declaredType() + " is " + limit);
         }
         ASN1Primitive prim = Der.parseStrict(der);
         return switch (input.declaredType()) {

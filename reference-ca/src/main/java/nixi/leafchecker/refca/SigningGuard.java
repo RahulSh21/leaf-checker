@@ -12,8 +12,8 @@ import java.util.List;
 /**
  * Reference CA-side gate. The CA key never leaves the CA; the lint service only returns an approval. At signing time
  * this guard verifies the approval signature and expiry and that it is bound to exactly these TBS bytes, this artifact
- * type, this signer certificate, the PRE_SIGN phase, the expected profile and an allowed activation. Anything else
- * refuses to sign.
+ * type, this signer certificate, the PRE_SIGN phase, the expected profile and an allowed activation, and that the
+ * approval has not been used before (single use, by {@code jti}). Anything else refuses to sign.
  */
 public final class SigningGuard {
     public static final class Refused extends Exception {
@@ -25,11 +25,17 @@ public final class SigningGuard {
     private final ApprovalVerifier verifier;
     private final Clock clock;
     private final List<String> allowedActivations;
+    private final ApprovalReplayStore replay;
 
     public SigningGuard(ApprovalVerifier verifier, Clock clock, List<String> allowedActivations) {
+        this(verifier, clock, allowedActivations, ApprovalReplayStore.inMemory());
+    }
+
+    public SigningGuard(ApprovalVerifier verifier, Clock clock, List<String> allowedActivations, ApprovalReplayStore replay) {
         this.verifier = verifier;
         this.clock = clock;
         this.allowedActivations = List.copyOf(allowedActivations);
+        this.replay = replay;
     }
 
     public ApprovalClaims check(String token, byte[] tbs, String artifactType, String signerCertSha256, String profileId) throws Refused {
@@ -45,13 +51,17 @@ public final class SigningGuard {
         require("PRE_SIGN".equals(c.str("phase")), "approval is not a PRE_SIGN approval");
         require(profileId.equals(c.str("profileId")), "profile differs from approval");
         require(allowedActivations.contains(c.str("activation")), "profile activation " + c.str("activation") + " not accepted by this CA");
+        require(c.str("jti") != null && !c.str("jti").isBlank(), "approval has no jti (single-use id)");
         return c;
     }
 
-    /** Signs only after {@link #check} succeeds. */
+    /** Signs only after {@link #check} succeeds and the approval's jti is consumed (an approval signs at most once). */
     public byte[] sign(String token, byte[] tbs, String artifactType, String signerCertSha256, String profileId, PrivateKey caKey,
                        java.util.function.BiFunction<PrivateKey, byte[], byte[]> signer) throws Refused {
-        check(token, tbs, artifactType, signerCertSha256, profileId);
+        ApprovalClaims c = check(token, tbs, artifactType, signerCertSha256, profileId);
+        java.time.Instant now = clock.instant();
+        require(replay.consume(c.str("jti"), java.time.Instant.ofEpochSecond(c.num("exp")), now),
+                "approval " + c.str("jti") + " was already used to sign");
         return signer.apply(caKey, tbs);
     }
 

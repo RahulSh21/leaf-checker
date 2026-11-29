@@ -107,7 +107,7 @@ public class EngineConfig {
     @Bean
     EngineSettings engineSettings(LintProperties p) {
         return new EngineSettings(p.allowedActivations().stream().map(Profile.Activation::valueOf).collect(Collectors.toSet()),
-                p.maxClockSkew(), p.approvalTtl(), p.requestDeadline(), p.engineTimeout(), p.maxArtifactBytes(), p.postSignGrace(), p.serviceId());
+                p.maxClockSkew(), p.approvalTtl(), p.requestDeadline(), p.engineTimeout(), p.maxArtifactBytes(), p.postSignGrace(), p.serviceId(), p.effectiveMaxCrlBytes());
     }
 
     @Bean

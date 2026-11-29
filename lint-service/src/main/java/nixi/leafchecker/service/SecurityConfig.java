@@ -37,6 +37,13 @@ public class SecurityConfig {
                 .httpBasic(h -> h.disable())
                 .formLogin(f -> f.disable())
                 .addFilterBefore(new BearerFilter(props.clients() == null ? List.of() : props.clients()), UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(new RateLimitFilter(props), BearerFilter.class)
+                .headers(h -> h
+                        .contentSecurityPolicy(c -> c.policyDirectives("default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
+                        .referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+                        .frameOptions(f -> f.deny())
+                        .httpStrictTransportSecurity(t -> t.includeSubDomains(true).maxAgeInSeconds(31536000))
+                        .cacheControl(c -> {}))
                 .authorizeHttpRequests(a -> a
                         .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
@@ -57,6 +64,22 @@ public class SecurityConfig {
         res.getWriter().write("{\"status\":" + status + ",\"code\":\"" + code + "\",\"message\":\"" + msg + "\"}");
     }
 
+    /** Constant-time match of a bearer token against the configured SHA-256 hashes; every configured client is compared. */
+    static java.util.Optional<LintProperties.Client> authenticate(String header, List<LintProperties.Client> clients) {
+        if (header == null || header.length() > 4096 || !header.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            return java.util.Optional.empty();
+        }
+        byte[] presented = HexFormat.of().parseHex(Hashes.sha256Hex(header.substring(7).trim().getBytes(StandardCharsets.UTF_8)));
+        LintProperties.Client match = null;
+        for (LintProperties.Client c : clients) {
+            if (c.tokenSha256() != null && c.tokenSha256().length() == 64
+                    && MessageDigest.isEqual(presented, HexFormat.of().parseHex(c.tokenSha256())) && match == null) {
+                match = c;
+            }
+        }
+        return java.util.Optional.ofNullable(match);
+    }
+
     static final class BearerFilter extends OncePerRequestFilter {
         private final List<LintProperties.Client> clients;
 
@@ -66,19 +89,11 @@ public class SecurityConfig {
 
         @Override
         protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
-            String h = req.getHeader("Authorization");
-            if (h != null && h.regionMatches(true, 0, "Bearer ", 0, 7)) {
-                byte[] presented = HexFormat.of().parseHex(Hashes.sha256Hex(h.substring(7).trim().getBytes(StandardCharsets.UTF_8)));
-                for (LintProperties.Client c : clients) {
-                    if (c.tokenSha256() != null && c.tokenSha256().length() == 64
-                            && MessageDigest.isEqual(presented, HexFormat.of().parseHex(c.tokenSha256()))) {
-                        var auth = new UsernamePasswordAuthenticationToken(c.id(), null,
-                                c.roles().stream().map(r -> new SimpleGrantedAuthority("ROLE_" + r)).toList());
-                        SecurityContextHolder.getContext().setAuthentication(auth);
-                        break;
-                    }
-                }
-            }
+            authenticate(req.getHeader("Authorization"), clients).ifPresent(c -> {
+                var auth = new UsernamePasswordAuthenticationToken(c.id(), null,
+                        c.roles().stream().map(r -> new SimpleGrantedAuthority("ROLE_" + r)).toList());
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            });
             chain.doFilter(req, res);
         }
     }

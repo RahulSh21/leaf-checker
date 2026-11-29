@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Each exclusion is reviewed in docs/VAPT_REPORT.md. Keep this list short. -->
+<FindBugsFilter>
+  <!-- Test fixture generator and synthetic PKI builders: not shipped in the service image -->
+  <Match><Package name="nixi.leafchecker.testkit"/></Match>
+  <!-- Records/immutable carriers expose byte[]/List fields by design; callers treat them as read-only (EI_EXPOSE_REP*) -->
+  <Match><Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/></Match>
+</FindBugsFilter>

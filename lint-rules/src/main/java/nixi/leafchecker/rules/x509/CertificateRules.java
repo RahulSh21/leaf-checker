@@ -626,7 +626,10 @@ public final class CertificateRules {
                 if (cns.length > 1) {
                     return RuleResult.fail("subject contains more than one commonName");
                 }
-                String cn = ASN1String.class.cast(cns[0].getFirst().getValue()).getString();
+                if (!(cns[0].getFirst().getValue() instanceof ASN1String cnValue)) {
+                    return RuleResult.fail("subject commonName is not a string type");
+                }
+                String cn = cnValue.getString();
                 Set<String> values = new HashSet<>();
                 for (GeneralName gn : CertUtil.san(c).orElse(new GeneralName[0])) {
                     if (gn.getTagNo() == GeneralName.dNSName) {
@@ -1088,17 +1091,16 @@ public final class CertificateRules {
                         mailboxes++;
                         v.addAll(NameChecks.asciiMailboxProblems(ASN1IA5String.getInstance(gn.getName()).getString()));
                     } else if (gn.getTagNo() == GeneralName.otherName) {
-                        ASN1Sequence on = ASN1Sequence.getInstance(gn.getName());
-                        if (CertUtil.oid(on.getObjectAt(0)).equals(CertUtil.SMTP_UTF8_MAILBOX)) {
+                        CertUtil.OtherName on = CertUtil.otherName(gn);
+                        if (on.typeId().equals(CertUtil.SMTP_UTF8_MAILBOX)) {
                             mailboxes++;
-                            ASN1Primitive inner = ASN1TaggedObject.getInstance(on.getObjectAt(1)).getExplicitBaseObject().toASN1Primitive();
-                            if (!(inner instanceof ASN1UTF8String u)) {
+                            if (!(on.value() instanceof ASN1UTF8String u)) {
                                 v.add("SmtpUTF8Mailbox must be a UTF8String");
                             } else {
                                 v.addAll(NameChecks.smtpUtf8MailboxProblems(u.getString()));
                             }
                         } else if (!ctx.params().getBool("allowOtherNameTypes", false)) {
-                            v.add("otherName of type " + CertUtil.oid(on.getObjectAt(0)) + " is not permitted in this generation");
+                            v.add("otherName of type " + on.typeId() + " is not permitted in this generation");
                         }
                     } else if (gn.getTagNo() != GeneralName.directoryName) {
                         v.add("GeneralName type [" + gn.getTagNo() + "] is not permitted in an S/MIME subjectAltName");

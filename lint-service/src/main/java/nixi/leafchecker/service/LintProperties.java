@@ -29,7 +29,20 @@ public record LintProperties(
         String approvalKeyFile,
         boolean allowEphemeralApprovalKey,
         String auditFile,
-        List<Client> clients) {
+        List<Client> clients,
+        int maxCrlBytes,
+        int maxUnauthenticatedRequestBytes,
+        int rateLimitPerMinute,
+        int rateLimitBurst,
+        int unauthenticatedRateLimitPerMinute) {
+
+    public int effectiveMaxCrlBytes() {
+        return maxCrlBytes > 0 ? maxCrlBytes : maxArtifactBytes;
+    }
+
+    public int effectiveMaxUnauthenticatedRequestBytes() {
+        return maxUnauthenticatedRequestBytes > 0 ? maxUnauthenticatedRequestBytes : 4096;
+    }
 
     /** @param tokenSha256 hex SHA-256 of the bearer token; roles from {LINT, APPROVE, REPLAY, ADMIN} */
     public record Client(String id, String tokenSha256, Set<String> roles) {}

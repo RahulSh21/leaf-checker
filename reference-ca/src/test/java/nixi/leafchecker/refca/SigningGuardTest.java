@@ -28,6 +28,7 @@ class SigningGuardTest {
         Map<String, Object> c = new TreeMap<>(Map.of("iat", NOW.getEpochSecond(), "nbf", NOW.getEpochSecond(), "exp", NOW.getEpochSecond() + 300,
                 "tbsSha256", Hashes.sha256Hex(TBS), "artifactType", "CERTIFICATE", "signerCertSha256", SIGNER, "phase", "PRE_SIGN",
                 "profileId", "p1", "activation", "PRODUCTION"));
+        c.put("jti", java.util.UUID.randomUUID().toString());
         c.putAll(overrides);
         return new ApprovalSigner(k.getPrivate(), k.getPublic()).sign(new ApprovalClaims(c));
     }
@@ -60,5 +61,44 @@ class SigningGuardTest {
         String forged = t.substring(0, t.indexOf('.')) + "." + (sig.charAt(0) == 'A' ? 'B' : 'A') + sig.substring(1);
         assertThatThrownBy(() -> g.check(forged, TBS, "CERTIFICATE", SIGNER, "p1")).isInstanceOf(SigningGuard.Refused.class);
         assertThatThrownBy(() -> g.check("garbage", TBS, "CERTIFICATE", SIGNER, "p1")).isInstanceOf(SigningGuard.Refused.class);
+    }
+
+    @Test
+    void approvalSignsAtMostOnce() throws Exception {
+        SigningGuard g = guard(NOW);
+        String t = token(K, Map.of());
+        assertThat(g.sign(t, TBS, "CERTIFICATE", SIGNER, "p1", null, (key, tbs) -> new byte[]{1})).containsExactly(1);
+        assertThatThrownBy(() -> g.sign(t, TBS, "CERTIFICATE", SIGNER, "p1", null, (key, tbs) -> new byte[]{1})).hasMessageContaining("already used");
+        // a token without jti is refused
+        Map<String, Object> noJti = new java.util.HashMap<>();
+        noJti.put("jti", "");
+        assertThatThrownBy(() -> g.check(token(K, noJti), TBS, "CERTIFICATE", SIGNER, "p1")).hasMessageContaining("jti");
+    }
+
+    @Test
+    void concurrentReuseSignsOnce() throws Exception {
+        SigningGuard g = guard(NOW);
+        String t = token(K, Map.of());
+        java.util.concurrent.atomic.AtomicInteger signed = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        try (var ex = java.util.concurrent.Executors.newFixedThreadPool(16)) {
+            List<java.util.concurrent.Future<?>> f = new java.util.ArrayList<>();
+            for (int i = 0; i < 32; i++) {
+                f.add(ex.submit(() -> {
+                    go.await();
+                    try {
+                        g.sign(t, TBS, "CERTIFICATE", SIGNER, "p1", null, (key, tbs) -> { signed.incrementAndGet(); return new byte[]{1}; });
+                    } catch (SigningGuard.Refused e) {
+                        // expected for all but one
+                    }
+                    return null;
+                }));
+            }
+            go.countDown();
+            for (var x : f) {
+                x.get();
+            }
+        }
+        assertThat(signed.get()).isEqualTo(1);
     }
 }

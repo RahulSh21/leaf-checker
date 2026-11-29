@@ -25,6 +25,7 @@
     <module>lint-service</module>
     <module>lint-cli</module>
     <module>reference-ca</module>
+    <module>coverage-report</module>
   </modules>
 
   <properties>
@@ -36,6 +37,8 @@
     <picocli.version>4.7.7</picocli.version>
     <!-- Real-engine integration tests run only when -Dengine.url=... is supplied -->
     <engine.url></engine.url>
+    <jacoco.version>0.8.16</jacoco.version>
+    <argLine></argLine>
   </properties>
 
   <dependencyManagement>
@@ -75,6 +78,7 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>
+            <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
             <systemPropertyVariables>
               <engine.url>${engine.url}</engine.url>
             </systemPropertyVariables>
@@ -101,6 +105,87 @@
           </execution>
         </executions>
       </plugin>
+      <!-- Line/branch coverage; aggregated in coverage-report and gated by scripts/coverage-gate.py -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution><id>prepare</id><goals><goal>prepare-agent</goal></goals></execution>
+          <execution><id>report</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
+        </executions>
+      </plugin>
+      <!-- CycloneDX software bill of materials for every module and the aggregate (target/bom.json) -->
+      <plugin>
+        <groupId>org.cyclonedx</groupId>
+        <artifactId>cyclonedx-maven-plugin</artifactId>
+        <version>2.9.3</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>makeAggregateBom</goal></goals>
+          </execution>
+        </executions>
+        <configuration>
+          <projectType>application</projectType>
+          <outputFormat>all</outputFormat>
+          <outputName>bom</outputName>
+          <includeTestScope>false</includeTestScope>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- Static security analysis: ./mvnw -Psecurity verify (SpotBugs + FindSecBugs, fails on medium+ findings) -->
+    <profile>
+      <id>security</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>com.github.spotbugs</groupId>
+            <artifactId>spotbugs-maven-plugin</artifactId>
+            <version>4.10.5.0</version>
+            <configuration>
+              <effort>Max</effort>
+              <threshold>Medium</threshold>
+              <failOnError>true</failOnError>
+              <xmlOutput>true</xmlOutput>
+              <excludeFilterFile>${maven.multiModuleProjectDirectory}/config/spotbugs-exclude.xml</excludeFilterFile>
+              <plugins>
+                <plugin><groupId>com.h3xstream.findsecbugs</groupId><artifactId>findsecbugs-plugin</artifactId><version>1.14.0</version></plugin>
+              </plugins>
+            </configuration>
+            <executions><execution><phase>verify</phase><goals><goal>check</goal></goals></execution></executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <!-- Mutation testing: ./mvnw -Pmutation -pl lint-rules,lint-linking,lint-engine verify -->
+    <profile>
+      <id>mutation</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-maven</artifactId>
+            <version>1.30.2</version>
+            <dependencies>
+              <dependency><groupId>org.pitest</groupId><artifactId>pitest-junit5-plugin</artifactId><version>1.2.3</version></dependency>
+            </dependencies>
+            <configuration>
+              <targetClasses><param>nixi.leafchecker.*</param></targetClasses>
+              <excludedTestClasses><param>*RealEngineIT</param></excludedTestClasses>
+              <threads>4</threads>
+              <outputFormats><param>XML</param><param>HTML</param></outputFormats>
+              <timestampedReports>false</timestampedReports>
+              <mutationThreshold>${mutation.threshold}</mutationThreshold>
+            </configuration>
+            <executions><execution><phase>verify</phase><goals><goal>mutationCoverage</goal></goals></execution></executions>
+          </plugin>
+        </plugins>
+      </build>
+      <properties><mutation.threshold>0</mutation.threshold></properties>
+    </profile>
+  </profiles>
 </project>

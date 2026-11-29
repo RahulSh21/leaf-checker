@@ -20,12 +20,14 @@ public record IssuerResolution(Status status, IssuerContext issuer, String messa
         /** More than one distinct key could be the signer and nothing disambiguates: cannot complete. */
         AMBIGUOUS,
         /** Required linking input (e.g. target certificate) missing: cannot complete. */
-        MISSING_INPUT
+        MISSING_INPUT,
+        /** The artifact's linking data (e.g. authorityKeyIdentifier) is malformed: confirmed violation. */
+        MALFORMED
     }
 
     public boolean blocking() {
         return switch (status) {
-            case NOT_FOUND, SIGNER_MISMATCH, NOT_AUTHORIZED, OUTSIDE_WINDOW -> true;
+            case NOT_FOUND, SIGNER_MISMATCH, NOT_AUTHORIZED, OUTSIDE_WINDOW, MALFORMED -> true;
             default -> false;
         };
     }

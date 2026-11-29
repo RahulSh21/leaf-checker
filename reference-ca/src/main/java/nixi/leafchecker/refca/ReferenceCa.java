@@ -102,6 +102,7 @@ public final class ReferenceCa implements Callable<Integer> {
             step("CA refuses approval for a different profile", "REFUSED", trySign(guard, preApproval, preTbs, "PRECERTIFICATE", signer, "synthetic-demo-code-signing-ov", fx.g2Key), "");
 
             byte[] precert = guard.sign(preApproval, preTbs, "PRECERTIFICATE", signer, tls, fx.g2Key, DemoFixtures::signWith);
+            step("CA refuses to reuse a consumed approval", "REFUSED", trySign(guard, preApproval, preTbs, "PRECERTIFICATE", signer, tls, fx.g2Key), "");
             r = lint.lint("PRECERTIFICATE", "POST_SIGN", precert, tls, signer, Map.of("approvalToken", preApproval), false);
             step("precert POST_SIGN lint (before CT submission)", "PASS", r.verdict(), blocking(r));
             if (r.verdict().equals("PASS")) {

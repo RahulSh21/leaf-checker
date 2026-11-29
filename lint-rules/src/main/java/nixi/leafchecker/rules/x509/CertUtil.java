@@ -37,12 +37,34 @@ public final class CertUtil {
 
     private CertUtil() {}
 
+    /** Parses an extension value; empty, truncated or trailing-data values are malformed (IllegalArgumentException). */
     public static ASN1Primitive parse(byte[] value) {
+        if (value == null || value.length == 0) {
+            throw new IllegalArgumentException("empty extension value");
+        }
         try {
-            return ASN1Primitive.fromByteArray(value);
+            ASN1Primitive p = ASN1Primitive.fromByteArray(value);
+            if (p == null) {
+                throw new IllegalArgumentException("malformed extension value");
+            }
+            return p;
         } catch (IOException e) {
             throw new IllegalArgumentException("malformed extension value", e);
         }
+    }
+
+    /** otherName ::= SEQUENCE { type-id OBJECT IDENTIFIER, value [0] EXPLICIT ANY } (RFC 5280 4.2.1.6). */
+    public record OtherName(String typeId, ASN1Primitive value) {}
+
+    /** Validates and splits an otherName GeneralName; malformed structures throw IllegalArgumentException. */
+    public static OtherName otherName(org.bouncycastle.asn1.x509.GeneralName gn) {
+        if (!(gn.getName() instanceof org.bouncycastle.asn1.ASN1Sequence seq) || seq.size() != 2
+                || !(seq.getObjectAt(0) instanceof ASN1ObjectIdentifier type)
+                || !(seq.getObjectAt(1) instanceof org.bouncycastle.asn1.ASN1TaggedObject tagged)
+                || tagged.getTagNo() != 0 || !tagged.isExplicit()) {
+            throw new IllegalArgumentException("malformed otherName (expected SEQUENCE { OID, [0] EXPLICIT value })");
+        }
+        return new OtherName(type.getId(), tagged.getExplicitBaseObject().toASN1Primitive());
     }
 
     public static Optional<ASN1Primitive> value(ParsedCertificate c, String oid) {

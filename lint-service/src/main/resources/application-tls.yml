@@ -1,0 +1,20 @@
+# Activate with SPRING_PROFILES_ACTIVE=tls. Terminates TLS in the service itself (TLS 1.3/1.2 only) and, with
+# NIXI_LINT_TLS_CLIENT_AUTH=need, requires a client certificate issued by NIXI_LINT_TLS_CLIENT_CA (mTLS).
+# Bearer tokens are still required on top of mTLS. PEM files are mounted read-only (see deploy/k8s).
+server:
+  ssl:
+    bundle: leaf-checker-server
+    client-auth: ${NIXI_LINT_TLS_CLIENT_AUTH:none}
+    enabled-protocols: TLSv1.3,TLSv1.2
+    ciphers: TLS_AES_256_GCM_SHA384,TLS_AES_128_GCM_SHA256,TLS_CHACHA20_POLY1305_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+spring:
+  ssl:
+    bundle:
+      pem:
+        leaf-checker-server:
+          reload-on-update: true
+          keystore:
+            certificate: ${NIXI_LINT_TLS_CERT:file:/etc/leaf-checker/tls/tls.crt}
+            private-key: ${NIXI_LINT_TLS_KEY:file:/etc/leaf-checker/tls/tls.key}
+          truststore:
+            certificate: ${NIXI_LINT_TLS_CLIENT_CA:file:/etc/leaf-checker/tls/client-ca.crt}

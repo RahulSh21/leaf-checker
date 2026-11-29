@@ -91,7 +91,7 @@ public final class DecisionEngine {
         this.approvalSigner = approvalSigner;
         this.approvalVerifier = approvalVerifier;
         this.audit = audit;
-        this.decoder = new ArtifactDecoder(settings.maxArtifactBytes());
+        this.decoder = new ArtifactDecoder(settings.maxArtifactBytes(), settings.maxCrlBytes());
     }
 
     public PolicyStore policies() {
@@ -119,8 +119,31 @@ public final class DecisionEngine {
                 + diff.getSeconds() + " s (max " + settings.maxClockSkew().getSeconds() + " s); historic evaluation requires the REPLAY role");
     }
 
+    /**
+     * Evaluates a request. Request errors propagate as {@link RequestException}; any other failure inside the evaluation
+     * (a defect in a parser or rule) becomes an INDETERMINATE decision with signing held, never an unhandled error.
+     */
     public LintDecision evaluate(LintRequest req, Caller caller) {
         long started = System.nanoTime();
+        try {
+            return evaluateUnguarded(req, caller, started);
+        } catch (RequestException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            LOG.error("evaluation failed unexpectedly: {}", e.toString());
+            PolicySnapshot snap = policies.current();
+            Profile profile = snap.profile(req.profileId()).orElseThrow(() -> e);
+            Instant now = clock.instant();
+            List<String> indeterminate = new ArrayList<>(List.of("internal evaluation error: " + e.getClass().getSimpleName()));
+            List<LintDecision.CheckOutcome> checks = new ArrayList<>(List.of(new LintDecision.CheckOutcome("PLATFORM-EVALUATION", null, "platform",
+                    null, "FATAL", true, "INDETERMINATE", List.of(e.getClass().getSimpleName()), null, null)));
+            return finish(UUID.randomUUID().toString(), Verdict.INDETERMINATE, profile, snap, new Resolved(now, "TRUSTED_CLOCK"), now,
+                    new LintDecision.ArtifactInfo(req.artifact().declaredType().name(), req.artifact().form().name(), req.phase().name(), null, null,
+                            Hashes.sha256Hex(req.artifact().original()), 0), null, checks, new ArrayList<>(), new ArrayList<>(), indeterminate, req, null, caller, started);
+        }
+    }
+
+    private LintDecision evaluateUnguarded(LintRequest req, Caller caller, long started) {
         Instant deadline = clock.instant().plus(settings.requestDeadline());
         PolicySnapshot snap = policies.current(); // immutable for the whole request
         if (!caller.has(Caller.LINT)) {
@@ -410,6 +433,14 @@ public final class DecisionEngine {
             // Malformed content inside a structurally valid artifact is a confirmed defect for that rule; anything else cannot complete.
             if (e instanceof IllegalArgumentException) {
                 return out.apply(RuleResult.fail("malformed content: " + e.getMessage()));
+            }
+            if (e instanceof IllegalStateException && e.getStackTrace().length > 0 && e.getStackTrace()[0].getClassName().startsWith("org.bouncycastle.asn1.")) {
+                // the ASN.1 library rejected an inner encoding of the artifact (e.g. a malformed implicit tag)
+                return out.apply(RuleResult.fail("malformed content: " + e.getMessage()));
+            }
+            if (e instanceof ClassCastException) {
+                // an ASN.1 element of an unexpected type inside a structurally valid artifact (e.g. INTEGER where a string is required)
+                return out.apply(RuleResult.fail("malformed content: unexpected ASN.1 type"));
             }
             LOG.warn("rule {} could not complete: {}", d.id(), e.toString());
             return out.apply(RuleResult.indeterminate("rule could not complete: " + e.getClass().getSimpleName() + ": " + e.getMessage()));

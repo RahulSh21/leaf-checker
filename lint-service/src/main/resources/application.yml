@@ -11,6 +11,7 @@ server:
   shutdown: graceful
   tomcat:
     max-swallow-size: 1MB
+    max-http-form-post-size: 0
     threads:
       max: 64
     accept-count: 50
@@ -46,8 +47,16 @@ nixi:
     request-deadline: ${NIXI_LINT_REQUEST_DEADLINE:20s}
     max-concurrent: ${NIXI_LINT_MAX_CONCURRENT:16}
     queue-wait: ${NIXI_LINT_QUEUE_WAIT:2s}
-    max-request-bytes: 262144
+    # Certificates, precertificates and OCSP responses: 64 KiB DER. CRLs: 8 MiB DER (JSON body carries base64, ~4/3).
+    max-request-bytes: ${NIXI_LINT_MAX_REQUEST_BYTES:12582912}
     max-artifact-bytes: 65536
+    max-crl-bytes: ${NIXI_LINT_MAX_CRL_BYTES:8388608}
+    # Bodies without a valid bearer token are refused above this size before being buffered.
+    max-unauthenticated-request-bytes: 4096
+    # Per-client token bucket (requests/minute, burst) and per-remote-address limit for unauthenticated requests. 0 = off.
+    rate-limit-per-minute: ${NIXI_LINT_RATE_LIMIT_PER_MINUTE:1200}
+    rate-limit-burst: ${NIXI_LINT_RATE_LIMIT_BURST:200}
+    unauthenticated-rate-limit-per-minute: ${NIXI_LINT_UNAUTH_RATE_LIMIT_PER_MINUTE:60}
     max-clock-skew: 5m
     approval-ttl: 5m
     post-sign-grace: 10m

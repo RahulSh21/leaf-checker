@@ -16,14 +16,22 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-/** Rejects request bodies larger than {@code nixi.lint.max-request-bytes} (413) before any parsing. */
+/**
+ * Rejects request bodies larger than {@code nixi.lint.max-request-bytes} (413) before any parsing. Requests without a
+ * valid bearer token get only {@code nixi.lint.max-unauthenticated-request-bytes}, so unauthenticated callers cannot
+ * make the service buffer large bodies.
+ */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestLimitFilter extends OncePerRequestFilter {
-    private final int max;
+    private final int authenticatedMax;
+    private final int unauthenticatedMax;
+    private final java.util.List<LintProperties.Client> clients;
 
     public RequestLimitFilter(LintProperties p) {
-        this.max = p.maxRequestBytes();
+        this.authenticatedMax = p.maxRequestBytes();
+        this.unauthenticatedMax = Math.min(p.effectiveMaxUnauthenticatedRequestBytes(), p.maxRequestBytes());
+        this.clients = p.clients() == null ? java.util.List.of() : p.clients();
     }
 
     @Override
@@ -32,6 +40,7 @@ public class RequestLimitFilter extends OncePerRequestFilter {
             chain.doFilter(req, res);
             return;
         }
+        int max = SecurityConfig.authenticate(req.getHeader("Authorization"), clients).isPresent() ? authenticatedMax : unauthenticatedMax;
         long declared = req.getContentLengthLong();
         if (declared > max) {
             SecurityConfig.problem(res, 413, "REQUEST_TOO_LARGE", "request body exceeds " + max + " bytes");

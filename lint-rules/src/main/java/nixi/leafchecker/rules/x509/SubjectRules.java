@@ -243,6 +243,9 @@ public final class SubjectRules {
                         v.add("cabfOrganizationIdentifier extension (2.23.140.3.1) MUST be present when organizationIdentifier is present");
                     } else if (m.matches()) {
                         ASN1Sequence s = ASN1Sequence.getInstance(CertUtil.parse(ext.get().value()));
+                        if (s.size() < 3 || s.size() > 4 || (s.size() == 4 && !(s.getObjectAt(2) instanceof ASN1TaggedObject))) {
+                            return RuleResult.fail("cabfOrganizationIdentifier extension is malformed (EVG 9.8.2: 3 or 4 components)");
+                        }
                         String scheme = str(s.getObjectAt(0));
                         String cc = str(s.getObjectAt(1));
                         ASN1Encodable last = s.getObjectAt(s.size() - 1);
@@ -275,9 +278,9 @@ public final class SubjectRules {
                     if (gn.getTagNo() == GeneralName.rfc822Name) {
                         mailboxes.add(ASN1IA5String.getInstance(gn.getName()).getString().toLowerCase(Locale.ROOT));
                     } else if (gn.getTagNo() == GeneralName.otherName) {
-                        ASN1Sequence on = ASN1Sequence.getInstance(gn.getName());
-                        if (CertUtil.oid(on.getObjectAt(0)).equals(CertUtil.SMTP_UTF8_MAILBOX)) {
-                            mailboxes.add(str(ASN1TaggedObject.getInstance(on.getObjectAt(1)).getExplicitBaseObject()).toLowerCase(Locale.ROOT));
+                        CertUtil.OtherName on = CertUtil.otherName(gn);
+                        if (on.typeId().equals(CertUtil.SMTP_UTF8_MAILBOX)) {
+                            mailboxes.add(str(on.value()).toLowerCase(Locale.ROOT));
                         }
                     }
                 }

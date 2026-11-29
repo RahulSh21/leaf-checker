@@ -38,6 +38,15 @@ public final class IssuerResolver {
 
     public IssuerResolution resolve(IssuerBundle bundle, ParsedArtifact artifact, String profileId, Instant time,
                                     Optional<String> declaredSignerSha256, Optional<ParsedCertificate> target) {
+        try {
+            return resolveUnchecked(bundle, artifact, profileId, time, declaredSignerSha256, target);
+        } catch (IllegalArgumentException | IllegalStateException | ClassCastException e) {
+            return new IssuerResolution(IssuerResolution.Status.MALFORMED, null, "linking data is malformed: " + e.getMessage());
+        }
+    }
+
+    private IssuerResolution resolveUnchecked(IssuerBundle bundle, ParsedArtifact artifact, String profileId, Instant time,
+                                              Optional<String> declaredSignerSha256, Optional<ParsedCertificate> target) {
         byte[] issuerDer;
         byte[] keyId;
         switch (artifact) {

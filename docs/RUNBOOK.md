@@ -22,6 +22,9 @@
 
 ## Kubernetes
 
+Step-by-step deployment and acceptance testing: [KUBERNETES_DEPLOYMENT_AND_TESTING.md](KUBERNETES_DEPLOYMENT_AND_TESTING.md).
+Real CT log list: [CT_LOG_LIST.md](CT_LOG_LIST.md).
+
 `deploy/k8s/` (kustomize) deploys both components into a namespace that enforces the **restricted** Pod Security
 Standard: non-root UIDs (10001 service, 10002 engine), read-only root filesystems, all capabilities dropped,
 seccomp `RuntimeDefault`, no service-account token, and PodDisruptionBudgets. Network policies are default-deny:

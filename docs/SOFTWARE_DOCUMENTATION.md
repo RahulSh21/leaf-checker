@@ -661,6 +661,8 @@ shows how.
 | [../README.md](../README.md) | Quick start |
 | [INSTALLATION_AND_USAGE.md](INSTALLATION_AND_USAGE.md) | Installation (online, offline, Kubernetes), onboarding a subordinate CA or a root CA, workflow integration, troubleshooting |
 | [../LICENSE](../LICENSE) | Commercial licence |
+| [KUBERNETES_DEPLOYMENT_AND_TESTING.md](KUBERNETES_DEPLOYMENT_AND_TESTING.md) | Kubernetes deployment, staging acceptance test (`scripts/k8s-acceptance-test.sh`), soak, production, canaries |
+| [CT_LOG_LIST.md](CT_LOG_LIST.md) | Why and how to install and maintain the real CT log list |
 | [COVERAGE_MATRIX.md](COVERAGE_MATRIX.md) | Profile inventory: hierarchy, issuer, OIDs, sources, phases, authorization and implementation status, missing evidence (generated) |
 | [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md) | Requirement-to-rule mapping and obligations needing external evidence (generated) |
 | [SOURCES.md](SOURCES.md) | Source documents, revisions, access status |

@@ -153,6 +153,10 @@ ingress in front of it, or enable the `tls` profile.
 
 ### A6. Kubernetes
 
+The complete step-by-step procedure (build and push, overlays, secrets, staging deployment, the acceptance test with
+its expected output, the soak test, production with mTLS, canaries, operations) is in
+**[KUBERNETES_DEPLOYMENT_AND_TESTING.md](KUBERNETES_DEPLOYMENT_AND_TESTING.md)**. In short:
+
 1. Build a policy image, so the policy is immutable and pinned by digest. The image *replaces* the built-in demo
    policy; a plain `COPY` would merge into it:
 

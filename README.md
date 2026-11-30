@@ -40,6 +40,17 @@ The service is a Spring Boot REST API with a CLI. A reference CA integration ver
 > (online, offline or Kubernetes), onboard your CA hierarchy as a **subordinate (issuing) CA** or as the **root CA**
 > itself, integrate the signing workflow, and troubleshoot. The quick start below runs the synthetic demo only.
 
+## Before you sell Leaf Checker, these are the open items:
+
+| # | Item | Why it matters | How to close it |
+|---|---|---|---|
+| 1 | **Complete the licence** | `LICENSE` is a commercial licence template with placeholders | Fill in `[LICENSOR LEGAL NAME]`, `[ADDRESS]`, `[CITY]`, `[CONTACT E-MAIL]` and the optional territory (section 11.1), have a lawyer review it, and prepare an Order Form template (scope, term, fees, support). See [docs/LICENSING.md](docs/LICENSING.md) |
+| 2 | **Independent security audit** | The VAPT in [docs/VAPT_REPORT.md](docs/VAPT_REPORT.md) is a self-assessment | Commission a **CERT-In empanelled** auditor before a licensed CA uses Leaf Checker in production; give them the VAPT report and `scripts/vapt/run-all.sh` |
+| 3 | **Real Certificate Transparency log list** | The repository ships a SYNTHETIC log list, so real TLS certificates would FAIL the SCT check | Follow [docs/CT_LOG_LIST.md](docs/CT_LOG_LIST.md) once on a machine that can reach `www.gstatic.com`, then weekly |
+| 4 | **GitHub CI** | Since 2026-11-29 every run has been refused before starting: *"recent account payments have failed or your spending limit needs to be increased"* (private repositories use paid Actions minutes) | Fix the payment method or spending limit under GitHub **Settings → Billing and plans**, then run the workflow (Actions → ci → Run workflow, on any branch). All three jobs were reproduced on a clean clone and pass; see [docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md) |
+| 5 | **Staging trial on a real Kubernetes cluster** | The manifests pass the IaC scan, but they have not run on a real cluster (the build sandbox cannot run one) | Follow [docs/KUBERNETES_DEPLOYMENT_AND_TESTING.md](docs/KUBERNETES_DEPLOYMENT_AND_TESTING.md): deploy the staging overlay, run `scripts/k8s-acceptance-test.sh --staging`, then a 24-hour soak |
+| 6 | **Protect `main`** | All work so far was pushed straight to `main` | Enable branch protection (pull request + passing CI required) once CI runs again |
+
 ## What you need
 
 | Requirement | Version | Used for |

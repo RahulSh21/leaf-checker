@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lint-engine
+  namespace: leaf-checker
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: lint-engine
+          resources:
+            requests: { cpu: "1", memory: 2560Mi }

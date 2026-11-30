@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:   # run manually on any branch: Actions > ci > Run workflow, or `gh workflow run ci --ref <branch>`
 permissions:
   contents: read
 concurrency:

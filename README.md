@@ -36,6 +36,10 @@ The service is a Spring Boot REST API with a CLI. A reference CA integration ver
 > clearly marked SYNTHETIC demo profiles can produce approvals, and only in demo mode. This is not a claim of CA
 > compliance. See [docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md).
 
+> **Installing for real?** Follow **[docs/INSTALLATION_AND_USAGE.md](docs/INSTALLATION_AND_USAGE.md)**: install
+> (online, offline or Kubernetes), onboard your CA hierarchy as a **subordinate (issuing) CA** or as the **root CA**
+> itself, integrate the signing workflow, and troubleshoot. The quick start below runs the synthetic demo only.
+
 ## What you need
 
 | Requirement | Version | Used for |
@@ -177,8 +181,9 @@ commission one before production use by a licensed CA.
 | `lint-testkit`, `fixtures/independent` | synthetic PKI builders, OpenSSL-generated oracle fixtures |
 | `deploy/` | Dockerfiles, Compose file, policy (profiles, overlays, issuer bundle), synthetic demo keys |
 | `docs/` | software documentation, coverage and requirement matrices, sources, pinned versions, CLI, runbook, verification report, VAPT report and evidence, licensing |
-| `scripts/` | smoke test, policy generator, matrices, coverage gate, CT log list updater, load test, `vapt/` attack suite and runner |
+| `scripts/` | `policy-admin.py` (issuer bundles and profiles for your CA), smoke test, policy generator, matrices, coverage gate, CT log list updater, load test, `vapt/` attack suite and runner |
 | `deploy/k8s/` | Kubernetes manifests (kustomize) |
+| `LICENSE` | commercial licence for Leaf Checker (third-party components keep their own licences) |
 | `NOTICE` | third-party components used by the lint engine image, with their licences |
 
 ## Documentation
@@ -187,5 +192,6 @@ Start with **[docs/SOFTWARE_DOCUMENTATION.md](docs/SOFTWARE_DOCUMENTATION.md)**:
 request lifecycle, decision and policy models, rules, issuer linking, approvals, API/CLI/configuration reference,
 security, observability, testing and how to extend the system.
 
-Before selling or redistributing, read **[docs/LICENSING.md](docs/LICENSING.md)**. The lint engine image contains
+Leaf Checker is commercial software: see **[LICENSE](LICENSE)**. Before selling or redistributing, read
+**[docs/LICENSING.md](docs/LICENSING.md)**. The lint engine image contains
 GPL-3.0 components, and that document explains the obligations and the distribution options.

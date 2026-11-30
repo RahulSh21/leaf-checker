@@ -659,6 +659,8 @@ shows how.
 | Document | Content |
 |---|---|
 | [../README.md](../README.md) | Quick start |
+| [INSTALLATION_AND_USAGE.md](INSTALLATION_AND_USAGE.md) | Installation (online, offline, Kubernetes), onboarding a subordinate CA or a root CA, workflow integration, troubleshooting |
+| [../LICENSE](../LICENSE) | Commercial licence |
 | [COVERAGE_MATRIX.md](COVERAGE_MATRIX.md) | Profile inventory: hierarchy, issuer, OIDs, sources, phases, authorization and implementation status, missing evidence (generated) |
 | [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md) | Requirement-to-rule mapping and obligations needing external evidence (generated) |
 | [SOURCES.md](SOURCES.md) | Source documents, revisions, access status |

@@ -7,7 +7,7 @@
 
 | Part | What it is | Licence situation |
 |---|---|---|
-| **Leaf Checker Java code** (`lint-*`, `reference-ca`, scripts, policy, docs) | The code in this repository | Yours to license as you choose (proprietary or open source). No licence file is set yet; add one before distribution. |
+| **Leaf Checker Java code** (`lint-*`, `reference-ca`, scripts, policy, docs) | The code in this repository | Proprietary: the commercial licence in [`/LICENSE`](../LICENSE) (`LicenseRef-LeafChecker-Commercial`). Fill in the bracketed placeholders (licensor name, address, city, contact) and have counsel review it before first use. Commercial terms per customer go in the Order Form. |
 | **Java runtime dependencies** (in `leaf-checker-service.jar`) | Spring Boot / Spring Framework, Jackson, Tomcat (embedded), Bouncy Castle, picocli, Micrometer and transitive dependencies | Permissive: Apache-2.0, plus the Bouncy Castle licence (MIT-style). Keep their notices. The exact list, with licences, is in the CycloneDX SBOM (`target/classes/META-INF/sbom/application.cdx.json`, also inside each jar). |
 | **Test-only dependencies** | JUnit (EPL-2.0), AssertJ (Apache-2.0), Jazzer (Apache-2.0) | Used at build time only; not shipped in the jars or images. |
 | **Lint engine container image** (`deploy/lint-engine`) | Built from upstream open-source projects (see `NOTICE`) | **Contains GPL-3.0 components**: pkimetal (the engine), ctlint and dwklint. The other linters are MIT or Apache-2.0. |
@@ -51,7 +51,10 @@ For options A and B, `NOTICE` must be shipped with the product.
 
 ## 4. Things to settle before selling
 
-- **Choose and add a licence** for the Leaf Checker code itself, for example a commercial EULA. Add a `LICENSE` file.
+- **Complete the licence**: `/LICENSE` is a commercial licence template with placeholders (`[LICENSOR LEGAL NAME]`,
+  `[ADDRESS]`, `[CITY]`, `[CONTACT E-MAIL]`, and the optional territory in section 11.1). Section 4 already carves
+  out the GPL and other third-party components. Prepare an Order Form template that states the Licence Scope
+  (deployments, CA hierarchies), the term, fees and support levels.
 - **Trademarks**: the product uses neutral names for the linters. Do not use upstream project names or logos in
   marketing in a way that implies endorsement. `NOTICE` keeps the required attribution.
 - **CA/Browser Forum documents** are only *cited* (section numbers, short requirement summaries), not reproduced. If

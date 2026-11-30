@@ -1,0 +1,228 @@
+LEAF CHECKER COMMERCIAL SOFTWARE LICENCE AGREEMENT
+
+Copyright (c) 2026 [LICENSOR LEGAL NAME]. All rights reserved.
+SPDX-License-Identifier: LicenseRef-LeafChecker-Commercial
+
+This Leaf Checker Commercial Software Licence Agreement (the "Agreement") is between [LICENSOR LEGAL NAME], a
+[company type] incorporated in [country], with its registered office at [ADDRESS] ("Licensor"), and the person or
+entity that has accepted an Order Form referencing this Agreement ("Licensee"). By installing, copying or using the
+Software, Licensee agrees to this Agreement. If Licensee does not agree, it must not install, copy or use the Software.
+
+1. DEFINITIONS
+
+1.1 "Software" means the Leaf Checker software in source and object code form, including the lint service, decision
+    engine, command-line tools, reference CA integration, policy files, scripts, container build files, deployment
+    manifests and Documentation, together with any updates Licensor provides under this Agreement. "Software"
+    excludes Third-Party Components.
+1.2 "Documentation" means the user, installation and operations documentation Licensor supplies with the Software.
+1.3 "Third-Party Components" means software owned by third parties and supplied with, or retrieved by the build files
+    of, the Software under their own licences, including the external lint engine container and the linters it
+    contains, and the open-source libraries listed in the NOTICE file and the software bill of materials (SBOM).
+1.4 "Order Form" means the order, quotation, statement of work or purchase document accepted by both parties that
+    identifies the Software, the Licence Scope, the Subscription Term and the fees.
+1.5 "Licence Scope" means the limits stated in the Order Form, for example the number of production deployments,
+    service instances, certification authority (CA) hierarchies or issuing CAs, and the permitted environments.
+    If the Order Form is silent, the Licence Scope is one production deployment and one non-production (test or
+    staging) deployment, for one CA hierarchy operated by Licensee.
+1.6 "Subscription Term" means the period stated in the Order Form, or, if none is stated, twelve (12) months from
+    delivery.
+1.7 "Affiliate" means an entity that controls, is controlled by, or is under common control with a party, where
+    "control" means ownership of more than fifty percent (50%) of the voting interests.
+
+2. LICENCE GRANT
+
+2.1 Subject to this Agreement and to payment of the fees, Licensor grants Licensee, for the Subscription Term, a
+    non-exclusive, non-transferable, non-sublicensable licence to install, run and use the Software within the
+    Licence Scope, solely for Licensee's internal business purposes, including checking certificates,
+    precertificates, certificate revocation lists and OCSP responses that Licensee or its Affiliates issue.
+2.2 Licensee may (a) make a reasonable number of copies of the Software for backup, disaster recovery, testing and
+    staging; (b) modify the policy files, configuration and deployment manifests for its own deployments; and
+    (c) where Licensor has delivered source code, modify the source code solely for Licensee's internal use. Licensor
+    has no obligation to support modified Software (section 7.3).
+2.3 Licensee may permit its employees and contractors, and those of its Affiliates within the Licence Scope, to use
+    the Software on Licensee's behalf. Licensee is responsible for their compliance with this Agreement.
+2.4 Evaluation. If the Order Form designates an evaluation licence, or no fees are payable, the licence is limited to
+    non-production evaluation for thirty (30) days (or the period stated in the Order Form). The Software is then
+    provided "AS IS" without warranty, support or indemnity, and Licensor's total liability is limited to
+    INR 10,000 (ten thousand Indian Rupees).
+
+3. RESTRICTIONS
+
+Except as expressly permitted by this Agreement or by applicable law that cannot be excluded, Licensee must not:
+(a) sell, resell, rent, lease, lend, distribute, publish or sublicense the Software, or make it available to any third
+    party, including as a hosted, managed or software-as-a-service offering, unless the Order Form expressly permits it;
+(b) use the Software outside the Licence Scope, or after the Subscription Term ends;
+(c) decompile, disassemble or reverse engineer the object code, except to the extent applicable law expressly
+    permits this despite this restriction;
+(d) remove or alter any copyright, licence, attribution or proprietary notice, including the NOTICE file;
+(e) circumvent any licence key, usage limit or technical protection measure;
+(f) use the Software, its outputs or Licensor's name to represent that any certificate, CA, policy or practice is
+    certified, audited or approved as compliant with any standard, regulation or trust programme (section 6);
+(g) use the Software to build a competing product, or publish benchmark results without Licensor's prior written
+    consent; or
+(h) use the Software in violation of applicable law, including export control and sanctions laws.
+
+4. THIRD-PARTY COMPONENTS
+
+4.1 Third-Party Components are licensed to Licensee under their own licence terms (see the NOTICE file and the SBOM),
+    not under this Agreement. Some are licensed under the GNU General Public License version 3 (GPL-3.0), including
+    the external lint engine and some of its linters.
+4.2 Nothing in this Agreement limits Licensee's rights under, or grants Licensor rights that conflict with, the
+    licence of any Third-Party Component. Where such a licence requires it, Licensor will provide, or offer in
+    writing, the corresponding source code of Third-Party Components that Licensor distributes to Licensee.
+4.3 The Software communicates with the external lint engine as a separate program over a network interface. The
+    restrictions in section 3 apply to the Software only, not to Third-Party Components.
+4.4 Licensor provides no warranty, support or indemnity for Third-Party Components, except to the extent Licensor
+    expressly agrees otherwise in the Order Form.
+
+5. OWNERSHIP
+
+5.1 The Software is licensed, not sold. Licensor and its licensors retain all right, title and interest, including
+    all intellectual property rights, in and to the Software and all copies, modifications by Licensor and
+    derivative works. No rights are granted except as expressly stated in this Agreement.
+5.2 Licensee owns its data, including certificates, policy content it authors, issuer bundles, audit logs and lint
+    decisions ("Licensee Data"). The Software runs on Licensee's infrastructure; Licensor receives no Licensee Data
+    unless Licensee chooses to send it (for example in a support request).
+5.3 If Licensee provides suggestions or feedback, Licensor may use them without obligation, provided Licensor does not
+    identify Licensee or disclose Licensee's Confidential Information.
+
+6. NO COMPLIANCE CERTIFICATION; LICENSEE RESPONSIBILITIES
+
+6.1 The Software performs automated technical checks and produces decisions (PASS, FAIL or INDETERMINATE) based on
+    the policy configured by Licensee. These are engineering controls. They are not an audit, certification,
+    accreditation or legal opinion, and do not establish compliance with the CA/Browser Forum Baseline Requirements
+    or other guidelines, any root store or trust programme policy, the Information Technology Act, 2000 and rules or
+    guidelines issued under it, or any other law, regulation or standard.
+6.2 Licensee remains solely responsible for: (a) its certificate policies, certification practice statements and
+    certificate profiles; (b) configuring the Software's policy, issuer bundles, trusted CT log lists and
+    activation decisions, and keeping them current; (c) identity, domain, organisation and mailbox validation;
+    (d) protection of CA private keys and of the approval signing key; (e) every decision to sign, issue, publish
+    or revoke; and (f) its own security testing, audits and regulatory obligations.
+6.3 Licensee must review and approve every engine waiver, profile activation and policy change before production
+    use. Placeholder approvals supplied with the Software are not approvals by Licensor or by any authority.
+6.4 The synthetic demonstration keys, certificates and CT logs included with the Software are published test material
+    and must never be used for any real issuance or trust decision.
+
+7. SUPPORT AND UPDATES
+
+7.1 During the Subscription Term, Licensor will provide the support and updates described in the Order Form. If the
+    Order Form is silent: e-mail support during Licensor's business hours (Indian Standard Time) with commercially
+    reasonable efforts to respond within two (2) business days, plus updates that Licensor makes generally available
+    to its licensees, including updates to policy content for new revisions of the governing documents, where
+    Licensor elects to provide them.
+7.2 Licensee is responsible for installing updates, for testing them in a non-production environment before
+    production use, and for maintaining supported versions of the runtime environment (Java, container runtime,
+    orchestration platform).
+7.3 Licensor has no support obligation for (a) Software modified by anyone other than Licensor, (b) use outside the
+    Documentation or Licence Scope, (c) versions older than the two most recent minor releases, or (d) problems
+    caused by Third-Party Components, Licensee's infrastructure or Licensee's policy configuration.
+
+8. FEES, TAXES AND AUDIT
+
+8.1 Licensee will pay the fees in the Order Form, within thirty (30) days of invoice unless the Order Form states
+    otherwise. Fees are exclusive of goods and services tax (GST) and other applicable taxes, which Licensee will
+    pay, other than taxes on Licensor's income. Where Licensee is required to withhold tax, it will provide the
+    withholding certificate.
+8.2 Once a year, on at least thirty (30) days' written notice, Licensor may ask Licensee to certify in writing its
+    use of the Software against the Licence Scope. If use exceeds the Licence Scope, Licensee will pay the
+    applicable fees for the excess use.
+
+9. CONFIDENTIALITY
+
+9.1 "Confidential Information" means non-public information disclosed by one party to the other that is marked
+    confidential or that a reasonable person would understand to be confidential. Licensor's Confidential
+    Information includes the Software's source code (where delivered) and non-public Documentation. Licensee's
+    Confidential Information includes Licensee Data.
+9.2 The receiving party will use Confidential Information only to perform or exercise its rights under this
+    Agreement, protect it with at least reasonable care, and disclose it only to those who need to know it and are
+    bound by comparable obligations. These obligations do not apply to information that is public through no fault
+    of the receiving party, was already known to it, was independently developed, or was rightfully received from a
+    third party. Disclosure required by law or by a regulator is permitted, with prompt notice to the other party
+    where lawful.
+
+10. WARRANTY AND DISCLAIMER
+
+10.1 Licensor warrants, for ninety (90) days from delivery of a paid licence, that the unmodified Software will
+     perform substantially in accordance with the Documentation when used within the Licence Scope. Licensee's
+     exclusive remedy, and Licensor's sole obligation, for breach of this warranty is for Licensor to use
+     commercially reasonable efforts to correct the non-conformity. If Licensor cannot do so within a reasonable
+     time, either party may terminate the affected licence, and Licensor will refund the fees paid for the unused
+     part of the Subscription Term.
+10.2 EXCEPT AS EXPRESSLY STATED IN SECTION 10.1, THE SOFTWARE IS PROVIDED "AS IS". TO THE MAXIMUM EXTENT PERMITTED BY
+     LAW, LICENSOR DISCLAIMS ALL OTHER WARRANTIES AND CONDITIONS, WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING
+     MERCHANTABILITY, SATISFACTORY QUALITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. LICENSOR
+     DOES NOT WARRANT THAT THE SOFTWARE IS ERROR-FREE, THAT IT WILL DETECT EVERY NON-CONFORMITY IN AN ARTIFACT, THAT IT
+     WILL NEVER REJECT A CONFORMING ARTIFACT, OR THAT ITS OPERATION WILL BE UNINTERRUPTED.
+
+11. INDEMNITY
+
+11.1 Licensor will defend Licensee against any third-party claim alleging that the unmodified Software, used in
+     accordance with this Agreement, infringes that third party's copyright or patent, or misappropriates its trade
+     secret, in India [or in the territory stated in the Order Form]. Licensor will pay the damages and costs finally
+     awarded, or agreed in a settlement approved by Licensor. This applies provided that Licensee promptly notifies
+     Licensor, gives Licensor sole control of the defence and settlement, and gives reasonable assistance.
+11.2 If the Software is, or in Licensor's opinion may become, the subject of such a claim, Licensor may procure the
+     right for Licensee to continue using it, modify it so that it is non-infringing, or terminate the licence and
+     refund the fees paid for the unused part of the Subscription Term.
+11.3 Licensor has no obligation for claims arising from Third-Party Components, modifications not made by Licensor,
+     combination with items not supplied by Licensor, Licensee's policy content, or use in breach of this Agreement.
+     This section 11 states Licensor's entire liability for infringement claims.
+
+12. LIMITATION OF LIABILITY
+
+12.1 TO THE MAXIMUM EXTENT PERMITTED BY LAW, NEITHER PARTY IS LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL,
+     CONSEQUENTIAL OR PUNITIVE DAMAGES. NOR IS EITHER PARTY LIABLE FOR LOSS OF PROFITS, REVENUE, BUSINESS, GOODWILL OR
+     DATA, OR FOR THE COST OF CERTIFICATE REVOCATION, RE-ISSUANCE, INCIDENT RESPONSE OR AUDIT, OR FOR LOSS OF ROOT
+     PROGRAMME INCLUSION OR OF ANY LICENCE OR ACCREDITATION. THIS APPLIES HOWEVER CAUSED AND UNDER ANY THEORY OF
+     LIABILITY, EVEN IF ADVISED OF THE POSSIBILITY.
+12.2 EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATING TO THIS AGREEMENT WILL NOT EXCEED THE FEES PAID
+     AND PAYABLE BY LICENSEE UNDER THE APPLICABLE ORDER FORM IN THE TWELVE (12) MONTHS BEFORE THE EVENT GIVING RISE TO
+     THE LIABILITY.
+12.3 Sections 12.1 and 12.2 do not limit: Licensee's payment obligations; liability for breach of section 3 or for
+     infringement or misappropriation of the other party's intellectual property; either party's indemnity
+     obligations; liability for fraud, gross negligence or wilful misconduct; or any liability that cannot be limited
+     by law.
+
+13. TERM AND TERMINATION
+
+13.1 This Agreement continues while any licence granted under it remains in effect. A licence ends at the end of its
+     Subscription Term unless renewed under the Order Form.
+13.2 Either party may terminate this Agreement or an Order Form by written notice if the other party materially
+     breaches it and fails to cure the breach within thirty (30) days of notice. Either party may also terminate
+     immediately if the other party becomes insolvent, makes an arrangement with its creditors, or has a receiver,
+     liquidator or administrator appointed.
+13.3 When a licence ends, Licensee must stop using the Software, and within thirty (30) days uninstall and destroy all
+     copies (other than archival copies of Licensee Data and of decisions and audit logs, which Licensee may keep).
+     On request, Licensee must certify this in writing. To allow orderly migration, Licensee may continue to use the
+     Software in read-only mode, without issuing approvals, for up to thirty (30) days after expiry (but not after
+     termination for its breach).
+13.4 Sections 1, 3, 4, 5, 6, 8 (for accrued amounts), 9, 10.2, 11.3, 12, 13.3, 13.4 and 14 survive.
+
+14. GENERAL
+
+14.1 Governing law and disputes. This Agreement is governed by the laws of India. The parties will first try to
+     resolve any dispute by good-faith negotiation between senior representatives for thirty (30) days. Failing
+     that, the dispute will be finally resolved by arbitration under the Arbitration and Conciliation Act, 1996, by a
+     sole arbitrator appointed by agreement or under that Act. The seat and venue of arbitration is [CITY], India,
+     and the language is English. Subject to arbitration, the courts at [CITY] have exclusive jurisdiction. Either
+     party may seek interim or injunctive relief from a competent court.
+14.2 Export control. The Software contains cryptographic functionality. Each party will comply with the export
+     control and sanctions laws that apply to it.
+14.3 Assignment. Neither party may assign this Agreement without the other's prior written consent, which will not be
+     unreasonably withheld. Either party may, however, assign it on notice to a successor in a merger or a sale of
+     substantially all of its relevant business or assets. Licensee may not assign to a competitor of Licensor.
+14.4 Force majeure. Neither party is liable for delay or failure caused by events beyond its reasonable control,
+     other than payment obligations.
+14.5 Notices. Notices must be in writing and sent to the addresses in the Order Form (for Licensor:
+     [CONTACT E-MAIL] and [ADDRESS]). Notices are effective on receipt.
+14.6 Order of precedence. If there is a conflict, the Order Form prevails over this Agreement, and this Agreement
+     prevails over the Documentation. Purchase-order terms that add to or conflict with this Agreement do not apply.
+14.7 Entire agreement. This Agreement and the Order Form are the entire agreement between the parties about the
+     Software, and supersede all prior agreements and understandings. They may be amended only in writing signed by
+     both parties.
+14.8 Severability and waiver. If a provision is unenforceable, it will be enforced to the maximum extent permissible
+     and the rest of the Agreement remains in effect. A failure to enforce a provision is not a waiver.
+14.9 Independent contractors. The parties are independent contractors. Nothing in this Agreement creates a
+     partnership, agency, employment relationship or joint venture.
+
+For licensing enquiries: [CONTACT E-MAIL]

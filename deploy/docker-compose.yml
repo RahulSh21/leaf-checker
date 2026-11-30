@@ -75,6 +75,8 @@ services:
     secrets: [approval_key]
     volumes:
       - audit:/audit
+      # Your policy directory (issuer bundles, profiles), mounted read-only over the built-in demo policy.
+      - ${LEAF_CHECKER_POLICY_DIR:-./policy}:/app/policy:ro
     networks: [backend, frontend]
     ports:
       - "127.0.0.1:${LINT_PORT:-8443}:8443"

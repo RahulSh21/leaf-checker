@@ -117,7 +117,7 @@ public final class LeafCheckerCli implements Callable<Integer> {
         PolicyStore store = new PolicyStore(new PolicyLoader(registry(), Clock.systemUTC()), t.policy);
         Set<Profile.Activation> act = t.allowSynthetic ? Set.of(Profile.Activation.PRODUCTION, Profile.Activation.SYNTHETIC_DEMO) : Set.of(Profile.Activation.PRODUCTION);
         EngineSettings s = new EngineSettings(act, Duration.ofMinutes(5), Duration.ofMinutes(5), Duration.ofSeconds(20), Duration.ofSeconds(15),
-                64 * 1024, Duration.ofMinutes(10), "leaf-checker-cli-local");
+                64 * 1024, Duration.ofMinutes(10), "leaf-checker-cli-local", 8 * 1024 * 1024);
         KeyPair ephemeral = ApprovalKeys.generate(); // local mode never yields usable approvals for a CA
         return new DecisionEngine(store, Map.of(nixi.leafchecker.upstream.EngineProtocol.ENGINE_ID, new ExternalEngineClient(URI.create(t.engineUrl), Duration.ofSeconds(3), 4 << 20)), s,
                 Clock.systemUTC(), new ApprovalSigner(ephemeral.getPrivate(), ephemeral.getPublic()), ApprovalVerifier.of(ephemeral.getPublic()), AuditSink.NONE);

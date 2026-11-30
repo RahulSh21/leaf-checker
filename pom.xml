@@ -15,6 +15,15 @@
   <packaging>pom</packaging>
   <name>NIXI PKI Lint Platform</name>
 
+  <licenses>
+    <license>
+      <name>Leaf Checker Commercial Software Licence Agreement</name>
+      <url>LICENSE</url>
+      <distribution>manual</distribution>
+      <comments>LicenseRef-LeafChecker-Commercial. Third-party components keep their own licences (see NOTICE).</comments>
+    </license>
+  </licenses>
+
   <modules>
     <module>lint-model</module>
     <module>lint-testkit</module>

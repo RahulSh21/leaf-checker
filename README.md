@@ -160,7 +160,10 @@ and mTLS. See [docs/RUNBOOK.md](docs/RUNBOOK.md).
 ### Production notes
 
 - Set `NIXI_LINT_ALLOWED_ACTIVATIONS=PRODUCTION`.
-- Mount a real Ed25519 approval key (`NIXI_LINT_APPROVAL_KEY_FILE`), ideally HSM- or KMS-backed.
+- Keep the approval key in an HSM (PKCS#11, ES256 or RS256): see [docs/HSM.md](docs/HSM.md). A file key
+  (`NIXI_LINT_APPROVAL_KEY_FILE`) is for evaluation only.
+- If your CA signs on more than one node, use the shared approval replay store: see
+  [docs/APPROVAL_REPLAY_STORE.md](docs/APPROVAL_REPLAY_STORE.md).
 - Enable TLS and mTLS (`SPRING_PROFILES_ACTIVE=tls`), or terminate TLS at your ingress.
 - Install the real Chrome CT log list with `scripts/update-ct-log-list.sh`, and update it weekly.
 - Push both images to your own registry and pin them by digest.

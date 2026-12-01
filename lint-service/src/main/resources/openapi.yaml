@@ -160,7 +160,7 @@ components:
         approval:
           type: [object, 'null']
           properties:
-            token: { type: string, description: "base64url(canonical JSON claims) '.' base64url(Ed25519 signature)" }
+            token: { type: string, description: "base64url(canonical JSON claims) '.' base64url(signature); Ed25519, ES256 or RS256 per the approval key (see /v1/approval-keys)" }
             keyId: { type: string }
             expiresAt: { type: string, format: date-time }
         elapsedMillis: { type: integer }

@@ -4,3 +4,5 @@ build/
 .idea/
 *.iml
 .cifuzz-corpus/
+__pycache__/
+*.pyc

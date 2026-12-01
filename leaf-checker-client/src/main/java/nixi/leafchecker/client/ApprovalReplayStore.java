@@ -1,4 +1,4 @@
-package nixi.leafchecker.refca;
+package nixi.leafchecker.client;
 
 import java.time.Instant;
 import java.util.Map;

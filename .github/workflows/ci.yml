@@ -41,6 +41,10 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q softhsm2
       - name: Unit, standards-fixture, fuzz-regression, HSM and service tests
         run: ./mvnw -B -ntp verify
+      - name: Python SDK tests
+        run: |
+          python3 -m pip install --quiet 'cryptography==46.0.3'
+          cd sdk/python && python3 -m unittest -v test_leaf_checker_client
       - name: Coverage gate (aggregate, all modules)
         run: python3 scripts/coverage-gate.py
       - name: Static security analysis (SpotBugs + FindSecBugs)
@@ -77,6 +81,10 @@ jobs:
         run: docker build -f deploy/service/Dockerfile -t leaf-checker/service:0.1.0 .
       - name: End-to-end smoke test (real services, public API)
         run: SKIP_BUILD=1 KEEP_UP=0 scripts/smoke-test.sh
+      - name: Example CA integration test (Python SDK, Ed25519 and ES256 approvals)
+        run: |
+          python3 -m pip install --quiet 'cryptography==46.0.3'
+          scripts/example-ca-test.sh
       - name: Automated VAPT checks (Trivy, ZAP API scan, attack suite)
         run: scripts/vapt/run-all.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

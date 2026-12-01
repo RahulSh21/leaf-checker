@@ -1,4 +1,4 @@
-package nixi.leafchecker.refca;
+package nixi.leafchecker.client;
 
 import nixi.leafchecker.engine.approval.ApprovalClaims;
 import nixi.leafchecker.engine.approval.ApprovalKeys;

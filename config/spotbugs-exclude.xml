@@ -17,5 +17,5 @@
   <!-- JDBC replay store: all values are bound parameters; the only concatenated part is the table identifier, which SQL
        cannot bind. It is validated against [A-Za-z_][A-Za-z0-9_]{0,62}(.schema)? in the constructor and in ddl(), and
        JdbcApprovalReplayStoreTest#invalidInputIsRejected proves injection attempts are refused -->
-  <Match><Class name="nixi.leafchecker.refca.JdbcApprovalReplayStore"/><Bug pattern="SQL_INJECTION_JDBC"/></Match>
+  <Match><Class name="nixi.leafchecker.client.JdbcApprovalReplayStore"/><Bug pattern="SQL_INJECTION_JDBC"/></Match>
 </FindBugsFilter>

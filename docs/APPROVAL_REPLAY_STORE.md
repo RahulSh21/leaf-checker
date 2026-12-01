@@ -70,8 +70,7 @@ byte[] signature = guard.sign(approvalToken, tbsDer, "CERTIFICATE", signerCertSh
         (key, tbs) -> hsmSign(tbs));     // called only if every check, including the replay check, passed
 ```
 
-JDBC drivers for PostgreSQL and MariaDB/MySQL are on the reference CA's runtime classpath. For Oracle or SQL Server,
-add `ojdbc11` or `mssql-jdbc` to your CA.
+The class is in the `leaf-checker-client` SDK ([INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md#3-java-sdk-leaf-checker-client)). Add the JDBC driver for your database (`postgresql`, `mariadb-java-client`, `ojdbc11` or `mssql-jdbc`); the reference CA bundles the PostgreSQL and MariaDB drivers.
 
 Non-Java CAs implement the same rule: within the **same transaction or statement that commits the signing
 decision**, insert the `jti` into a table with a primary key on `jti`. On a duplicate-key error, refuse. On any other

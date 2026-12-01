@@ -1,4 +1,4 @@
-package nixi.leafchecker.refca;
+package nixi.leafchecker.client;
 
 import javax.sql.DataSource;
 import java.sql.Connection;

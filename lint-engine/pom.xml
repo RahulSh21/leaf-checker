@@ -6,6 +6,7 @@
   <artifactId>lint-engine</artifactId>
   <dependencies>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-model</artifactId></dependency>
+    <dependency><groupId>nixi.leafchecker</groupId><artifactId>leaf-checker-client</artifactId></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-rules</artifactId></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-linking</artifactId></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-upstream</artifactId></dependency>

@@ -63,13 +63,44 @@ public class EngineConfig {
         return new ExternalEngineClient(URI.create(p.engineUrl()), p.engineConnectTimeout(), 4 * 1024 * 1024);
     }
 
-    record ApprovalKeyPair(PrivateKey priv, PublicKey pub) {}
+    /** The approval key: in an HSM (provider set) or a software key (provider null). {@code source} is safe to log. */
+    record ApprovalKeyPair(PrivateKey priv, PublicKey pub, java.security.Provider provider, String source) {
+        ApprovalKeyPair(PrivateKey priv, PublicKey pub) {
+            this(priv, pub, null, "software");
+        }
+
+        String algorithm() {
+            return ApprovalKeys.algorithm(pub);
+        }
+    }
 
     @Bean
     ApprovalKeyPair approvalKeyPair(LintProperties p) throws Exception {
+        if (p.approvalKeyInHsm()) {
+            if (p.approvalKeyFile() != null && !p.approvalKeyFile().isBlank()) {
+                throw new IllegalStateException("configure either an approval key file or a PKCS#11 (HSM) approval key, not both");
+            }
+            if (p.approvalPkcs11PinFile() == null || p.approvalPkcs11PinFile().isBlank()) {
+                throw new IllegalStateException("nixi.lint.approval-pkcs11-pin-file is required for the HSM approval key");
+            }
+            char[] pin = nixi.leafchecker.engine.approval.Pkcs11ApprovalKey.readPin(Path.of(p.approvalPkcs11PinFile()));
+            try {
+                var k = nixi.leafchecker.engine.approval.Pkcs11ApprovalKey.load(Path.of(p.approvalPkcs11Config()), pin,
+                        p.approvalPkcs11KeyAlias(), p.approvalPkcs11AllowUnprotectedKey());
+                if (p.approvalPkcs11AllowUnprotectedKey() && !nixi.leafchecker.engine.approval.Pkcs11ApprovalKey.protectionProblems(k.privateKey()).isEmpty()) {
+                    LOG.warn("HSM approval key is NOT protected (allow-unprotected-key=true): testing only");
+                }
+                LOG.info("approval key loaded from HSM: {}", k.description());
+                return new ApprovalKeyPair(k.privateKey(), k.publicKey(), k.provider(), k.description());
+            } finally {
+                java.util.Arrays.fill(pin, '\0');
+            }
+        }
         if (p.approvalKeyFile() != null && !p.approvalKeyFile().isBlank()) {
             PrivateKey k = ApprovalKeys.readPrivatePem(Path.of(p.approvalKeyFile()));
-            return new ApprovalKeyPair(k, ApprovalKeys.publicFromPrivate(k));
+            PublicKey pub = ApprovalKeys.publicFromPrivate(k);
+            nixi.leafchecker.engine.approval.Pkcs11ApprovalKey.selfTest(k, pub, null, ApprovalKeys.algorithm(pub));
+            return new ApprovalKeyPair(k, pub, null, "file alg=" + ApprovalKeys.algorithm(pub) + " kid=" + ApprovalKeys.keyId(pub));
         }
         if (!p.allowEphemeralApprovalKey()) {
             throw new IllegalStateException("nixi.lint.approval-key-file is required (ephemeral approval keys are disabled)");
@@ -116,6 +147,6 @@ public class EngineConfig {
         if (s.allowedActivations().contains(Profile.Activation.SYNTHETIC_DEMO)) {
             LOG.warn("SYNTHETIC_DEMO activation is enabled: approvals may be issued for synthetic demo profiles. Production must allow only PRODUCTION.");
         }
-        return new DecisionEngine(store, Map.of(lintEngine.name(), lintEngine), s, clock, new ApprovalSigner(k.priv(), k.pub()), verifier, audit);
+        return new DecisionEngine(store, Map.of(lintEngine.name(), lintEngine), s, clock, new ApprovalSigner(k.priv(), k.pub(), k.provider()), verifier, audit);
     }
 }

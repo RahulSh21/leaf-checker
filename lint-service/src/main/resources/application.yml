@@ -32,7 +32,7 @@ management:
         enabled: true
       group:
         readiness:
-          include: readinessState,lintEngine
+          include: readinessState,lintEngine,approvalKey
 logging:
   level:
     root: INFO
@@ -63,6 +63,11 @@ nixi:
     # Production: PRODUCTION only. The demo compose file adds SYNTHETIC_DEMO.
     allowed-activations: ${NIXI_LINT_ALLOWED_ACTIVATIONS:PRODUCTION}
     approval-key-file: ${NIXI_LINT_APPROVAL_KEY_FILE:}
+    # HSM (PKCS#11) approval key instead of a key file: SunPKCS11 config file, PIN file, key alias (docs/HSM.md)
+    approval-pkcs11-config: ${NIXI_LINT_APPROVAL_PKCS11_CONFIG:}
+    approval-pkcs11-pin-file: ${NIXI_LINT_APPROVAL_PKCS11_PIN_FILE:}
+    approval-pkcs11-key-alias: ${NIXI_LINT_APPROVAL_PKCS11_KEY_ALIAS:}
+    approval-pkcs11-allow-unprotected-key: false
     allow-ephemeral-approval-key: ${NIXI_LINT_ALLOW_EPHEMERAL_APPROVAL_KEY:false}
     audit-file: ${NIXI_LINT_AUDIT_FILE:}
     # Clients: SHA-256 of bearer tokens only. Supply via external config (e.g. SPRING_APPLICATION_JSON); none by default.

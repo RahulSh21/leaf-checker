@@ -23,7 +23,9 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Unit, standards-fixture, fuzz-regression and service tests
+      - name: SoftHSM2 for the PKCS#11 (HSM) approval-key tests
+        run: sudo apt-get update -q && sudo apt-get install -y -q softhsm2
+      - name: Unit, standards-fixture, fuzz-regression, HSM and service tests
         run: ./mvnw -B -ntp verify
       - name: Coverage gate (aggregate, all modules)
         run: python3 scripts/coverage-gate.py

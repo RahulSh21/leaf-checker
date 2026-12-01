@@ -91,7 +91,7 @@ public class LintController {
 
     @GetMapping(path = "/v1/approval-keys", produces = MediaType.APPLICATION_JSON_VALUE)
     public Map<String, Object> approvalKeys() {
-        return Map.of("keys", List.of(Map.of("kid", ApprovalKeys.keyId(approvalKey.pub()), "alg", "Ed25519",
+        return Map.of("keys", List.of(Map.of("kid", ApprovalKeys.keyId(approvalKey.pub()), "alg", ApprovalKeys.algorithm(approvalKey.pub()),
                 "publicKeyPem", ApprovalKeys.toPem(approvalKey.pub().getEncoded(), "PUBLIC KEY"))));
     }
 

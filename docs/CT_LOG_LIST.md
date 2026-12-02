@@ -68,6 +68,34 @@ Do this on an Internet-connected administration machine.
 4. Commit `config/chrome-ct-log-list-pubkey.pem` to your policy repository. It changes very rarely. If Google
    rotates it, repeat this procedure. Never change it just because a download stopped verifying.
 
+**Shipped copy.** This release ships `config/chrome-ct-log-list-pubkey.pem` (RSA 4096), downloaded from
+`www.gstatic.com` on 2026-12-02. SHA-256 of the DER SubjectPublicKeyInfo:
+`f1d8b68e50210d8e73d9a3e97f571773c52d7f28c0b1a71beee81d8562e6fd85`. It verified the signature of the live list
+(version 98.14). It was fetched over a single channel, so still do step 3 before relying on it.
+
+## Tested with the real list and real certificates
+
+`scripts/real-ct-test.sh <domain>` repeats this test at any time:
+
+1. It installs the live, signature-verified list into a copy of the policy.
+2. It fetches a current CT-logged certificate for `<domain>` and its chain from crt.sh, and onboards the chain as a
+   TEST bundle.
+3. It lints the certificate through the services in production mode.
+4. It flips one byte of one SCT signature, and lints again.
+
+It needs `www.gstatic.com` and `crt.sh`. Results on 2026-12-02 with list version 98.14 (89 logs, 86 usable, qualified
+or read-only; 26 RFC 6962 logs and 63 Static CT API "tiled" logs):
+
+| Certificate | `CT-SCT-VERIFIED` | Tampered SCT |
+|---|---|---|
+| `www.example.com`, Sectigo Public Server Authentication CA OV R36, 366 days, 3 SCTs | PASS | FAIL: *SCT signature from Let's Encrypt Oak2026h2 does not verify …; only 2 verified SCTs from distinct countable logs; 3 required for a 366-day certificate* |
+| `www.digicert.com`, DigiCert EV RSA CA G2, 199 days | PASS | FAIL: *SCT signature from Sectigo Tiger2027h1 does not verify …; 3 required for a 199-day certificate* |
+
+The only other blocking finding on the real `www.example.com` certificate was
+`VALIDITY-NOTBEFORE-SIGNING-TIME`. That is expected: Leaf Checker checks a certificate at signing time, and this one
+was issued a year earlier. Let's Encrypt logs only precertificates, so crt.sh has no final certificate with SCTs for
+its domains; use a domain whose CA also logs final certificates.
+
 ## Install the list (first time, and every update)
 
 5. Run the updater against your **production** policy directory, not the demo one:

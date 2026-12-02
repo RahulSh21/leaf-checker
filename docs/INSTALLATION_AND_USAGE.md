@@ -24,6 +24,7 @@ CA software signs only if the decision is PASS and the approval verifies.
 
 | Item | Purpose |
 |---|---|
+| `leaf-checker-0.1.0.tar.gz` (signed) | The release package with everything below; verify and load it as in [RELEASE_AND_DELIVERY.md](RELEASE_AND_DELIVERY.md) |
 | `leaf-checker/service:0.1.0` image | The lint service (REST API). It also contains the CLI (`/app/tools/leaf-checker-cli.jar`) and the reference CA tool |
 | `leaf-checker/lint-engine:1.54.0` image | The external lint engine (open-source linters; see `NOTICE` and `docs/LICENSING.md`) |
 | This repository (or the source archive) | Policy (`deploy/policy`), Compose and Kubernetes files, scripts, documentation |

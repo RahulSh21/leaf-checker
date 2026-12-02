@@ -552,8 +552,13 @@ Engine container settings use neutral `LINT_ENGINE_*` variables (e.g. `LINT_ENGI
 - **Metrics** (Micrometer/Prometheus):
   - `nixi_lint_decisions_total{profile,verdict,signing_permitted}` and `nixi_lint_duration{profile,verdict}`;
   - `nixi_lint_request_errors_total{code}` and `nixi_lint_rejected_total`;
-  - `nixi_lint_inflight` and `nixi_lint_waiting`.
-- **Audit record**, one JSON line per decision. Fields: `decisionId`, `caller`, `verdict`, `signingPermitted`,
+  - `nixi_lint_inflight` and `nixi_lint_waiting`;
+  - latency histogram buckets (`nixi_lint_duration_seconds_bucket`) for percentiles.
+- **Alerts and dashboard**: `deploy/monitoring` (8 Prometheus rules, a Grafana dashboard).
+- **Audit record**, one JSON line per decision, hash-chained and written with a synchronous flush before the decision
+  is returned. `seq` and `prevHash` (SHA-256 of the previous line) make deletion, insertion, reordering and editing
+  detectable: `leaf-checker audit-verify --file <audit file>` (exit 0 intact, 13 broken). The service refuses to start
+  on a file with a torn last record. If the write fails, no decision leaves the service (HTTP 503 `INTERNAL`). Fields: `decisionId`, `caller`, `verdict`, `signingPermitted`,
   `holdReasons`, `profile@revision`, `activation`, `policyVersion`, `policySha256`, `resolvedTime`, `timeSource`,
   `artifactType`, `phase`, `artifactSha256`, `tbsSha256`, `signerCertSha256`, `engines` (versions, completion,
   linters), `failedChecks`, `indeterminate`, `findingIds`, `approvalIssued`, `elapsedMillis`.
@@ -644,10 +649,13 @@ shows how.
 
 ## 23. Known limitations
 
-- No NIXI profile is production-eligible. The NIXI CP/CPS, profile specifications and issuer authorizations, and the
-  CCA source texts, were not available. See [COVERAGE_MATRIX.md](COVERAGE_MATRIX.md).
-- CT: the repository ships a SYNTHETIC log list. Production must install the browser log lists with
-  `scripts/update-ct-log-list.sh` and keep them current. Log inclusion proofs are not fetched.
+- No profile is production-eligible out of the box. Each customer onboards its own CA hierarchy (bundle, profiles from
+  the templates, authorization evidence, review) with `policy-admin.py`; `scripts/onboarding-test.sh` proves the
+  procedure with an independent test hierarchy. Regulator-specific profiles (e.g. NIXI/CCA India) need the regulator's
+  CP/CPS and profile texts, which were not available. See [COVERAGE_MATRIX.md](COVERAGE_MATRIX.md).
+- CT: the default policy ships a SYNTHETIC log list. Production installs the real Chrome list with
+  `scripts/update-ct-log-list.sh` (tested with the live list and real certificates: [CT_LOG_LIST.md](CT_LOG_LIST.md)).
+  Log inclusion proofs are not fetched.
 - Not supported: PRE_SIGN approvals for self-signed roots (offline ceremony).
 - Rate limits are per instance (in memory). Enforce a global limit at the ingress if needed.
 - IDNA2008 code-point validity is delegated to the engine's linters; Java's IDN class implements IDNA2003.
@@ -658,6 +666,7 @@ shows how.
 
 | Document | Content |
 |---|---|
+| [DOCUMENTATION.md](DOCUMENTATION.md) | Index of all documents by audience |
 | [../README.md](../README.md) | Quick start |
 | [INSTALLATION_AND_USAGE.md](INSTALLATION_AND_USAGE.md) | Installation (online, offline, Kubernetes), onboarding a subordinate CA or a root CA, workflow integration, troubleshooting |
 | [../LICENSE](../LICENSE) | Commercial licence |

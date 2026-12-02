@@ -59,6 +59,7 @@ public class ProblemHandlers {
     ResponseEntity<Map<String, Object>> internal(Exception e) {
         // No decision (and no approval) leaves the service when evaluation or audit fails.
         LOG.error("internal error: {}", e.toString());
+        meters.counter("nixi_lint_request_errors_total", "code", "INTERNAL").increment();
         return ResponseEntity.status(503).contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(Map.of("status", 503, "code", "INTERNAL", "message", "evaluation unavailable; signing must be held"));
     }

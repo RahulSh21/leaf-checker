@@ -159,7 +159,9 @@ stale, SCTs from newly added logs do not count yet, which can only produce false
 | lint engine down or slow | INDETERMINATE, no approvals; readiness DOWN within 5 s | Restore lint engine; signing is held automatically |
 | lint engine restarted | Readiness DOWN until warm-up canaries pass (about 15–60 s) | None; route traffic only when ready |
 | Rate limit exceeded | HTTP 429 + Retry-After for that client only | Raise the client's quota or spread the load |
-| Audit write fails | HTTP 503, no decision or approval leaves the service | Fix storage |
+| Audit write fails | HTTP 503 `INTERNAL`, no decision or approval leaves the service; alert `LeafCheckerAuditWriteFailures` | Fix storage |
+| Service refuses to start: audit file "incomplete record" / "not a hash-chained audit log" | Torn write after a crash, or a file from an older version | Move the file aside, run `leaf-checker audit-verify --file` on it, keep the report, start with a new file |
+| Audit integrity check | Monthly and before audits | `java -jar leaf-checker-cli.jar audit-verify --file /audit/decisions.jsonl` (exit 0 intact) |
 | Saturation | HTTP 503 + Retry-After | Scale out, or tune `MAX_CONCURRENT` |
 | Approval key rotation | Publish the new key; run old and new verification keys in parallel at the CA for the approval TTL + grace (≤ 15 min) | Swap the key file, rolling restart |
 | Engine false positive | FAIL until resolved | Add a reviewed `engineWaivers` entry (engine, original finding ID, justification, approver, expiry) in a new policy version |

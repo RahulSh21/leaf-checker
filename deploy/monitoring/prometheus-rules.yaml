@@ -1,0 +1,63 @@
+# Prometheus alerting rules for Leaf Checker. Load with `rule_files:` (plain Prometheus), or wrap the `groups:` list
+# in a PrometheusRule resource (Prometheus Operator). Metrics come from GET /actuator/prometheus on the management port
+# (8081 in Kubernetes; ADMIN token required on the API port). Thresholds are starting points: tune them to your
+# issuance volume and SLA.
+groups:
+  - name: leaf-checker
+    rules:
+      - alert: LeafCheckerDown
+        expr: up{job="leaf-checker"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Leaf Checker instance {{ $labels.instance }} is not scraped"
+          description: "No instance means the CA holds all issuance (fail closed). Check the pod/container and the lint engine."
+      - alert: LeafCheckerNoReadyInstance
+        expr: sum(up{job="leaf-checker"}) == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "No Leaf Checker instance is up: issuance is held"
+      - alert: LeafCheckerIndeterminateRate
+        expr: |
+          sum(rate(nixi_lint_decisions_total{verdict="INDETERMINATE"}[10m]))
+            / clamp_min(sum(rate(nixi_lint_decisions_total[10m])), 1e-9) > 0.05
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "More than 5% of decisions are INDETERMINATE"
+          description: "Usually the lint engine is down or slow, or the CA omits required context. Issuance for these requests is held."
+      - alert: LeafCheckerFailSpike
+        expr: |
+          sum by (profile) (increase(nixi_lint_decisions_total{verdict="FAIL"}[30m])) > 5
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} FAIL decisions for profile {{ $labels.profile }} in 30 minutes"
+          description: "A run of FAILs on one profile usually means a CA template or profile change, not bad requests. Check the findings in the audit log."
+      - alert: LeafCheckerSlow
+        expr: |
+          histogram_quantile(0.99, sum by (le) (rate(nixi_lint_duration_seconds_bucket[10m]))) > 5
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "p99 lint latency above 5 s"
+      - alert: LeafCheckerSaturated
+        expr: sum(rate(nixi_lint_rejected_total[5m])) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Requests are queued or rejected with OVERLOADED: scale out or raise MAX_CONCURRENT"
+      - alert: LeafCheckerRequestErrors
+        expr: sum by (code) (rate(nixi_lint_request_errors_total{code!="INTERNAL"}[10m])) > 0.1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Request errors ({{ $labels.code }}) above 0.1/s"
+          description: "401/403 point at a client token or role problem; REJECTED at a CA integration bug."
+      - alert: LeafCheckerAuditWriteFailures
+        expr: sum(rate(nixi_lint_request_errors_total{code="INTERNAL"}[5m])) > 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Internal errors (HTTP 503 INTERNAL): no decisions are returned"
+          description: "Most often the audit file cannot be written (disk full, read-only, damaged chain). Check the service log."

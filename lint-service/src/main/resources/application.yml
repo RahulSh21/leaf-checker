@@ -20,6 +20,10 @@ server:
     include-message: never
     include-stacktrace: never
 management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        nixi_lint_duration: true
   endpoints:
     web:
       exposure:

@@ -42,14 +42,28 @@ The service is a Spring Boot REST API with a CLI. A reference CA integration ver
 
 ## Before you sell Leaf Checker, these are the open items:
 
+The software, SDKs, guides and signed release package are complete and tested (see
+[docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) and [docs/RELEASE_AND_DELIVERY.md](docs/RELEASE_AND_DELIVERY.md)).
+What is left needs people, money or third-party systems that the build environment does not have:
+
 | # | Item | Why it matters | How to close it |
 |---|---|---|---|
 | 1 | **Complete the licence** | `LICENSE` is a commercial licence template with placeholders | Fill in `[LICENSOR LEGAL NAME]`, `[ADDRESS]`, `[CITY]`, `[CONTACT E-MAIL]` and the optional territory (section 11.1), have a lawyer review it, and prepare an Order Form template (scope, term, fees, support). See [docs/LICENSING.md](docs/LICENSING.md) |
-| 2 | **Independent security audit** | The VAPT in [docs/VAPT_REPORT.md](docs/VAPT_REPORT.md) is a self-assessment | Commission a **CERT-In empanelled** auditor before a licensed CA uses Leaf Checker in production; give them the VAPT report and `scripts/vapt/run-all.sh` |
-| 3 | **Real Certificate Transparency log list** | The default policy ships a SYNTHETIC log list, so real TLS certificates FAIL the SCT check until the real one is installed | The pinned Google key is in `config/`, and the live list (v98.14) was verified against real Sectigo and DigiCert certificates with `scripts/real-ct-test.sh`. At each customer: confirm the key fingerprint through a second channel, install the list, and schedule the weekly update ([docs/CT_LOG_LIST.md](docs/CT_LOG_LIST.md)) |
-| 4 | **GitHub CI** | Since 2026-11-29 every run has been refused before starting: *"recent account payments have failed or your spending limit needs to be increased"* (private repositories use paid Actions minutes) | Fix the payment method or spending limit under GitHub **Settings → Billing and plans**, then run the workflow (Actions → ci → Run workflow, on any branch). All three jobs were reproduced on a clean clone and pass; see [docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md) |
-| 5 | **Staging trial on a real Kubernetes cluster** | The manifests pass the IaC scan, but they have not run on a real cluster (the build sandbox cannot run one) | Follow [docs/KUBERNETES_DEPLOYMENT_AND_TESTING.md](docs/KUBERNETES_DEPLOYMENT_AND_TESTING.md): deploy the staging overlay, run `scripts/k8s-acceptance-test.sh --staging`, then a 24-hour soak |
-| 6 | **Protect `main`** | All work so far was pushed straight to `main` | Enable branch protection (pull request + passing CI required) once CI runs again |
+| 2 | **Independent security audit** | The VAPT in [docs/VAPT_REPORT.md](docs/VAPT_REPORT.md) is a self-assessment | Commission an independent (e.g. CERT-In empanelled) auditor before a CA uses Leaf Checker in production; give them the VAPT report and `scripts/vapt/run-all.sh` |
+| 3 | **GitHub CI** | Since 2026-11-29 every run has been refused before starting: *"recent account payments have failed or your spending limit needs to be increased"* | Fix the payment method or spending limit under GitHub **Settings → Billing and plans**, then run the workflow on this branch. Every job was reproduced locally and passes |
+| 4 | **Release signing key** | Packages must be signed with the vendor's own key, not the test key used here | Create the Ed25519 key offline, publish its fingerprint, sign each release ([docs/RELEASE_AND_DELIVERY.md](docs/RELEASE_AND_DELIVERY.md) §3) |
+| 5 | **Pilot with a real CA product and a real HSM** | Integration was proven with the reference CA (Java), an example CA (Python) and SoftHSM; the EJBCA / AD CS / step-ca / Vault patterns and vendor HSMs are documented but not tested | Run a pilot with the first customer's CA software and HSM in staging: [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) §7, [docs/HSM.md](docs/HSM.md) |
+| 6 | **Staging trial on a real Kubernetes cluster** | The manifests pass the IaC scan, but have not run on a real cluster | [docs/KUBERNETES_DEPLOYMENT_AND_TESTING.md](docs/KUBERNETES_DEPLOYMENT_AND_TESTING.md): staging overlay, `scripts/k8s-acceptance-test.sh --staging`, 24-hour soak |
+| 7 | **Protect `main`** | Work was pushed straight to `main` | Enable branch protection (pull request + passing CI) once CI runs again; needs GitHub Pro for a private repository |
+
+Per customer, at installation (not product gaps):
+
+- Onboard their CA hierarchy and record their evidence (`scripts/policy-admin.py`; rehearse with
+  `scripts/onboarding-test.sh`).
+- Install the real CT log list after confirming the pinned key's fingerprint, and schedule the weekly update
+  ([docs/CT_LOG_LIST.md](docs/CT_LOG_LIST.md)).
+- Put the approval key in their HSM ([docs/HSM.md](docs/HSM.md)).
+- Ship the audit log to write-once storage or a SIEM.
 
 ## What you need
 

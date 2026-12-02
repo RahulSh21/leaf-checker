@@ -110,7 +110,8 @@ PA=(python3 "$ROOT/scripts/policy-admin.py")
 
 echo "== 4. POST_SIGN lint through the services"
 TOKEN=$(openssl rand -hex 24)
-export NIXI_LINT_CLIENTS_JSON="{\"nixi\":{\"lint\":{\"clients\":[{\"id\":\"real-ct\",\"tokenSha256\":\"$(printf %s "$TOKEN" | sha256sum | cut -d' ' -f1)\",\"roles\":[\"LINT\"]}]}}}"
+TOKEN_SHA256=$(printf %s "$TOKEN" | sha256sum | cut -d' ' -f1)
+export NIXI_LINT_CLIENTS_JSON="{\"nixi\":{\"lint\":{\"clients\":[{\"id\":\"real-ct\",\"tokenSha256\":\"$TOKEN_SHA256\",\"roles\":[\"LINT\"]}]}}}"
 export LEAF_CHECKER_POLICY_DIR="$W/policy" NIXI_LINT_ALLOWED_ACTIVATIONS=PRODUCTION
 cleanup() { if [ "${KEEP_UP:-0}" != "1" ]; then "${COMPOSE[@]}" down -v >/dev/null 2>&1 || true; fi; }
 trap cleanup EXIT

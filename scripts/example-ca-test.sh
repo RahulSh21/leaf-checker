@@ -10,12 +10,14 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 export SMOKE_DIR="$ROOT/build/example-ca" LINT_PORT=${LINT_PORT:-8443}
-export TOOLS_UID=$(id -u) TOOLS_GID=$(id -g)
+TOOLS_UID=$(id -u); TOOLS_GID=$(id -g)
+export TOOLS_UID TOOLS_GID
 COMPOSE=(docker compose -p leaf-checker-example-ca -f "$ROOT/deploy/docker-compose.yml")
 mkdir -p "$SMOKE_DIR"
 CA_TOKEN=$(openssl rand -hex 24)
 printf %s "$CA_TOKEN" > "$SMOKE_DIR/ca.token"; chmod 600 "$SMOKE_DIR/ca.token"
-export NIXI_LINT_CLIENTS_JSON="{\"nixi\":{\"lint\":{\"clients\":[{\"id\":\"example-ca\",\"tokenSha256\":\"$(printf %s "$CA_TOKEN" | sha256sum | cut -d' ' -f1)\",\"roles\":[\"LINT\",\"APPROVE\"]}]}}}"
+TOKEN_SHA256=$(printf %s "$CA_TOKEN" | sha256sum | cut -d' ' -f1)
+export NIXI_LINT_CLIENTS_JSON="{\"nixi\":{\"lint\":{\"clients\":[{\"id\":\"example-ca\",\"tokenSha256\":\"$TOKEN_SHA256\",\"roles\":[\"LINT\",\"APPROVE\"]}]}}}"
 cleanup() { if [ "${KEEP_UP:-0}" != "1" ]; then "${COMPOSE[@]}" down -v >/dev/null 2>&1 || true; fi; }
 trap cleanup EXIT
 

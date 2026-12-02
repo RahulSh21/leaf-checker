@@ -110,7 +110,8 @@ done
 echo "== 3. services in production mode"
 CA_TOKEN=$(openssl rand -hex 24); printf %s "$CA_TOKEN" > "$W/ca.token"; chmod 600 "$W/ca.token"
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$W/approval.key.pem" 2>/dev/null; chmod 644 "$W/approval.key.pem"
-export NIXI_LINT_CLIENTS_JSON="{\"nixi\":{\"lint\":{\"clients\":[{\"id\":\"example-trust-ca\",\"tokenSha256\":\"$(printf %s "$CA_TOKEN" | sha256sum | cut -d' ' -f1)\",\"roles\":[\"LINT\",\"APPROVE\"]}]}}}"
+TOKEN_SHA256=$(printf %s "$CA_TOKEN" | sha256sum | cut -d' ' -f1)
+export NIXI_LINT_CLIENTS_JSON="{\"nixi\":{\"lint\":{\"clients\":[{\"id\":\"example-trust-ca\",\"tokenSha256\":\"$TOKEN_SHA256\",\"roles\":[\"LINT\",\"APPROVE\"]}]}}}"
 export APPROVAL_KEY_FILE="$W/approval.key.pem" LEAF_CHECKER_POLICY_DIR="$P" NIXI_LINT_ALLOWED_ACTIVATIONS=PRODUCTION
 cleanup() { if [ "${KEEP_UP:-0}" != "1" ]; then "${COMPOSE[@]}" down -v >/dev/null 2>&1 || true; fi; }
 trap cleanup EXIT

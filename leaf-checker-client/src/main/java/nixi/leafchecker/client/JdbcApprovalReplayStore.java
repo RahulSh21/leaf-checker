@@ -142,14 +142,10 @@ public final class JdbcApprovalReplayStore implements ApprovalReplayStore {
     /** Creates the table if it does not exist, with the DDL for the connected database product. */
     public void createTableIfMissing() {
         try (Connection c = ds.getConnection()) {
-            String product = c.getMetaData().getDatabaseProductName();
-            try (var rs = c.getMetaData().getTables(null, null, null, new String[]{"TABLE"})) {
-                while (rs.next()) {
-                    if (rs.getString("TABLE_NAME").equalsIgnoreCase(table.contains(".") ? table.substring(table.indexOf('.') + 1) : table)) {
-                        return;
-                    }
-                }
+            if (tableExists(c)) {
+                return;
             }
+            String product = c.getMetaData().getDatabaseProductName();
             try (Statement st = c.createStatement()) {
                 for (String sql : ddl(product, table).split(";\\s*")) {
                     if (!sql.isBlank()) {
@@ -160,6 +156,29 @@ public final class JdbcApprovalReplayStore implements ApprovalReplayStore {
         } catch (SQLException e) {
             throw new ReplayStoreUnavailableException("cannot create the approval replay table (" + e.getSQLState() + ")", e);
         }
+    }
+
+    /**
+     * Whether the configured table exists in the configured schema: the qualifier of a qualified name, else the
+     * connection's current schema. MySQL/MariaDB report databases as catalogs, so the qualifier is compared with the
+     * schema or, where the driver reports none, the catalog. Names compare case-insensitively (unquoted identifiers).
+     */
+    boolean tableExists(Connection c) throws SQLException {
+        int dot = table.indexOf('.');
+        String name = dot < 0 ? table : table.substring(dot + 1);
+        String scope = dot < 0 ? (c.getSchema() != null ? c.getSchema() : c.getCatalog()) : table.substring(0, dot);
+        try (var rs = c.getMetaData().getTables(null, null, null, new String[]{"TABLE"})) {
+            while (rs.next()) {
+                if (!rs.getString("TABLE_NAME").equalsIgnoreCase(name)) {
+                    continue;
+                }
+                String where = rs.getString("TABLE_SCHEM") != null ? rs.getString("TABLE_SCHEM") : rs.getString("TABLE_CAT");
+                if (scope == null || where == null || where.equalsIgnoreCase(scope)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** DDL for a database product name (as reported by JDBC metadata) or one of: postgresql, mysql, mariadb, oracle, sqlserver, h2. */

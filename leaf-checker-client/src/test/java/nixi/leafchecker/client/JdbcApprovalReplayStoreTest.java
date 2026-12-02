@@ -199,6 +199,31 @@ class JdbcApprovalReplayStoreTest {
                 .isInstanceOf(SigningGuard.Refused.class);
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("databases")
+    void sameTableNameInAnotherSchemaDoesNotCount(String db, DataSource ds) throws Exception {
+        String sfx = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String a = "lc_a_" + sfx, b = "lc_b_" + sfx;
+        try (Connection c = ds.getConnection(); Statement st = c.createStatement()) {
+            st.execute("CREATE SCHEMA " + a);
+            st.execute("CREATE SCHEMA " + b);
+        }
+        try {
+            new JdbcApprovalReplayStore(ds, a + ".used_approval", "n", Duration.ofHours(1)).createTableIfMissing();
+            var inB = new JdbcApprovalReplayStore(ds, b + ".used_approval", "n", Duration.ofHours(1));
+            inB.createTableIfMissing();   // must create b.used_approval although a.used_approval exists
+            assertThat(inB.consume("jti-b", NOW.plusSeconds(60), NOW)).isTrue();
+            assertThat(new JdbcApprovalReplayStore(ds, a + ".used_approval", "n", Duration.ofHours(1)).isUsed("jti-b")).isFalse();
+        } finally {
+            try (Connection c = ds.getConnection(); Statement st = c.createStatement()) {
+                for (String s : new String[]{a, b}) {
+                    st.execute("DROP TABLE IF EXISTS " + s + ".used_approval");
+                    st.execute(db.equals("MARIADB") ? "DROP SCHEMA " + s : "DROP SCHEMA " + s + (db.equals("H2") ? "" : " CASCADE"));
+                }
+            }
+        }
+    }
+
     @org.junit.jupiter.api.Test
     void ddlForEachDatabase() {
         assertThat(JdbcApprovalReplayStore.ddl("PostgreSQL", "t")).contains("BIGINT").contains("PRIMARY KEY");

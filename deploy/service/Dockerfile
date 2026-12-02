@@ -31,6 +31,7 @@ RUN --mount=type=secret,id=build_ca,required=false --mount=type=cache,id=leaf-ch
       for c in /tmp/ca/c-*; do keytool -importcert -noprompt -cacerts -alias "build-$(basename $c)" -file "$c" -storepass changeit >/dev/null 2>&1 || true; done; fi; \
     if [ -n "$HTTPS_PROXY" ]; then h=${HTTPS_PROXY#*://}; h=${h%/}; JOPTS="-Dhttps.proxyHost=${h%:*} -Dhttps.proxyPort=${h##*:}"; fi; \
     export JAVA_TOOL_OPTIONS="$JOPTS" MAVEN_OPTS="$JOPTS"; \
+    for i in 1 2 3 4 5; do ./mvnw -B -q -v >/dev/null && break; [ "$i" = 5 ] && exit 1; echo "Maven download failed, retry $i" >&2; sleep $((10 * i)); done; \
     ./mvnw -B -q -ntp $MVN_EXTRA -DskipTests -pl lint-service,lint-cli,reference-ca -am package; \
     cp lint-service/target/leaf-checker-service.jar /src/app.jar && \
     cp lint-cli/target/lint-cli-0.1.0-all.jar /src/leaf-checker-cli.jar && cp reference-ca/target/reference-ca-0.1.0-all.jar /src/reference-ca.jar

@@ -38,6 +38,23 @@ public final class CertUtil {
     private CertUtil() {}
 
     /** Parses an extension value; empty, truncated or trailing-data values are malformed (IllegalArgumentException). */
+    /**
+     * Decodes an extension value with an ASN.1 type's {@code getInstance}. The bytes come from the artifact being
+     * linted, so any failure of the ASN.1 library (it throws IllegalArgumentException, IllegalStateException,
+     * ClassCastException or, for too-short sequences, IndexOutOfBoundsException) means malformed content: reported as
+     * IllegalArgumentException, which the engine turns into a FAIL of the rule.
+     */
+    public static <T> T decode(byte[] value, java.util.function.Function<Object, T> getInstance) {
+        ASN1Primitive p = parse(value);
+        try {
+            return getInstance.apply(p);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("malformed extension value (" + e.getClass().getSimpleName() + ")", e);
+        }
+    }
+
     public static ASN1Primitive parse(byte[] value) {
         if (value == null || value.length == 0) {
             throw new IllegalArgumentException("empty extension value");
@@ -73,7 +90,7 @@ public final class CertUtil {
 
     /** Names of KU bits set, or empty if the extension is absent. */
     public static Optional<List<String>> keyUsage(ParsedCertificate c) {
-        return c.extension(KU).map(e -> keyUsageNames(ASN1BitString.getInstance(parse(e.value()))));
+        return c.extension(KU).map(e -> keyUsageNames(decode(e.value(), ASN1BitString::getInstance)));
     }
 
     public static List<String> keyUsageNames(ASN1BitString bits) {
@@ -100,36 +117,36 @@ public final class CertUtil {
     }
 
     public static Optional<List<String>> eku(ParsedCertificate c) {
-        return c.extension(EKU).map(e -> Arrays.stream(ExtendedKeyUsage.getInstance(parse(e.value())).getUsages())
+        return c.extension(EKU).map(e -> Arrays.stream(decode(e.value(), ExtendedKeyUsage::getInstance).getUsages())
                 .map(KeyPurposeId::getId).toList());
     }
 
     public static Optional<BasicConstraints> basicConstraints(ParsedCertificate c) {
-        return c.extension(BC).map(e -> BasicConstraints.getInstance(parse(e.value())));
+        return c.extension(BC).map(e -> decode(e.value(), BasicConstraints::getInstance));
     }
 
     public static Optional<byte[]> ski(ParsedCertificate c) {
-        return c.extension(SKI).map(e -> ASN1OctetString.getInstance(parse(e.value())).getOctets());
+        return c.extension(SKI).map(e -> decode(e.value(), ASN1OctetString::getInstance).getOctets());
     }
 
     public static Optional<AuthorityKeyIdentifier> aki(ParsedCertificate c) {
-        return c.extension(AKI).map(e -> AuthorityKeyIdentifier.getInstance(parse(e.value())));
+        return c.extension(AKI).map(e -> decode(e.value(), AuthorityKeyIdentifier::getInstance));
     }
 
     public static Optional<GeneralName[]> san(ParsedCertificate c) {
-        return c.extension(SAN).map(e -> GeneralNames.getInstance(parse(e.value())).getNames());
+        return c.extension(SAN).map(e -> decode(e.value(), GeneralNames::getInstance).getNames());
     }
 
     public static Optional<CertificatePolicies> policies(ParsedCertificate c) {
-        return c.extension(CP).map(e -> CertificatePolicies.getInstance(parse(e.value())));
+        return c.extension(CP).map(e -> decode(e.value(), CertificatePolicies::getInstance));
     }
 
     public static Optional<AuthorityInformationAccess> aia(ParsedCertificate c) {
-        return c.extension(AIA).map(e -> AuthorityInformationAccess.getInstance(parse(e.value())));
+        return c.extension(AIA).map(e -> decode(e.value(), AuthorityInformationAccess::getInstance));
     }
 
     public static Optional<CRLDistPoint> cdp(ParsedCertificate c) {
-        return c.extension(CDP).map(e -> CRLDistPoint.getInstance(parse(e.value())));
+        return c.extension(CDP).map(e -> decode(e.value(), CRLDistPoint::getInstance));
     }
 
     public static boolean isSelfIssued(ParsedCertificate c) {

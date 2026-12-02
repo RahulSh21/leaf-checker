@@ -66,7 +66,7 @@ public final class CtRules {
                 }
                 List<Sct> scts;
                 try {
-                    scts = Sct.parseList(ASN1OctetString.getInstance(CertUtil.parse(ext.get().value())).getOctets());
+                    scts = Sct.parseList(CertUtil.decode(ext.get().value(), ASN1OctetString::getInstance).getOctets());
                 } catch (RuntimeException e) {
                     return RuleResult.fail("SCT list is malformed: " + e.getMessage());
                 }

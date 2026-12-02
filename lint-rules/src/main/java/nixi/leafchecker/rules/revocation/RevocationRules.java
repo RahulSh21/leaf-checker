@@ -159,7 +159,7 @@ public final class RevocationRules {
                 if (ext.get().critical()) {
                     v.add("cRLNumber MUST NOT be critical");
                 }
-                BigInteger n = ASN1Integer.getInstance(CertUtil.parse(ext.get().value())).getValue();
+                BigInteger n = CertUtil.decode(ext.get().value(), ASN1Integer::getInstance).getValue();
                 if (n.signum() < 0 || n.bitLength() > 159) {
                     v.add("cRLNumber must be >= 0 and < 2^159");
                 }
@@ -181,7 +181,7 @@ public final class RevocationRules {
                 if (ext.isEmpty()) {
                     return RuleResult.fail("authorityKeyIdentifier MUST be present in CRLs");
                 }
-                AuthorityKeyIdentifier aki = AuthorityKeyIdentifier.getInstance(CertUtil.parse(ext.get().value()));
+                AuthorityKeyIdentifier aki = CertUtil.decode(ext.get().value(), AuthorityKeyIdentifier::getInstance);
                 List<String> v = new ArrayList<>();
                 if (aki.getKeyIdentifierObject() == null) {
                     v.add("authorityKeyIdentifier keyIdentifier MUST be present");
@@ -233,7 +233,7 @@ public final class RevocationRules {
                     for (RawExtension x : e.extensions()) {
                         counts.merge(x.oid(), 1, Integer::sum);
                         if (x.oid().equals(REASON)) {
-                            int r = ASN1Enumerated.getInstance(CertUtil.parse(x.value())).intValueExact();
+                            int r = CertUtil.decode(x.value(), ASN1Enumerated::getInstance).intValueExact();
                             if (x.critical()) {
                                 v.add("serial " + e.serial().toString(16) + ": reasonCode MUST NOT be critical");
                             }
@@ -296,7 +296,7 @@ public final class RevocationRules {
                 if (!ext.get().critical()) {
                     v.add("IssuingDistributionPoint MUST be critical");
                 }
-                IssuingDistributionPoint idp = IssuingDistributionPoint.getInstance(CertUtil.parse(ext.get().value()));
+                IssuingDistributionPoint idp = CertUtil.decode(ext.get().value(), IssuingDistributionPoint::getInstance);
                 if (idp.isIndirectCRL()) {
                     v.add("indirect CRLs are not permitted");
                 }

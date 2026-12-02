@@ -319,7 +319,7 @@ public final class CertificateRules {
                 byte[] keyBits = c.publicKeyInfo().getPublicKeyData().getBytes();
                 switch (CertUtil.keyAlgorithm(c)) {
                     case "RSA" -> {
-                        RSAPublicKey rsa = RSAPublicKey.getInstance(CertUtil.parse(keyBits));
+                        RSAPublicKey rsa = CertUtil.decode(keyBits, RSAPublicKey::getInstance);
                         int bits = rsa.getModulus().bitLength();
                         long min = ctx.params().optLong("minRsaBits").orElse(2048L);
                         if (bits < min) {
@@ -374,7 +374,7 @@ public final class CertificateRules {
                 if (crit instanceof Boolean b && ext.get().critical() != b) {
                     v.add("keyUsage MUST" + (b ? "" : " NOT") + " be critical");
                 }
-                ASN1BitString bits = ASN1BitString.getInstance(CertUtil.parse(ext.get().value()));
+                ASN1BitString bits = CertUtil.decode(ext.get().value(), ASN1BitString::getInstance);
                 if (!CertUtil.namedBitStringMinimal(bits)) {
                     v.add("keyUsage BIT STRING is not minimally encoded (DER named bit list)");
                 }
@@ -456,7 +456,7 @@ public final class CertificateRules {
                     return RuleResult.fail("basicConstraints MUST NOT be present");
                 }
                 List<String> v = new ArrayList<>();
-                BasicConstraints bc = BasicConstraints.getInstance(CertUtil.parse(ext.get().value()));
+                BasicConstraints bc = CertUtil.decode(ext.get().value(), BasicConstraints::getInstance);
                 if (bc.isCA() != wantCa) {
                     v.add("basicConstraints cA MUST be " + wantCa);
                 }
@@ -881,7 +881,7 @@ public final class CertificateRules {
                 if (ctx.params().getBool("critical", false) && !ext.get().critical()) {
                     v.add("nameConstraints SHOULD/MUST be critical per profile");
                 }
-                org.bouncycastle.asn1.x509.NameConstraints nc = org.bouncycastle.asn1.x509.NameConstraints.getInstance(CertUtil.parse(ext.get().value()));
+                org.bouncycastle.asn1.x509.NameConstraints nc = CertUtil.decode(ext.get().value(), org.bouncycastle.asn1.x509.NameConstraints::getInstance);
                 if (nc.getPermittedSubtrees() == null && nc.getExcludedSubtrees() == null) {
                     v.add("nameConstraints has neither permittedSubtrees nor excludedSubtrees");
                 }
@@ -928,7 +928,7 @@ public final class CertificateRules {
                 }
                 List<byte[]> logIds;
                 try {
-                    logIds = parseSctLogIds(ASN1OctetString.getInstance(CertUtil.parse(ext.get().value())).getOctets());
+                    logIds = parseSctLogIds(CertUtil.decode(ext.get().value(), ASN1OctetString::getInstance).getOctets());
                 } catch (RuntimeException ex) {
                     return RuleResult.fail("SCT list is malformed: " + ex.getMessage());
                 }

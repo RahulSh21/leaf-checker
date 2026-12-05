@@ -114,7 +114,7 @@ public final class LinkingRules {
             .tests(T + "akiMismatch").check(ctx -> {
                 byte[] aki = switch (ctx.artifact()) {
                     case ParsedCertificate c -> CertUtil.aki(c).map(AuthorityKeyIdentifier::getKeyIdentifier).orElse(null);
-                    case ParsedCrl c -> c.extension(CertUtil.AKI).map(e -> AuthorityKeyIdentifier.getInstance(CertUtil.parse(e.value())).getKeyIdentifier()).orElse(null);
+                    case ParsedCrl c -> c.extension(CertUtil.AKI).map(e -> CertUtil.decode(e.value(), AuthorityKeyIdentifier::getInstance).getKeyIdentifier()).orElse(null);
                     default -> null;
                 };
                 if (aki == null) {
@@ -226,7 +226,7 @@ public final class LinkingRules {
                         continue;
                     }
                     any = true;
-                    NameConstraints nc = NameConstraints.getInstance(CertUtil.parse(ASN1OctetString.getInstance(ncv).getOctets()));
+                    NameConstraints nc = CertUtil.decode(ASN1OctetString.getInstance(ncv).getOctets(), NameConstraints::getInstance);
                     if (nc.getPermittedSubtrees() != null) {
                         val.intersectPermittedSubtree(nc.getPermittedSubtrees());
                     }

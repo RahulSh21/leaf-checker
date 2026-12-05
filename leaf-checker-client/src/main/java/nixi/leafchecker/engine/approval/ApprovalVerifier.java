@@ -22,6 +22,18 @@ public final class ApprovalVerifier {
         return new ApprovalVerifier(Map.of(ApprovalKeys.keyId(k), k));
     }
 
+    /** Trusts several approval keys, e.g. the current and the previous key during rotation. */
+    public static ApprovalVerifier of(java.util.Collection<? extends PublicKey> keys) {
+        Map<String, PublicKey> m = new java.util.LinkedHashMap<>();
+        for (PublicKey k : keys) {
+            m.put(ApprovalKeys.keyId(k), k);
+        }
+        if (m.isEmpty()) {
+            throw new IllegalArgumentException("no approval keys");
+        }
+        return new ApprovalVerifier(m);
+    }
+
     @SuppressWarnings("unchecked")
     public ApprovalClaims verify(String token, Instant now, long graceSeconds) throws ApprovalException {
         if (token == null || token.length() > 8192) {
@@ -51,8 +63,20 @@ public final class ApprovalVerifier {
         if (k == null) {
             throw new ApprovalException("approval signed by an untrusted key id " + kid);
         }
+        // The algorithm comes from the trusted key, never from the token (no algorithm confusion). A token that claims a
+        // different algorithm is rejected; tokens from before the alg claim existed are Ed25519.
+        String alg;
         try {
-            Signature s = Signature.getInstance("Ed25519");
+            alg = ApprovalKeys.algorithm(k);
+        } catch (IllegalArgumentException e) {
+            throw new ApprovalException("trusted approval key has an unsupported algorithm");
+        }
+        Object claimed = m.get("alg");
+        if (claimed != null ? !alg.equals(claimed.toString()) : !"Ed25519".equals(alg)) {
+            throw new ApprovalException("approval algorithm " + claimed + " does not match the trusted key (" + alg + ")");
+        }
+        try {
+            Signature s = Signature.getInstance(ApprovalKeys.jcaSignature(alg));
             s.initVerify(k);
             s.update(payload);
             if (!s.verify(sig)) {

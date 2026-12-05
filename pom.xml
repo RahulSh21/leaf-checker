@@ -30,6 +30,7 @@
     <module>lint-rules</module>
     <module>lint-linking</module>
     <module>lint-upstream</module>
+    <module>leaf-checker-client</module>
     <module>lint-engine</module>
     <module>lint-service</module>
     <module>lint-cli</module>
@@ -62,6 +63,7 @@
       <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-rules</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-linking</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-upstream</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>nixi.leafchecker</groupId><artifactId>leaf-checker-client</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-engine</artifactId><version>${project.version}</version></dependency>
     </dependencies>
   </dependencyManagement>
@@ -89,6 +91,10 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>
             <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
+            <environmentVariables>
+              <!-- SoftHSM2 token for the PKCS#11 (HSM) tests; tests skip when SoftHSM2 is not installed -->
+              <SOFTHSM2_CONF>${project.build.directory}/softhsm/softhsm2.conf</SOFTHSM2_CONF>
+            </environmentVariables>
             <systemPropertyVariables>
               <engine.url>${engine.url}</engine.url>
             </systemPropertyVariables>

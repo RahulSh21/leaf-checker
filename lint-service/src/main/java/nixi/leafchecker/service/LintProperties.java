@@ -34,7 +34,15 @@ public record LintProperties(
         int maxUnauthenticatedRequestBytes,
         int rateLimitPerMinute,
         int rateLimitBurst,
-        int unauthenticatedRateLimitPerMinute) {
+        int unauthenticatedRateLimitPerMinute,
+        String approvalPkcs11Config,
+        String approvalPkcs11PinFile,
+        String approvalPkcs11KeyAlias,
+        boolean approvalPkcs11AllowUnprotectedKey) {
+
+    public boolean approvalKeyInHsm() {
+        return approvalPkcs11Config != null && !approvalPkcs11Config.isBlank();
+    }
 
     public int effectiveMaxCrlBytes() {
         return maxCrlBytes > 0 ? maxCrlBytes : maxArtifactBytes;

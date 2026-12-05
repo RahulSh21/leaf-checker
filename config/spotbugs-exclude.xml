@@ -14,4 +14,8 @@
   <Match><Class name="nixi.leafchecker.linking.LinkingRules"/><Method name="sha1"/><Bug pattern="WEAK_MESSAGE_DIGEST_SHA1"/></Match>
   <!-- Stateless bearer-token API: no cookies or sessions, so CSRF does not apply (see SecurityConfig) -->
   <Match><Class name="nixi.leafchecker.service.SecurityConfig"/><Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/></Match>
+  <!-- JDBC replay store: all values are bound parameters; the only concatenated part is the table identifier, which SQL
+       cannot bind. It is validated against [A-Za-z_][A-Za-z0-9_]{0,62}(.schema)? in the constructor and in ddl(), and
+       JdbcApprovalReplayStoreTest#invalidInputIsRejected proves injection attempts are refused -->
+  <Match><Class name="nixi.leafchecker.client.JdbcApprovalReplayStore"/><Bug pattern="SQL_INJECTION_JDBC"/></Match>
 </FindBugsFilter>

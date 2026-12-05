@@ -1,5 +1,9 @@
 package nixi.leafchecker.refca;
 
+import nixi.leafchecker.client.ApprovalReplayStore;
+import nixi.leafchecker.client.JdbcApprovalReplayStore;
+import nixi.leafchecker.client.LintClient;
+import nixi.leafchecker.client.SigningGuard;
 import nixi.leafchecker.engine.api.LintJson;
 import nixi.leafchecker.engine.approval.ApprovalKeys;
 import nixi.leafchecker.engine.approval.ApprovalVerifier;
@@ -51,6 +55,9 @@ public final class ReferenceCa implements Callable<Integer> {
         @Option(names = "--token", defaultValue = "${env:NIXI_LINT_TOKEN}") String token;
         @Option(names = "--keys", defaultValue = "deploy/demo/keys") Path keys;
         @Option(names = "--out", defaultValue = "build/reference-ca") Path out;
+        @Option(names = "--replay-jdbc-url", description = "Shared approval replay store for a clustered CA, e.g. jdbc:postgresql://db/leafchecker (default: in-memory)") String replayUrl;
+        @Option(names = "--replay-jdbc-user") String replayUser;
+        @Option(names = "--replay-jdbc-password-file", description = "File holding the database password") Path replayPasswordFile;
         @Option(names = "--scts", defaultValue = "2", description = "SCTs embedded in the final certificate, signed by the pinned SYNTHETIC CT logs (1-3)") int scts;
 
         final List<Step> steps = new ArrayList<>();
@@ -82,7 +89,15 @@ public final class ReferenceCa implements Callable<Integer> {
             LintClient lint = new LintClient(URI.create(server), token);
             ApprovalVerifier verifier = ApprovalVerifier.of(ApprovalKeys.readPublicPem(lint.approvalPublicKeyPem()));
             // A production CA would accept only PRODUCTION; this demo CA accepts SYNTHETIC_DEMO approvals only.
-            SigningGuard guard = new SigningGuard(verifier, Clock.systemUTC(), List.of("SYNTHETIC_DEMO"));
+            ApprovalReplayStore replay = ApprovalReplayStore.inMemory();
+            if (replayUrl != null) {
+                String pw = replayPasswordFile == null ? null : Files.readString(replayPasswordFile).trim();
+                JdbcApprovalReplayStore jdbc = new JdbcApprovalReplayStore(JdbcApprovalReplayStore.driverManager(replayUrl, replayUser, pw),
+                        "reference-ca-" + ProcessHandle.current().pid());
+                jdbc.createTableIfMissing();
+                replay = jdbc;
+            }
+            SigningGuard guard = new SigningGuard(verifier, Clock.systemUTC(), List.of("SYNTHETIC_DEMO"), replay);
             String signer = Hashes.sha256Hex(fx.g2Cert);
             Path released = out.resolve("released");
             Files.createDirectories(released);

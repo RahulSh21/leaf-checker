@@ -67,6 +67,7 @@ class SecurityHardeningTest {
         for (HttpResponse<String> r : new HttpResponse[]{send("GET", "/v1/profiles", CA, null), send("GET", "/v1/profiles", null, null),
                 send("GET", "/actuator/health/liveness", null, null)}) {
             assertThat(r.headers().firstValue("X-Content-Type-Options")).hasValue("nosniff");
+            assertThat(r.headers().firstValue("Cross-Origin-Resource-Policy")).hasValue("same-origin");
             assertThat(r.headers().firstValue("X-Frame-Options")).hasValue("DENY");
             assertThat(r.headers().firstValue("Content-Security-Policy")).hasValueSatisfying(v -> assertThat(v).contains("default-src 'none'"));
             assertThat(r.headers().firstValue("Referrer-Policy")).hasValue("no-referrer");

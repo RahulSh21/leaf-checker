@@ -52,7 +52,7 @@ import java.util.concurrent.Callable;
  * 3 request rejected by the service (4xx), 4 service unavailable / I/O error.
  */
 @Command(name = "leaf-checker", mixinStandardHelpOptions = true, version = "leaf-checker 0.1.0",
-        subcommands = {LeafCheckerCli.Lint.class, LeafCheckerCli.Profiles.class, LeafCheckerCli.Rules.class, LeafCheckerCli.VerifyApproval.class},
+        subcommands = {LeafCheckerCli.Lint.class, LeafCheckerCli.Profiles.class, LeafCheckerCli.Rules.class, LeafCheckerCli.VerifyApproval.class, LeafCheckerCli.AuditVerify.class},
         description = "Leaf Checker client (remote API or local in-process engine).")
 public final class LeafCheckerCli implements Callable<Integer> {
     public static final int PASS = 0, FAIL = 10, INDETERMINATE = 11, APPROVAL_INVALID = 12, USAGE = 2, REJECTED = 3, UNAVAILABLE = 4;
@@ -297,6 +297,23 @@ public final class LeafCheckerCli implements Callable<Integer> {
                 System.out.println(LintJson.JSON.writeValueAsString(out));
                 return APPROVAL_INVALID;
             }
+        }
+    }
+
+    @Command(name = "audit-verify", description = "Verify the hash chain of an audit file (seq + prevHash). Exit 0 intact, 13 broken.")
+    static final class AuditVerify implements Callable<Integer> {
+        @Option(names = "--file", required = true, description = "Audit JSON Lines file (NIXI_LINT_AUDIT_FILE)") Path file;
+
+        @Override
+        public Integer call() throws Exception {
+            var v = nixi.leafchecker.engine.audit.JsonLinesAuditSink.verify(file);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("file", file.toString());
+            out.put("records", v.records());
+            out.put("intact", v.intact());
+            out.put("problems", v.problems());
+            System.out.println(LintJson.JSON.writerWithDefaultPrettyPrinter().writeValueAsString(out));
+            return v.intact() ? 0 : 13;
         }
     }
 }

@@ -242,7 +242,7 @@ public final class SubjectRules {
                     if (ext.isEmpty()) {
                         v.add("cabfOrganizationIdentifier extension (2.23.140.3.1) MUST be present when organizationIdentifier is present");
                     } else if (m.matches()) {
-                        ASN1Sequence s = ASN1Sequence.getInstance(CertUtil.parse(ext.get().value()));
+                        ASN1Sequence s = CertUtil.decode(ext.get().value(), ASN1Sequence::getInstance);
                         if (s.size() < 3 || s.size() > 4 || (s.size() == 4 && !(s.getObjectAt(2) instanceof ASN1TaggedObject))) {
                             return RuleResult.fail("cabfOrganizationIdentifier extension is malformed (EVG 9.8.2: 3 or 4 components)");
                         }

@@ -1,0 +1,15 @@
+# Staging / acceptance-test overlay of deploy/k8s.
+#   kubectl apply -k deploy/k8s-staging
+# Differences from production (deploy/k8s):
+#   - the SYNTHETIC demo profiles may produce approvals (so the acceptance test can prove PASS end to end);
+#   - TLS is terminated outside the pod (plain HTTP on 8443 inside the cluster; reach it with kubectl port-forward),
+#     so the leaf-checker-tls secret is optional; probes stay on the management port 8081;
+#   - one replica each and smaller resource requests, for small test clusters.
+# Never use this overlay for production issuance.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../k8s
+patches:
+  - path: lint-service-staging.yaml
+  - path: lint-engine-staging.yaml

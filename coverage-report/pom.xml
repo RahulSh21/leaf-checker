@@ -17,6 +17,7 @@
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-rules</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-linking</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-upstream</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>nixi.leafchecker</groupId><artifactId>leaf-checker-client</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-engine</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-service</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-cli</artifactId><version>${project.version}</version></dependency>

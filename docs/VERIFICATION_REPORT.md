@@ -73,6 +73,22 @@ Artifacts (SHA-256, first 16 hex): `leaf-checker-service.jar` `cc2de85a41e9bc0d`
 
 Per-case blocking rule IDs are written to `lint-engine/target/profile-matrix-{stub,real}.tsv` on every run.
 
+## CI pipeline (2026-11-30)
+
+GitHub Actions has refused to start any job since 2026-11-29, with the message *"recent account payments have failed
+or your spending limit needs to be increased"*. This is an account billing block: no step ran, so there is no log.
+The last two runs that did start (2026-11-20) passed. To compensate, every step of the three workflow jobs was run
+on a **fresh clone** of branch `docs/k8s-ct-sell-checklist`:
+
+| Job / step | Result |
+|---|---|
+| build-test: `./mvnw -B -ntp verify` | PASS |
+| build-test: `scripts/coverage-gate.py` | PASS (82.9% lines / 72.5% branches without the real engine) |
+| build-test: `./mvnw -Psecurity verify -DskipTests` | **FAIL on the first run**: SpotBugs REC_CATCH_EXCEPTION in the readiness warm-up, a regression added after the previous SpotBugs run. Fixed; then 0 findings in all 9 modules |
+| real-engine-and-e2e: engine image build | PASS with `BADKEYS_UPDATE_BL=0`. With the default `=1` it fails only because `update.badkeys.info` does not resolve in this sandbox; GitHub runners can reach it |
+| real-engine-and-e2e: real-engine tests, service image, smoke test, `scripts/vapt/run-all.sh` | PASS (smoke 28/28; Trivy clean; ZAP 0 FAIL; attack suite 59/59) |
+| fuzz: both Jazzer targets, 60 s each | PASS (3.7 M decoder executions, no findings) |
+
 ## Disagreements between the native rules and the external linters
 
 The real-engine run first disagreed on 28 cases. Each one was resolved from the source text, not by weakening a

@@ -5,10 +5,14 @@
   <parent><groupId>nixi.leafchecker</groupId><artifactId>leaf-checker-parent</artifactId><version>0.1.0</version></parent>
   <artifactId>reference-ca</artifactId>
   <dependencies>
+    <dependency><groupId>nixi.leafchecker</groupId><artifactId>leaf-checker-client</artifactId></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-engine</artifactId></dependency>
     <dependency><groupId>nixi.leafchecker</groupId><artifactId>lint-testkit</artifactId></dependency>
     <dependency><groupId>info.picocli</groupId><artifactId>picocli</artifactId></dependency>
     <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-simple</artifactId></dependency>
+    <!-- JDBC drivers for the shared approval replay store (versions from the Spring Boot BOM) -->
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+    <dependency><groupId>org.mariadb.jdbc</groupId><artifactId>mariadb-java-client</artifactId><scope>runtime</scope></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.assertj</groupId><artifactId>assertj-core</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.junit.platform</groupId><artifactId>junit-platform-launcher</artifactId><scope>test</scope></dependency>

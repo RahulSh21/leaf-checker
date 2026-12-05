@@ -68,9 +68,13 @@ public class EngineHealthIndicator implements HealthIndicator {
         }
         byte[] canary;
         try (var in = getClass().getResourceAsStream("/canary/canary-leaf.der")) {
+            if (in == null) {
+                warmupProblem = "canary resource missing from the build";
+                return false;
+            }
             canary = in.readAllBytes();
-        } catch (Exception e) {
-            warmupProblem = "canary missing";
+        } catch (java.io.IOException e) {
+            warmupProblem = "canary unreadable: " + e.getClass().getSimpleName();
             return false;
         }
         Map<String, Set<String>> families = new java.util.TreeMap<>();
@@ -101,7 +105,10 @@ public class EngineHealthIndicator implements HealthIndicator {
             long done = calls.stream().filter(c -> {
                 try {
                     return c.get(90, java.util.concurrent.TimeUnit.SECONDS);
-                } catch (Exception e) {
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
                     return false;
                 }
             }).count();

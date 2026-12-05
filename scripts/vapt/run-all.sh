@@ -34,10 +34,23 @@ for img in leaf-checker/service:0.1.0 leaf-checker/lint-engine:1.54.0; do
     echo "FAIL: fixable CRITICAL/HIGH vulnerabilities in $img"; rc=1
   fi
 done
-if ! trivy_config -q --severity HIGH,CRITICAL --exit-code 1 --format table /src/deploy; then echo "FAIL: HIGH/CRITICAL IaC findings"; rc=1; fi
-trivy_config -q --format json -o /out/trivy-iac.json /src/deploy
+# Kustomize overlays (deploy/k8s-staging) hold partial patches that only make sense merged with their base, so they
+# are scanned as rendered manifests instead of file by file.
+if ! trivy_config -q --severity HIGH,CRITICAL --exit-code 1 --skip-dirs /src/deploy/k8s-staging --format table /src/deploy; then
+  echo "FAIL: HIGH/CRITICAL IaC findings"; rc=1
+fi
+trivy_config -q --skip-dirs /src/deploy/k8s-staging --format json -o /out/trivy-iac.json /src/deploy
+mkdir -p "$OUT/rendered"
+if command -v kubectl >/dev/null; then kubectl kustomize deploy/k8s-staging > "$OUT/rendered/k8s-staging.yaml"
+elif command -v kustomize >/dev/null; then kustomize build deploy/k8s-staging > "$OUT/rendered/k8s-staging.yaml"
+else echo "FAIL: kubectl or kustomize is needed to render deploy/k8s-staging for the IaC scan"; rc=1; fi
+if [ -s "$OUT/rendered/k8s-staging.yaml" ]; then
+  if ! trivy_config -q --severity HIGH,CRITICAL --exit-code 1 --format table "/out/rendered"; then
+    echo "FAIL: HIGH/CRITICAL IaC findings in the rendered staging overlay"; rc=1
+  fi
+fi
 # Repository secrets: only the SYNTHETIC demo keys under deploy/demo/keys are expected.
-trivy fs -q --scanners secret --skip-dirs /src/build --skip-dirs /src/.cifuzz-corpus --format json -o /out/trivy-secrets.json /src
+trivy fs -q --scanners secret --skip-dirs /src/build --skip-dirs /src/dist --skip-dirs /src/.cifuzz-corpus --format json -o /out/trivy-secrets.json /src
 python3 -I - "$OUT/trivy-secrets.json" <<'EOF' || rc=1
 import json, sys
 d = json.load(open(sys.argv[1]))

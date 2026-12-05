@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lint
+  namespace: leaf-checker
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: lint
+          env:
+            - { name: SPRING_PROFILES_ACTIVE, value: "default" }
+            - { name: MANAGEMENT_SERVER_PORT, value: "8081" }
+            - { name: NIXI_LINT_TLS_CLIENT_AUTH, value: "none" }
+            - { name: NIXI_LINT_SERVICE_ID, value: "leaf-checker-staging" }
+            - { name: NIXI_LINT_ALLOWED_ACTIVATIONS, value: "PRODUCTION,SYNTHETIC_DEMO" }
+          resources:
+            requests: { cpu: 500m, memory: 768Mi }
+      volumes:
+        - name: tls
+          secret: { secretName: leaf-checker-tls, optional: true, defaultMode: 0400 }

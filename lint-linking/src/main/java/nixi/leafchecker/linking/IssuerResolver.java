@@ -56,7 +56,7 @@ public final class IssuerResolver {
             }
             case ParsedCrl crl -> {
                 issuerDer = crl.issuerDer();
-                keyId = crl.extension(CertUtil.AKI).map(e -> AuthorityKeyIdentifier.getInstance(CertUtil.parse(e.value())).getKeyIdentifier()).orElse(null);
+                keyId = crl.extension(CertUtil.AKI).map(e -> CertUtil.decode(e.value(), AuthorityKeyIdentifier::getInstance).getKeyIdentifier()).orElse(null);
             }
             case ParsedOcspResponse o -> {
                 if (target.isPresent()) {

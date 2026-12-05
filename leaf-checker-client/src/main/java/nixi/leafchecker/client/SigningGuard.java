@@ -1,4 +1,4 @@
-package nixi.leafchecker.refca;
+package nixi.leafchecker.client;
 
 import nixi.leafchecker.engine.approval.ApprovalClaims;
 import nixi.leafchecker.engine.approval.ApprovalException;
@@ -60,8 +60,14 @@ public final class SigningGuard {
                        java.util.function.BiFunction<PrivateKey, byte[], byte[]> signer) throws Refused {
         ApprovalClaims c = check(token, tbs, artifactType, signerCertSha256, profileId);
         java.time.Instant now = clock.instant();
-        require(replay.consume(c.str("jti"), java.time.Instant.ofEpochSecond(c.num("exp")), now),
-                "approval " + c.str("jti") + " was already used to sign");
+        boolean first;
+        try {
+            first = replay.consume(c.str("jti"), java.time.Instant.ofEpochSecond(c.num("exp")), now);
+        } catch (RuntimeException e) {
+            // fail closed: if single use cannot be proven, do not sign
+            throw new Refused("approval replay store unavailable; refusing to sign (" + e.getClass().getSimpleName() + ")");
+        }
+        require(first, "approval " + c.str("jti") + " was already used to sign");
         return signer.apply(caKey, tbs);
     }
 

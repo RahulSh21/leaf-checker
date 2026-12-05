@@ -24,6 +24,7 @@ CA software signs only if the decision is PASS and the approval verifies.
 
 | Item | Purpose |
 |---|---|
+| `leaf-checker-0.1.0.tar.gz` (signed) | The release package with everything below; verify and load it as in [RELEASE_AND_DELIVERY.md](RELEASE_AND_DELIVERY.md) |
 | `leaf-checker/service:0.1.0` image | The lint service (REST API). It also contains the CLI (`/app/tools/leaf-checker-cli.jar`) and the reference CA tool |
 | `leaf-checker/lint-engine:1.54.0` image | The external lint engine (open-source linters; see `NOTICE` and `docs/LICENSING.md`) |
 | This repository (or the source archive) | Policy (`deploy/policy`), Compose and Kubernetes files, scripts, documentation |
@@ -153,6 +154,10 @@ ingress in front of it, or enable the `tls` profile.
 
 ### A6. Kubernetes
 
+The complete step-by-step procedure (build and push, overlays, secrets, staging deployment, the acceptance test with
+its expected output, the soak test, production with mTLS, canaries, operations) is in
+**[KUBERNETES_DEPLOYMENT_AND_TESTING.md](KUBERNETES_DEPLOYMENT_AND_TESTING.md)**. In short:
+
 1. Build a policy image, so the policy is immutable and pinned by digest. The image *replaces* the built-in demo
    policy; a plain `COPY` would merge into it:
 
@@ -278,6 +283,32 @@ Situation: your issuing CA certificate was signed by a root CA. The root may be 
 organisation's, for example a national or commercial root. Leaf Checker must accept **only** your issuing CA as the
 signer of your end-entity certificates, CRLs and OCSP responses. It must verify the path up to **your root**, which is
 why the root certificate goes into your bundle. The root itself does not sign your end-entity certificates.
+
+### Automated onboarding test (independent CA, no NIXI/CCA dependency)
+
+`scripts/onboarding-test.sh` runs Part C end to end with a fresh, independent test hierarchy, so you can prove the
+procedure before touching your real CA:
+
+1. It creates "Example Trust" with openssl: Root R1 (P-384) → TLS Issuing CA G1 (P-256), S-MIME Issuing CA G1 (P-256)
+   and Code Signing CA G1 (RSA 3072).
+2. On a copy of the policy, it runs `policy-admin.py` `bundle`, `profile` (three templates), `authorize` and `verify`.
+3. It starts the real services with `NIXI_LINT_ALLOWED_ACTIVATIONS=PRODUCTION` and a fresh ES256 approval key.
+4. It issues through the example CA (Python SDK): the TBS is built from the onboarded CA, then PRE_SIGN, SigningGuard,
+   signing with the CA key and POST_SIGN.
+
+Tested result (2026-12-01), 9 of 9 as expected:
+
+| Check | Result |
+|---|---|
+| TLS OV precertificate, S/MIME mailbox (strict), code signing OV | ISSUED, signatures and chain verified |
+| `www.example-trust.test` (reserved, non-public domain) | HELD, FAIL (both external linters and the native SAN rule) |
+| Rogue CA with the same name as the TLS issuing CA, not in the bundle | HELD, FAIL: AKI matches no CA key in the bundle |
+| S/MIME CA used for the TLS profile | HELD, FAIL: CA not authorised for the profile |
+| Profile created but no evidence recorded | HELD: activation UNAVAILABLE |
+| Synthetic demo profile in production mode | no approval |
+
+To rehearse with your own CA, replace step 1 with your certificates (keys stay in your HSM; for a rehearsal use a
+staging issuing CA), and the evidence texts with your real audit, CPS and root-program references.
 
 ### C1. Collect and confirm the certificates
 
